@@ -1,0 +1,1245 @@
+{
+  "asset": {
+    "version": "2.0"
+  },
+  "extensionsUsed": [
+    "MSFT_collision_primitives",
+    "MSFT_rigid_bodies"
+  ],
+  "extensions": {
+    "MSFT_collision_primitives": {
+      "colliders": [
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 0
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 1
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 2
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 3
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 4
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 5
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 6
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 7
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 8
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 9
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 10
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 11
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 12
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 13
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 14
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 15
+          }
+        }
+      ]
+    },
+    "MSFT_rigid_bodies": {
+      "physicsMaterials": [
+        {
+          "staticFriction": 0.5,
+          "dynamicFriction": 0.5,
+          "restitution": 0
+        }
+      ]
+    }
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Collision_0",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 0,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 1,
+      "name": "Collision_1",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 1,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 2,
+      "name": "Collision_2",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 2,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 3,
+      "name": "Collision_3",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 3,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 4,
+      "name": "Collision_4",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 4,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 5,
+      "name": "Collision_5",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 5,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 6,
+      "name": "Collision_6",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 6,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 7,
+      "name": "Collision_7",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 7,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 8,
+      "name": "Collision_8",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 8,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 9,
+      "name": "Collision_9",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 9,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 10,
+      "name": "Collision_10",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 10,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 11,
+      "name": "Collision_11",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 11,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 12,
+      "name": "Collision_12",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 12,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 13,
+      "name": "Collision_13",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 13,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 14,
+      "name": "Collision_14",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 14,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 15,
+      "name": "Collision_15",
+      "translation": [
+        0.125,
+        0.125,
+        0.0
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 15,
+          "physicsMaterial": 0
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Section0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0
+          },
+          "indices": 1
+        }
+      ]
+    },
+    {
+      "name": "Section1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 2
+          },
+          "indices": 3
+        }
+      ]
+    },
+    {
+      "name": "Section2",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4
+          },
+          "indices": 5
+        }
+      ]
+    },
+    {
+      "name": "Section3",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 6
+          },
+          "indices": 7
+        }
+      ]
+    },
+    {
+      "name": "Section4",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8
+          },
+          "indices": 9
+        }
+      ]
+    },
+    {
+      "name": "Section5",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 10
+          },
+          "indices": 11
+        }
+      ]
+    },
+    {
+      "name": "Section6",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 12
+          },
+          "indices": 13
+        }
+      ]
+    },
+    {
+      "name": "Section7",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 14
+          },
+          "indices": 15
+        }
+      ]
+    },
+    {
+      "name": "Section8",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 16
+          },
+          "indices": 17
+        }
+      ]
+    },
+    {
+      "name": "Section9",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 18
+          },
+          "indices": 19
+        }
+      ]
+    },
+    {
+      "name": "Section10",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 20
+          },
+          "indices": 21
+        }
+      ]
+    },
+    {
+      "name": "Section11",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 22
+          },
+          "indices": 23
+        }
+      ]
+    },
+    {
+      "name": "Section12",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 24
+          },
+          "indices": 25
+        }
+      ]
+    },
+    {
+      "name": "Section13",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 26
+          },
+          "indices": 27
+        }
+      ]
+    },
+    {
+      "name": "Section14",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 28
+          },
+          "indices": 29
+        }
+      ]
+    },
+    {
+      "name": "Section15",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 30
+          },
+          "indices": 31
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        1.083276312987864,
+        0.0,
+        -0.625
+      ],
+      "max": [
+        1.25,
+        0.5177669529663689,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        0.8291037953079902,
+        0.448707740637095,
+        -0.625
+      ],
+      "max": [
+        1.25,
+        1.25,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        0.44870774063709506,
+        0.8291037953079902,
+        -0.625
+      ],
+      "max": [
+        1.25,
+        1.25,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        7.179674527947867e-17,
+        1.083276312987864,
+        -0.625
+      ],
+      "max": [
+        0.5177669529663689,
+        1.25,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -0.5177669529663688,
+        1.083276312987864,
+        -0.625
+      ],
+      "max": [
+        7.654042494670958e-17,
+        1.25,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -1.2499999999999998,
+        0.8291037953079902,
+        -0.625
+      ],
+      "max": [
+        -0.44870774063709495,
+        1.25,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -1.25,
+        0.4487077406370951,
+        -0.625
+      ],
+      "max": [
+        -0.82910379530799,
+        1.25,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -1.25,
+        1.4359349055895735e-16,
+        -0.625
+      ],
+      "max": [
+        -1.083276312987864,
+        0.517766952966369,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -1.25,
+        -0.5177669529663685,
+        -0.625
+      ],
+      "max": [
+        -1.083276312987864,
+        1.5308084989341916e-16,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 18,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -1.25,
+        -1.2499999999999996,
+        -0.625
+      ],
+      "max": [
+        -0.8291037953079903,
+        -0.4487077406370949,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 19,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 20,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -1.25,
+        -1.25,
+        -0.625
+      ],
+      "max": [
+        -0.4487077406370957,
+        -0.82910379530799,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 21,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 22,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -0.5177669529663698,
+        -1.25,
+        -0.625
+      ],
+      "max": [
+        -2.1539023583843602e-16,
+        -1.0832763129878635,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 23,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 24,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -2.296212748401287e-16,
+        -1.25,
+        -0.625
+      ],
+      "max": [
+        0.5177669529663692,
+        -1.0832763129878638,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 25,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 26,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        0.4487077406370953,
+        -1.25,
+        -0.625
+      ],
+      "max": [
+        1.2499999999999993,
+        -0.8291037953079903,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 27,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 28,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        0.8291037953079898,
+        -1.25,
+        -0.625
+      ],
+      "max": [
+        1.25,
+        -0.44870774063709573,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 29,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 30,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        1.0832763129878635,
+        -0.5177669529663699,
+        -0.625
+      ],
+      "max": [
+        1.25,
+        0.0,
+        0.625
+      ]
+    },
+    {
+      "bufferView": 31,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 96,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 168,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 264,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 336,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 432,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 504,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 600,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 672,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 768,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 840,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 936,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1008,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1104,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1176,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1272,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1344,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1440,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1512,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1608,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1680,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1776,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1848,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1944,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2016,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2112,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2184,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2280,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2352,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2448,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2520,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2616,
+      "byteLength": 72,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 2688,
+      "uri": "WalkthroughFixed_collision.bin"
+    }
+  ]
+}

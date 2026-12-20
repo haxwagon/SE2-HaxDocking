@@ -1,0 +1,299 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "4496862c-b66f-455a-b2c5-335324701770",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "7a92a73d-a358-8e28-86f5-b76b3b0b274a",
+      "Model": "{G}eaa21ca4-a555-5356-bc40-de8cfed960e0",
+      "BuildProgressModels": [
+        {
+          "Key": "03b73f5c-d396-872c-b52a-f1ff6cf69224",
+          "Value": {
+            "BuildRatioLowerBound": 0,
+            "Model": "{G}eaa21ca4-a555-5356-bc40-de8cfed960e0",
+            "PartChanges": {
+              "_data": []
+            }
+          }
+        }
+      ],
+      "Dummies": {
+        "$DeltaEncoded": true,
+        "Keys": [
+          "220cc398-75db-45dd-8651-973cf8cbc2a6",
+          "cd03e597-a6d3-4631-92b4-54170ee1db61",
+          "c7b566ba-d00a-432d-9a6f-99c1f2a1af71",
+          "4b3f1537-644a-40f5-80b3-61ac1787c6e6",
+          "d85277d2-031a-4295-9228-52d4973cee20",
+          "2b7b54ba-e314-4e2b-946f-ee63f08dd6e9",
+          "c184d75e-bd1c-4823-8054-0540be39cf2b",
+          "fb122a10-bb9a-43b2-b130-5d0baeaf35c8",
+          "82822a9b-d3c6-4f11-a91e-680ef376a673",
+          "af40e764-0f4e-493f-a7da-e97646c846e9",
+          "8b796bd4-77be-42ed-855d-ebd6404f7a86",
+          "a8373816-43e8-41e2-9c29-4a916bed8ba2",
+          "a5f2d08d-215e-4b55-963d-42550d51e170"
+        ],
+        "Changed": [
+          {
+            "Kind": "Update",
+            "Index": 1,
+            "Value": {
+              "Name": "SmallConveyor_Right_01",
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0.875,
+                    "Y": 0.125,
+                    "Z": 0.375
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": -0.7071067811865476,
+                    "Z": 0,
+                    "W": 0.7071067811865476
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": -90,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.05
+              },
+              "Type": "29d45e5b-2ddf-4ba5-9031-885260550947",
+              "SupportingFracture": {
+                "Id": "Fracture_01"
+              },
+              "HighlightSection": {
+                "Id": "SmallConveyor_Right_01"
+              }
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 2,
+            "Value": {
+              "Name": "SmallConveyor_Left_01",
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": -0.625,
+                    "Y": 0.125,
+                    "Z": 0.375
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0.7071067811865476,
+                    "Z": 0,
+                    "W": 0.7071067811865476
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 90,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.05
+              },
+              "Type": "29d45e5b-2ddf-4ba5-9031-885260550947",
+              "SupportingFracture": {
+                "Id": "Fracture_01"
+              },
+              "HighlightSection": {
+                "Id": "SmallConveyor_Left_01"
+              }
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 3,
+            "Value": {
+              "Name": "SmallConveyor_Top_01",
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0.125,
+                    "Y": 0.875,
+                    "Z": 0.375
+                  },
+                  "Orientation": {
+                    "X": 0.7071067811865476,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0.7071067811865476
+                  }
+                },
+                "EulerHint": {
+                  "X": 90,
+                  "Y": 0,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.05
+              },
+              "Type": "29d45e5b-2ddf-4ba5-9031-885260550947",
+              "SupportingFracture": {
+                "Id": "Fracture_01"
+              },
+              "HighlightSection": {
+                "Id": "SmallConveyor_Top_01"
+              }
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 4,
+            "Value": {
+              "Name": "SmallConveyor_Bottom_01",
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0.125,
+                    "Y": -0.625,
+                    "Z": 0.375
+                  },
+                  "Orientation": {
+                    "X": -0.7071067811865476,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 0.7071067811865476
+                  }
+                },
+                "EulerHint": {
+                  "X": -90,
+                  "Y": 0,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.5,
+                "Y": 0.5,
+                "Z": 0.05
+              },
+              "Type": "29d45e5b-2ddf-4ba5-9031-885260550947",
+              "SupportingFracture": {
+                "Id": "Fracture_01"
+              },
+              "HighlightSection": {
+                "Id": "SmallConveyor_Bottom_01"
+              }
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 9,
+            "Value": {
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0.125,
+                    "Y": 0.125,
+                    "Z": -2.8378465
+                  }
+                }
+              },
+              "Scale": {
+                "X": 6,
+                "Y": 6,
+                "Z": 7
+              }
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 11,
+            "Value": {
+              "Name": "HaxHatchFront",
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0.125,
+                    "Y": 0.125,
+                    "Z": -0.39
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 1
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 1.42,
+                "Y": 1.42,
+                "Z": 0.05
+              },
+              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+              "SupportingFracture": {
+                "Id": "Fracture_01"
+              }
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 12,
+            "Value": {
+              "Name": "HaxHatchBack",
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0.125,
+                    "Y": 0.125,
+                    "Z": 0.64
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": 0,
+                    "W": 0
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 180,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 1.42,
+                "Y": 1.42,
+                "Z": 0.05
+              },
+              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+              "SupportingFracture": {
+                "Id": "Fracture_01"
+              }
+            }
+          }
+        ],
+        "Removed": []
+      }
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.Models.BlockModelComponentDefinition",
+    "PriorityOverride": false
+  }
+}

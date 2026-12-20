@@ -1,0 +1,103 @@
+using Keen.Game2.Client.GameSystems.Interaction;
+using Keen.Game2.Client.UI.HUD.Interaction;
+using Keen.Game2.Client.UI.InGame;
+using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
+using Keen.VRage.DCS.Components;
+using Keen.VRage.Core.Game.Utils;
+using Keen.VRage.Core.Game.Components;
+using Keen.VRage.Core.Game.Data;
+using Keen.Game2.Simulation.Utils;
+using Keen.VRage.Library.Mathematics;
+using Keen.VRage.Render.Data;
+using Keen.VRage.Library.Localization;
+using Keen.VRage.Library.Utils;
+using SE2Core;
+
+namespace HaxDocking.Game;
+
+[FeatureDeclarations]
+internal static class DockUse
+{
+    static Feature use=null!;
+    static volatile WeakReference<HatchAction>? hover;
+    internal static HighlightProperties? Highlight(CubeBlockComponent block)
+    {
+        if(hover is not {} current || !current.TryGetTarget(out var action) ||
+            action.Entity!=block.Entity || !action.Active)return null;
+        var effect=action.Definition.HighlightEffect;
+        return effect==null ? new HighlightProperties(new ColorSRGB(100,225,255),0)
+            : new HighlightProperties(effect.Color,effect.StrobePeriod);
+    }
+    public static void Declare()=>use=Feature.Define("Dock hover actions",f=>
+        f.Postfix(typeof(InteractorEntityComponent),"TryCreateUseAction",typeof(DockUse),nameof(Replace)));
+
+    static void Replace(ref UseAction? __result)
+    {
+        if(__result is UseTerminalAction src && src.ModelDummy.Name is "HaxHatchFront" or "HaxHatchBack" &&
+            src.Entity.TryGet<CubeBlockComponent>() is {} block && DockVisual.Identify(block)>=0 &&
+            Sessions.Server!=null)
+            __result=new HatchAction(src,block);
+    }
+
+    sealed class HatchAction(UseTerminalAction src,CubeBlockComponent block)
+        :UseTerminalAction(src.ModelDummy,src.Entity,src.Interactor,src.Definition)
+    {
+        internal bool Active=>_hint!=null;
+        public override IDisposable OnHover()
+        {
+            // Keep the normal rim action on open docks. On the shutter the
+            // visible parts are runtime models, not the block's service ports.
+            if(ModelDummy.Scale.Z<.2f)return base.OnHover();
+            var hint=Entity.GetSession<InGameUI>().CreateInteractionHint("",out _hint);
+            SetHintTarget(_hint);
+            PopulateHint(_hint);
+            hover=new(this);
+            return new Disposable(()=>{
+                _hint=null;
+                hint?.Dispose();
+            });
+        }
+        static string Prompt(bool closing)=>Singleton<TextManager>.Instance.GetText(
+            LocKey.FromString(closing?"UseDoorOpen":"UseDoorClose"));
+        protected override void PopulateHint(InteractionHintScreenViewModel hint)
+        {
+            base.PopulateHint(hint);
+            use.Run(()=>hint.Text=Prompt(Hooks.Hatch(block,false)));
+        }
+        public override void InteractPrimaryStart()=>use.Run(()=>{
+            bool closing=Hooks.Hatch(block,true);
+            if(_hint!=null)_hint.Text=Prompt(closing);
+        });
+        public override void InteractSecondaryStart()=>OpenTerminal(Definition.PrimaryScreen);
+    }
+}
+
+internal sealed partial class Instruments
+{
+    // Called under the same gate as UpdateDocks. Defer all scene checks to the draw tick.
+    (CubeBlockComponent Block,bool Close,long Time)? pendingHatch;
+    internal bool Hatch(CubeBlockComponent block,bool toggle)
+    {
+        bool closing=pendingHatch is {} p && p.Block==block?p.Close:
+            docks.Find(d=>d.Block==block)?.Drive.Closing==true;
+        if(!toggle || GetAsyncKeyState(0x12)<0 || GetAsyncKeyState(0x11)<0 || GetAsyncKeyState(0x10)<0)return closing;
+        if(docks.Find(d=>d.Block==block)?.Drive.Moving==true){Notice("Stop the arm first");return closing;}
+        pendingHatch=(block,!closing,Environment.TickCount64);
+        return !closing;
+    }
+    void ApplyHatch(long now,bool focused)
+    {
+        if(pendingHatch is not {} p)return;
+        pendingHatch=null;
+        if(!focused || now-p.Time>500 || !Valid(p.Block) || p.Block.BuildProgress<1)return;
+        var dock=docks.Find(d=>d.Block==p.Block);
+        if(dock==null){
+            int index=DockVisual.Identify(p.Block);
+            if(index<0)return;
+
+            docks.Add(dock=new DockVisual(p.Block,index));
+        }
+        dock.ReturnHome=false;
+        if(!dock.Drive.SetHatch(p.Close))Notice("Stop the arm first");
+    }
+}

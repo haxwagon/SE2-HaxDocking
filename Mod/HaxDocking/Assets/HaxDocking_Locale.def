@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Library.Localization.CultureInfoAssetDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "b62d1316-cab4-45d6-a4ed-d3dfb5b7dc12",
+    "CultureId": "f59b9226-51d4-4fe7-9479-dfd24c60a387",
+    "Resources": [
+      {
+        "Key": "2b4c59aa-1290-4813-9ed4-f2b3ec1382a9",
+        "Value": {
+          "ContentId": "HaxDockingLabels",
+          "Asset": "{G}03f014cc-8b17-4b57-b0fe-1480be8ec24f"
+        }
+      }
+    ]
+  }
+}

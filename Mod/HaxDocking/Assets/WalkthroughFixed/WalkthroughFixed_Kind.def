@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "75ae3a0b-a7d7-84ce-8542-bfda7d6965e7",
+    "Name": "HaxDocking_WalkthroughFixedName",
+    "Description": "HaxDocking_WalkthroughFixedDescription",
+    "OrderingPriority": 3,
+    "BlockGroups": [
+      {
+        "Key": "75c708e7-254f-8158-a220-2fd49527f1e6",
+        "Value": "f5f03bf1-73ac-8655-948d-038401911c6a"
+      }
+    ]
+  }
+}

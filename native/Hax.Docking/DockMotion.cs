@@ -1,0 +1,111 @@
+namespace Hax.Docking;
+
+public enum DockAssembly { Original, Closed, Extended, ExtendedClosed, TravelOpen, TravelClosed, Bare }
+
+public readonly record struct DockPose(double Extension,double Closed)
+{
+    // Select by accepted pose, including when power loss or an obstruction
+    // has stopped the drive between end stops.
+    public DockAssembly Assembly => (Extension,Closed) switch
+    {
+        (0,0)=>DockAssembly.Original,
+        (0,1)=>DockAssembly.Closed,
+        (TelescopingArm.MaxStroke,0)=>DockAssembly.Extended,
+        (TelescopingArm.MaxStroke,1)=>DockAssembly.ExtendedClosed,
+        (_,0)=>DockAssembly.TravelOpen,
+        (_,1)=>DockAssembly.TravelClosed,
+        _=>DockAssembly.Bare
+    };
+    public bool NativeHousing=>Extension==0;
+    public bool SeparateSleeves=>!NativeHousing && Assembly is (DockAssembly.Bare or DockAssembly.TravelOpen or DockAssembly.TravelClosed);
+    public bool SeparateBlades=>Assembly==DockAssembly.Bare;
+}
+
+/// <summary>Drive shared by the renderer and single-player fixed step.</summary>
+public sealed class DockMotion(bool telescoping)
+{
+    public bool Telescoping { get; } = telescoping;
+    public double Position { get; private set; }
+    public double Target { get; private set; }
+    public double Minimum { get; private set; }
+    public double Maximum { get; private set; } = telescoping ? TelescopingArm.MaxStroke : 0;
+    public double Speed { get; private set; } = TelescopingArm.MaxSpeed;
+    public double Closed { get; private set; }
+    public bool Closing { get; private set; }
+    public bool Moving => Position != Target;
+    public double Velocity => Math.Sign(Target - Position) * Speed;
+    public bool Cycling { get; private set; }
+
+    public void Restore(DockSave saved)
+    {
+        if(!saved.Valid(Telescoping))throw new InvalidDataException("Invalid saved dock motion");
+        Position=saved.Extension;
+        Target=saved.Target;
+        Minimum=saved.Minimum;
+        Maximum=saved.Maximum;
+        Speed=saved.Speed;
+        Closed=saved.Closed;
+        Closing=saved.Closing;
+        Cycling=saved.Cycling;
+    }
+
+    public void SetLimits(double min, double max)
+    {
+        if (!Telescoping || !(min >= 0 && min <= Position && max >= Position && max <= TelescopingArm.MaxStroke))
+            throw new ArgumentOutOfRangeException(nameof(min), "Limits must contain the current extension.");
+        Minimum = min;
+        Maximum = max;
+        Target = Math.Clamp(Target, min, max);
+    }
+
+    public void SetSpeed(double metresPerSecond)
+    {
+        if (!(metresPerSecond > 0 && metresPerSecond <= TelescopingArm.MaxSpeed))
+            throw new ArgumentOutOfRangeException(nameof(metresPerSecond));
+        Speed = metresPerSecond;
+    }
+
+    public bool Go(double metres, bool connected)
+    {
+        if (!Telescoping || connected || Cycling || !double.IsFinite(metres)) return false;
+        Target = Math.Clamp(metres, Minimum, Maximum);
+        return true;
+    }
+
+    public bool ToggleHatch()=>SetHatch(!Closing);
+
+    public bool SetHatch(bool close)
+    {
+        if (Moving) return false;
+        Closing=close;
+        Cycling=Closed!=(close?1:0);
+        return true;
+    }
+
+    public void Stop()
+    {
+        Target = Position;
+        Cycling = false;
+    }
+
+    public DockPose Pose=>new(Position,Closed);
+
+    public bool TryAdvance(double seconds,bool connected,Func<DockPose,bool> commit)
+    {
+        if (connected) Target = Position;
+        if (!(seconds > 0 && seconds <= .25)) return false;
+        double goal = Closing ? 1 : 0;
+        var next=new DockPose(Step(Position,Target,seconds*Speed),Cycling?Step(Closed,goal,seconds):Closed);
+        if(next==Pose)return true;
+        if(!commit(next)){Stop();return false;}
+        Position=next.Extension;
+        Closed=next.Closed;
+        Cycling=Cycling && Closed!=goal;
+        return true;
+    }
+
+    public void Advance(double seconds,bool connected)=>TryAdvance(seconds,connected,_=>true);
+
+    static double Step(double value, double goal, double distance) =>
+        Math.Abs(goal - value) <= distance ? goal : value + Math.Sign(goal - value) * distance;
+}

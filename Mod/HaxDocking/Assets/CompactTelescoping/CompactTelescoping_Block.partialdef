@@ -1,0 +1,23 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "b233adfb-7daa-493b-bdb6-b32b2011a271",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "fa947de2-5c0e-8742-92d4-564a1edef51c",
+      "UIData": {
+        "Name": "HaxDocking_CompactTelescopingName",
+        "Icon": "{G}f1ac590e-5d7e-4304-9822-a791d5affdc5"
+      },
+      "BlockKind": "ee962aad-3a07-8e96-80c0-b4699b41bc59",
+      "PlacerDefinition": "680d4dbc-fa94-4a7d-a92b-6786f6882483"
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinition",
+    "PriorityOverride": false
+  }
+}

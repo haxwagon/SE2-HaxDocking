@@ -1,0 +1,18 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "4e471e2e-d300-4391-a87a-a85234d038a6",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "b5ed1083-ea52-4e9a-ad5f-f8df58ec4c7d",
+      "ConnectorSize": "925985f4-9a1f-4dc4-aaba-34899fe224cf"
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.MechanicalBlocks.ConnectorDefinition",
+    "PriorityOverride": false
+  }
+}

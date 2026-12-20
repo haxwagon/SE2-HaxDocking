@@ -1,0 +1,11 @@
+{
+  "HaxDocking_GroupName": "Hax Docking",
+  "HaxDocking_CompactFixedName": "Hax Compact Dock (Fixed)",
+  "HaxDocking_CompactFixedDescription": "Locks to compact docks and standard 1.5 m connectors. Ctrl+Shift+scroll cycles variants.",
+  "HaxDocking_CompactTelescopingName": "Hax Compact Dock (Telescoping)",
+  "HaxDocking_CompactTelescopingDescription": "Locks to compact docks and standard 1.5 m connectors. Ctrl+Shift+scroll cycles variants.",
+  "HaxDocking_WalkthroughFixedName": "Hax Walk-Through Dock (Fixed)",
+  "HaxDocking_WalkthroughFixedDescription": "Locks to other walk-through docks. Four side ports transfer cargo. Ctrl+Shift+scroll cycles variants.",
+  "HaxDocking_WalkthroughTelescopingName": "Hax Walk-Through Dock (Telescoping)",
+  "HaxDocking_WalkthroughTelescopingDescription": "Locks to other walk-through docks. Four side ports transfer cargo. Ctrl+Shift+scroll cycles variants."
+}

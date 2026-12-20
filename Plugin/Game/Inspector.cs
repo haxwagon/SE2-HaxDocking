@@ -1,0 +1,192 @@
+using Hax.Docking;
+using Avalonia.Controls;
+using Keen.Game2.Client.UI.Library.Controls.ContentControls;
+using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
+using Keen.VRage.Core.Game.Components;
+using Keen.VRage.Core.Game.Systems;
+using Keen.VRage.DCS.Components;
+using Keen.VRage.DCS.Scenes;
+using Keen.VRage.Multiplayer.SecureIds;
+using Keen.VRage.Multiplayer.Sessions;
+using Keen.VRage.Library.Threading;
+using SE2Core;
+
+namespace HaxDocking.Game;
+
+internal sealed partial class BlockSection
+{
+    static bool Supports(Guid guid)=>DockVisual.Identify(guid)>=0;
+    static void Define(Feature f)=>f.Postfix(typeof(Scene),"Tick",typeof(BlockSection),nameof(ClientTick),args:[typeof(bool)]);
+    sealed class Selection(EntityId id,Guid guid,object lifetime)
+    {
+        public readonly object Lifetime=lifetime;
+        public readonly EntityId Id=id;
+        public readonly Guid Guid=guid;
+        public volatile Entity? Resolved;
+        public volatile DockTerminal? Link;
+        public volatile string Message="Reading block…";
+        public int Attempts;
+        public long RetryAt;
+    }
+    static Selection[]? current;
+    Selection[]? selection;
+    static bool Current(Selection item)=>Volatile.Read(ref current)?.Contains(item)==true;
+    internal static bool Inspecting=>Volatile.Read(ref current)!=null;
+    internal static bool InspectingBlock(CubeBlockComponent block)=>Volatile.Read(ref current)?.Any(s=>s.Link?.Block==block)==true;
+    internal static IEnumerable<DockTerminal> Links(){
+        if(Volatile.Read(ref current) is {} items)
+            foreach(var item in items)if(item.Link is {} link)yield return link;
+    }
+    Action? update;
+    static async Keen.VRage.Library.Threading.Task Resolve(Session client,Selection item)
+    {
+        try{
+            // VRage validates each async state machine separately. The replication
+            // request's lifetime does not cover this static caller's continuation.
+            await Keen.VRage.Library.Threading.Task.SetLifetime(item.Lifetime);
+            var entity=await client.Get<IEntityReplication>().TryResolveReplicatedEntityAsync(item.Id,item.Lifetime);
+            if(Current(item) && Sessions.Client==client){
+                if(entity!=null)item.Resolved=entity;
+                else if(item.Attempts<3)Interlocked.Exchange(ref item.RetryAt,Environment.TickCount64+300);
+                else item.Message="Dock unavailable · reselect the block";
+            }
+        }catch(Exception e){
+            if(!Current(item))return;
+            item.Message="Dock lookup failed · reselect the block";
+            Log.Write($"Dock selection {item.Guid} · {e}");
+        }
+    }
+    static void ClientTick(Scene __instance)
+    {
+        var items=Volatile.Read(ref current);
+        var client=Sessions.Client;
+        if(client==null || client.Scene!=__instance ||
+            client.IsUnloading || !__instance.IsCurrentThreadDCS())return;
+        if(items!=null)foreach(var item in items)Poll(client,__instance,item);
+    }
+    static void Poll(Session client,Scene __instance,Selection item)
+    {
+        if(item.Link!=null)return;
+        if(item.Resolved==null && Environment.TickCount64>=Interlocked.Read(ref item.RetryAt)){
+            Interlocked.Exchange(ref item.RetryAt,long.MaxValue);
+            item.Attempts++;
+            Resolve(client,item).SkipWait();
+        }
+        if(item.Resolved is not {} entity)return;
+        if(entity.Scene!=__instance || !__instance.IsEntityAlive(entity.DEntity) ||
+            entity.TryGet<CubeBlockComponent>() is not {} block || block.Definition.Guid!=item.Guid){
+            item.Message="Dock unavailable";return;
+        }
+        var target=new DockTerminal(block){SecureId=item.Id};
+        Log.Write($"Control Panel resolved dock {item.Guid}");
+        item.Link=target;
+    }
+    void Disconnect()
+    {
+        if(selection is {} items){
+            Interlocked.CompareExchange(ref current,null,items);
+            foreach(var item in items)if(item.Link is {} link)Interlocked.Exchange(ref link.Request,null);
+        }
+        selection=null;update=null;
+    }
+    void Refresh()=>update?.Invoke();
+
+    Control Create((EntityId Id,Guid Guid)[] blocks)
+    {
+        var items=selection=blocks.Select(b=>new Selection(b.Id,b.Guid,screen.DataContext!)).ToArray();
+        var body=new StackPanel{Spacing=7};
+        var live=Label("Reading docks…",15);
+        body.Children.Add(Label(items.Length==1?"Hatch":$"Hatches · {items.Length} docks",19));
+        var doors=new WrapPanel();
+        body.Children.Add(doors);
+        body.Children.Add(live);
+        bool ready=false,loading=false;
+        SliderControl? velocity=null,lower=null,upper=null,target=null;
+        void Send(DockAction action,string? property=null)
+        {
+            if((!ready && action!=DockAction.Stop) || loading || !Matches() || Volatile.Read(ref current)!=items)return;
+            foreach(var item in items){
+                if(item.Link is not {} link)continue;
+                var state=link.Status;
+                if(state.Settings==null && action!=DockAction.Stop)continue;
+                var settings=Volatile.Read(ref link.Request)??state.Settings??new DockRequest(action,0,0,0,0);
+                double Value(string key,SliderControl? slider,double original)=>
+                    property==key && slider!=null?slider.Value/100:original;
+                var speed=property=="speed" && velocity!=null && velocity.Value!=0?Math.Abs(velocity.Value/100):settings.Speed;
+                Interlocked.Exchange(ref link.Request,new DockRequest(action,Value("target",target,settings.Target),speed,
+                    Value("min",lower,settings.Min),Value("max",upper,settings.Max)));
+            }
+        }
+        var open=Command("Open",()=>Send(DockAction.Open));
+        var close=Command("Close",()=>Send(DockAction.Close));
+        doors.Children.Add(open);doors.Children.Add(close);
+        var piston=new StackPanel{Spacing=6};
+        if(items.All(item=>(DockVisual.Identify(item.Guid)&1)==1))
+        {
+            body.Children.Add(piston);
+            piston.Children.Add(Label("Piston",19));
+            var travel=new WrapPanel();
+            travel.Children.Add(Command("Extend",()=>Send(DockAction.Extend)));
+            travel.Children.Add(Command("Retract",()=>Send(DockAction.Retract)));
+            travel.Children.Add(Command("Reverse",()=>Send(DockAction.Reverse)));
+            piston.Children.Add(travel);
+            SliderControl Slider(string title,int min,int max,Action<double>? changed)
+            {
+                string Caption(double value)=>$"{title}    {value/100:F2} "+(title=="Velocity"?"m/s":"m");
+                var caption=Label(Caption(0));
+                var slider=new SliderControl{Minimum=min,Maximum=max,Increment=1,Rounding=0,
+                    TickFrequency=1,IsSnapToTickEnabled=true,Name="PART_Slider",FormatString="{0:0}",MinHeight=32};
+                slider.ValueChanged+=(_,_)=>Guard(()=>{
+                    caption.Text=Caption(slider.Value);
+                    if(!loading && ready)changed?.Invoke(slider.Value);
+                });
+                piston.Children.Add(caption);piston.Children.Add(slider);
+                return slider;
+            }
+            const int limit=(int)(TelescopingArm.MaxSpeed*100);
+            velocity=Slider("Velocity",-limit,limit,v=>Send(v>0?DockAction.Extend:v<0?DockAction.Retract:DockAction.Stop,"speed"));
+            lower=Slider("Minimum length",0,200,_=>Send(DockAction.Configure,"min"));
+            upper=Slider("Maximum length",0,200,_=>Send(DockAction.Configure,"max"));
+            target=Slider("Target position",0,200,_=>Send(DockAction.Configure,"target"));
+            piston.Children.Add(Command("Move to target",()=>Send(DockAction.Apply)));
+        }
+        doors.Children.Add(Command("Stop",()=>Send(DockAction.Stop)));
+        body.Children.Add(Command("Reset",()=>Send(DockAction.Reset)));
+        body.Children.Add(Label("Arm held during alignment and lock. Hatches do not seal atmosphere.",14));
+        double? lastVelocity=null;
+        DockRequest? displayed=null;
+        update=()=>{
+            var states=items.Select(i=>i.Link?.Status).OfType<DockStatus>().ToArray();
+            var available=states.Where(s=>s.Settings!=null).ToArray();
+            var settings=available.FirstOrDefault()?.Settings;
+            live.Text=items.Length==1?items[0].Link?.Status.Text??items[0].Message:
+                $"{available.Length}/{items.Length} ready · {available.Count(s=>s.Velocity!=0)} moving · {available.Count(s=>s.Locked)} locked"+
+                (available.Select(s=>s.Settings).Distinct().Count()>1?" · Mixed settings":"")+
+                (states.FirstOrDefault(s=>s.Settings==null) is {} alert?" · "+alert.Text:"");
+            if(settings==null || states.Length!=items.Length || states.Any(s=>s.Text=="Reading dock…")){
+                ready=false;lastVelocity=null;piston.IsEnabled=open.IsEnabled=close.IsEnabled=false;
+                return;
+            }
+            piston.IsEnabled=available.Any(s=>!s.Locked);
+            open.IsEnabled=available.Any(s=>s.Velocity==0 && (s.Closed>0 || s.Closing));
+            close.IsEnabled=available.Any(s=>s.Velocity==0 && (s.Closed<1 || !s.Closing));
+            var speed=available.All(s=>s.Velocity==available[0].Velocity)?available[0].Velocity:0;
+            loading=true;
+            try{
+                if(!ready || displayed!=settings && items.All(i=>i.Link?.Request==null)){
+                    displayed=settings;
+                    if(lower!=null)lower.Value=settings.Min*100;
+                    if(upper!=null)upper.Value=settings.Max*100;
+                    if(target!=null)target.Value=settings.Target*100;
+                    ready=true;
+                }
+                if(velocity!=null && lastVelocity!=speed && items.All(i=>i.Link?.Request==null)){
+                    velocity.Value=speed*100;
+                    lastVelocity=speed;
+                }
+            } finally{loading=false;}
+        };
+        Interlocked.Exchange(ref current,items);
+        return body;
+    }
+}

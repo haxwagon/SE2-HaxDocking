@@ -1,0 +1,99 @@
+# HaxDocking
+
+**Space Engineers 2 · Single-player preview** · [Contribute](CONTRIBUTING.md) · [Report a problem](https://github.com/haxwagon/SE2-HaxDocking/issues) · [MIT license](LICENSE)
+
+[Player guide](Workshop/PlayerGuide.md) · [Steam Workshop draft](Workshop/content-only.bbcode) · [Release checklist](Workshop/Checklist.md)
+
+[Feature roadmap and in-game acceptance checks](ROADMAP.md)
+
+Compact and walk-through docks come in fixed and telescoping versions. Compact models accept the standard 1.5 m connector. Walk-through models share a separate connector size. The clear bore is 0.96 m for compact and 2.30 m for walk-through.
+
+[SDK project](Mod/HaxDocking/HaxDocking.vrgproj) · [Local design gallery](preview.html)
+
+![Compact · retracted](models/Hax-DockStowed.png)
+
+## What works
+
+The SDK supplies a native connector, inventory, conveyor and four side access panels on every variant. The yellow mating band moves with the connector head. Aim at a closed shutter from either side to highlight its blades and press **F** to open. Aim at a side port to highlight it and use **F** for inventory. The native lock connects conveyors independently of hatch state. The single-player plugin drives the collision shapes, moving pivot, controls and animation. See the [design](docs/docking.md) and [geometry](docs/collar.md) for the offline controller and design targets.
+
+## Build and test
+
+Use Windows, PowerShell 7, the .NET 9 SDK, Node.js 20 or newer, Steam Space Engineers 2 and its Mod SDK. This project targets game and SDK **4.1.1.97**. No sibling repository is required.
+
+```powershell
+./Build-Mod.ps1
+./Test.ps1 -Plugin
+./Start-Mod.ps1 -WithPlugin -CheckOnly
+```
+
+Local launcher builds put the English labels in the startup `Core` definition set. Use these packages with `-projectPaths` at startup. The editable SDK source keeps the `World` set for later loading. Existing custom block names are preserved.
+
+The SDK build stages a copy in `bin/build-<timestamp>/HaxDocking` and prints its project path. It checks the compiled meshes, nine definitions per block and both caches. The local builder loads Keen's pipeline from the installed Editor. It stages the SDK templates listed in `tools/sdk-inputs.txt` outside the package. Use `-FullSdk` for a complete SDK scan or `-SdkRoot 'D:\SteamLibrary\steamapps\common\Space Engineers 2 - Mod SDK'` for a separate installation. Review `build.log` for material, mesh, triangle and level-of-detail warnings and the collision complexity warnings for the 16 segments around each bore.
+
+Run `./Test.ps1` for the offline checks. The optional `-Plugin` switch builds the local instrument plugin, tests its embedded models and checks references against the game. Supply `-Game2Dir` to select an installed Game2 directory. Add `-Blender` for the rig tests with Blender 5 on PATH.
+
+## Local gameplay test
+
+Extend a powered telescoping dock, stop it partway, then extend fully. Test the outside wall and clear bore separately. During travel and after stopping, both scenes cast a ray across the outer sleeve to check that the physics world can detect it. Look for `Client sleeve contact verified` and `Server sleeve contact verified` in the HaxDocking log. A missing contact triggers a second check on the next physics step. The dock keeps its collider mounted between operations. Confirm character collision in game as well.
+
+In **G → Movement → Parking**, drag the **Hax Docking** group tile onto one toolbar slot. Select the slot and use **Ctrl+Shift+mouse wheel** to cycle its variants. Individual tiles select a single variant.
+
+Close the game first. Run `./Start-Mod.ps1` for the latest local content build, or `./Start-Mod.ps1 -WithPlugin` to include the prototype. The check-only command above checks local files without launching. Use a disposable creative world. Search the build menu for **Hax** and verify placement, collision, rotation and reload before relying on a block. In-game loading of this separate package is unverified.
+
+Press **Left Alt+C** while aiming at a connector to inspect the conveyor network. The plugin reads the network without transferring items.
+
+**Left Alt+G** cycles the inspection models. Keep Left Alt held and press **Shift+P** to pin a preview, **Shift+O** to toggle playback or **Shift+X** to clear it. The preview has no collision. Game shortcuts can also respond to these keys.
+
+## Placed dock controls
+
+Run with `-WithPlugin` or the Hax launcher. Aim at the stationary rim on either face of a fully built dock. **F** operates the hatch and **K** opens the terminal with default bindings. A ray through the open center can miss the frame.
+
+In **Grid → Control Panel**, select one fully built, powered dock on a grid you own. All four variants use the functional block list. Opening the terminal directly on the rim also exposes **Grid → Docking**.
+
+Select several docks in the Control Panel to use shared controls. Select only telescoping variants to extend or retract them together. Each dock still checks its own locks and limits.
+
+All four variants have **Open**, **Close** and **Stop**. The telescoping pair also have **Extend**, **Retract**, **Reverse**, signed **Velocity**, **Minimum length**, **Maximum length** and **Target position**. Dragging velocity starts movement. Zero stops it. Adjust target position and choose **Move to target** for a specific extension. Try 0.50 m, then reverse and stop partway. Choose **Reset** to restore the default pose.
+
+Aim at the frame of a fully built dock within 12 m and press **Left Alt+Insert**. The small readout shows the selected operation, current travel, signed velocity and percentage open. Keep **Left Alt** held for each control.
+
+| Key | Action | Binding ID |
+| --- | --- | --- |
+| Insert | Select another dock or hide the readout | `dock` |
+| Up / Down | Choose Extend, Retract, Target, Speed, Lower limit, Upper limit, Hatch or Reset | `previous`, `next` |
+| Left / Right | Adjust target and limits in 5 cm steps or speed in 0.01 m/s steps | `decrease`, `increase` |
+| Enter | Start the selected move, operate the hatch or reset this dock | `apply` |
+| Backspace | Stop travel and hatch motion immediately | `stop` |
+| E | Open, close or reverse the hatch | `hatch` |
+
+Fixed docks offer Hatch and Reset. Telescoping docks allow 0–2 m of travel at 0.01–2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the block’s Control Panel, positive velocity extends, negative retracts, and zero stops. Limits cannot cross the current extension. Alignment and locking hold the arm on either family. Stop the arm before operating the hatch. Hiding the readout leaves the operation running. Losing window focus stops motion. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
+
+## Save and reload
+
+With the plugin enabled, each complete Hax dock stores its hatch position and direction, extension, active destination, configured setpoint, speed and limits in the world save. Stopped mechanisms stay stopped. Active motion can resume subject to power, ownership, window focus, clearance and native locking checks. SE2 retains control of the connection itself. The plugin sets the pivot before link creation and restores collision when the grid registers. Large grids may take several ticks to finish loading their docks.
+
+This prototype uses a versioned suffix on the server entity builder's diagnostic name. It leaves the terminal display name and the component list intact. The record travels with the block and may carry over to blueprint copies. Old saves without a record start open and retracted. Grinding a dock below completion clears its saved pose. Keep the plugin enabled when loading ships saved in an extended or locked state.
+
+**Test in a fresh world or a copy.** Older walk-through blocks used a structural passage and may need replacement. Before relying on an extended lock, test a save and reload on a copy. Check both ends for correct separation, collision, lock state and cargo transfer. The sleeve uses five hollow collision stages and the iris uses moving convex blade hulls. The hatch stays inside the block footprint. Sleeve travel checks occupied 25 cm cells ahead of the dock on the same grid, so even a partly filled cell can stop travel. External objects and characters use physics overlap checks. Before relying on the prototype, test clearance, stop on obstruction, extended capture and inventory access in both hatch states. Hatches do not provide atmospheric sealing.
+
+## Editing
+
+Edit the Blender sources under `models/blocks`. Run the following commands from the repository root to regenerate the SDK geometry and the inspection models.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 --python ./models/inspection.py
+blender -b --factory-startup --python-exit-code 1 --python ./models/export.py
+```
+
+Run inspection first. The exporter writes 12 assemblies, four separate closed shutters, 78 moving parts and the matching model IDs in `Plugin/Game/DockAssets.cs`. Rebuild the plugin and content together. Use `./Test.ps1 -Blender` to compare the exported assemblies with the collision tracks.
+
+A retracted dock keeps its original housing and inventory ports throughout the hatch cycle. The iris uses individual blades during motion and a separate shutter model when closed. The telescoping sleeves move independently between end stops. Fully extended poses use an assembled model. The first swap to an uncached model may briefly leave the dock invisible while the game loads it.
+
+For flicker testing, temporary models use SE2’s third-person render flag. This removes them from the ray-tracing scene and normal directional shadow cascades, which may change their shadows. The housing keeps its normal flags. The plugin logs housing changes and counts of moving parts under HaxDocking in the SE2 profile.
+
+Keep project and asset IDs stable. Commit the source assets and their metadata together. Generated SDK references, packages and plugin binaries are ignored. The bundled prototype helper code is covered by [Keen's license](licenses/Keen-prototype.txt).
+
+## Source distribution
+
+This is a development build for Windows. Use a copy of your world. The SDK project supplies the block content. The companion plugin supplies the live behavior. The [contributor guide](CONTRIBUTING.md) explains how to build and test with a local Pulsar source folder. PluginHub and Workshop publication are separate steps.
+
+Original Hax work is available under the [MIT license](LICENSE). Retain the [Keen prototype notice](licenses/Keen-prototype.txt) for the bundled helpers. External dependencies, the game, the SDK and assets referenced from the game keep their own terms.

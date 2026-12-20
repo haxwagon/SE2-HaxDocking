@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="native/Hax.Collar/Hax.Collar.csproj" />
+  <Project Path="native/Hax.Collar.Checks/Hax.Collar.Checks.csproj" />
+  <Project Path="native/Hax.Docking/Hax.Docking.csproj" />
+  <Project Path="native/Hax.Docking.Checks/Hax.Docking.Checks.csproj" />
+</Solution>
