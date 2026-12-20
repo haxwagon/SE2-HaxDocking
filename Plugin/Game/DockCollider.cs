@@ -61,6 +61,13 @@ internal sealed class DockCollider
     static void ClipHits(RaycastEntityDetectorComponent __instance,ref ReadOnlySpan<SweepQueryHit> hits,
         in RayD worldRay,ref DetectionResult result,in DetectionArgs args)
     {
+        try { ClipHitsCore(__instance, ref hits, in worldRay, ref result, in args); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockCollider), nameof(ClipHits), failure); }
+    }
+
+    static void ClipHitsCore(RaycastEntityDetectorComponent __instance,ref ReadOnlySpan<SweepQueryHit> hits,
+        in RayD worldRay,ref DetectionResult result,in DetectionArgs args)
+    {
         if(!args.Occlusion || !(args.DetectChildEntities || args.DetectDummies) || mounted.IsEmpty)return;
         var scene=__instance.Entity.Scene;
         bool picking=args.DetectDummies && scene==Sessions.Client?.Scene;
@@ -151,11 +158,24 @@ internal sealed class DockCollider
     }
     static void Current(Entity block,ref IPhysicsCollider? __result)
     {
+        try { CurrentCore(block, ref __result); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockCollider), nameof(Current), failure); }
+    }
+
+    static void CurrentCore(Entity block,ref IPhysicsCollider? __result)
+    {
         if(mounted.TryGetValue(block,out var mount) && mount.Alive)__result=mount.compound;
     }
     // Replace only the dock entry at the actual point of insertion. The small
     // TryGetBlockCustomCollider helper can be inlined by the client.
     static void Catalog(GridPhysicsComponent __instance,ref ReadOnlySpan<CatalogBlock> blocks,
+        Span<int> indices,Span<CubeBlockComponent> components)
+    {
+        try { CatalogCore(__instance, ref blocks, indices, components); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockCollider), nameof(Catalog), failure); }
+    }
+
+    static void CatalogCore(GridPhysicsComponent __instance,ref ReadOnlySpan<CatalogBlock> blocks,
         Span<int> indices,Span<CubeBlockComponent> components)
     {
         if(mounted.IsEmpty)return;
@@ -171,6 +191,12 @@ internal sealed class DockCollider
         if(changed!=null)blocks=changed;
     }
     static void Removed(CubeBlockComponent __instance)
+    {
+        try { RemovedCore(__instance); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockCollider), nameof(Removed), failure); }
+    }
+
+    static void RemovedCore(CubeBlockComponent __instance)
     {
         if(mounted.TryRemove(__instance.Entity,out var old))old.Release();
     }

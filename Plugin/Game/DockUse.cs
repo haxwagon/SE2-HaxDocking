@@ -33,6 +33,12 @@ internal static class DockUse
 
     static void Replace(ref UseAction? __result)
     {
+        try { ReplaceCore(ref __result); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockUse), nameof(Replace), failure); }
+    }
+
+    static void ReplaceCore(ref UseAction? __result)
+    {
         if(__result is UseTerminalAction src && src.ModelDummy.Name is "HaxHatchFront" or "HaxHatchBack" &&
             src.Entity.TryGet<CubeBlockComponent>() is {} block && DockVisual.Identify(block)>=0 &&
             Sessions.Server!=null)

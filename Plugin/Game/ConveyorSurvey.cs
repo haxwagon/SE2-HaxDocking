@@ -45,6 +45,12 @@ internal static class ConveyorSurvey
     }
     internal static void Tick(Scene __instance)
     {
+        try { TickCore(__instance); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(ConveyorSurvey), nameof(Tick), failure); }
+    }
+
+    internal static void TickCore(Scene __instance)
+    {
         var query=target;
         if(query==null || ReferenceEquals(result?.Target,query) || !query.World.TryGetTarget(out var server) ||
             Sessions.Server!=server || server.Scene!=__instance || server.IsUnloading ||

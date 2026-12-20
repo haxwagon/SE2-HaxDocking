@@ -44,6 +44,12 @@ internal static class DockPersistence
 
     static void Save(Entity entity,EntityObjectBuilder eob)
     {
+        try { SaveCore(entity, eob); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockPersistence), nameof(Save), failure); }
+    }
+
+    static void SaveCore(Entity entity,EntityObjectBuilder eob)
+    {
         if(!snapshots.TryGetValue(entity,out var copy) ||
             eob.Definition.Guid!=Compositions[copy.Variant])return;
         var text=eob.DebugName??"";
@@ -51,6 +57,12 @@ internal static class DockPersistence
     }
 
     static void Load(EntityObjectBuilder builder,Entity __result)
+    {
+        try { LoadCore(builder, __result); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockPersistence), nameof(Load), failure); }
+    }
+
+    static void LoadCore(EntityObjectBuilder builder,Entity __result)
     {
         int index=Array.IndexOf(Compositions,builder.Definition.Guid);
         if(index<0 || !DockSave.TryRead(builder.DebugName,index,out var state) || !Complete(builder))return;

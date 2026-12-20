@@ -42,9 +42,21 @@ internal sealed class DockTerminal(CubeBlockComponent block)
         },display);
     }
 
-    static void Tick(Scene __instance)=>Hooks.UpdateTerminal(__instance);
+    static void Tick(Scene __instance)
+    {
+        try { TickCore(__instance); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockTerminal), nameof(Tick), failure); }
+    }
+
+    static void TickCore(Scene __instance)=>Hooks.UpdateTerminal(__instance);
 
     static void AddTab(TerminalScreenViewModel __instance)
+    {
+        try { AddTabCore(__instance); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(DockTerminal), nameof(AddTab), failure); }
+    }
+
+    static void AddTabCore(TerminalScreenViewModel __instance)
     {
         var vm=__instance;
         var grid=vm.SubScreens.FirstOrDefault(t=>t.Id.Value=="Grid/ControlPanel");

@@ -58,6 +58,12 @@ internal sealed partial class BlockSection
     }
     static void ClientTick(Scene __instance)
     {
+        try { ClientTickCore(__instance); }
+        catch (Exception failure) { SE2Core.Feature.HookFailed(typeof(BlockSection), nameof(ClientTick), failure); }
+    }
+
+    static void ClientTickCore(Scene __instance)
+    {
         var items=Volatile.Read(ref current);
         var client=Sessions.Client;
         if(client==null || client.Scene!=__instance ||

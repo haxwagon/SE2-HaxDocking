@@ -28,6 +28,7 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
         new("6f0a79fa-11a7-8805-bcd5-de52b2bde8fc"), new("fa947de2-5c0e-8742-92d4-564a1edef51c"),
         new("61efb2e5-cbe9-8188-868e-8eb2d4ceb40b"), new("a9139e5d-73bf-86ad-97d1-bbc81831c7b3")
     ];
+    internal static IEnumerable<Guid> BlockIds => Ids;
     internal static int Identify(Guid id) => Array.IndexOf(Ids,id);
     internal static int Identify(CubeBlockComponent b) => Identify(b.Definition.Guid);
     internal readonly CubeBlockComponent Block = block;
