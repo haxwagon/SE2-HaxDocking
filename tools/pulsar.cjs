@@ -98,7 +98,7 @@ if(process.argv.includes('--descriptor')){
     '  <Id>'+id+'</Id>','  <RepoId>'+repo+'</RepoId>','  <FriendlyName>'+name+'</FriendlyName>',
     '  <Author>haxwagon</Author>','  <Tooltip>'+esc(tooltip)+'</Tooltip>',
     '  <Description>'+esc(tooltip+' '+content+' Single-player test build for Windows. Use a copy of your world.')+'</Description>',
-    '  <Platforms>Windows;Proton</Platforms>',
+    '  <Platforms>Windows</Platforms>',
     '  <SourceDirectories>',...dirs.map(d=>'    <Directory>'+esc(d)+'</Directory>'),'  </SourceDirectories>',
     '  <Hidden>false</Hidden>','  <Commit>'+commit+'</Commit>','</PluginData>',''
   ].join('\n')

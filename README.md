@@ -108,4 +108,4 @@ Original Hax work is available under the [MIT license](LICENSE). Retain the [Kee
 
 ## Profile files
 
-For custom key bindings use `%APPDATA%/SpaceEngineers2/HaxDocking/keys.json` or the `HaxDocking` folder under your custom `-appData` path. Copy any existing bindings from your previous plugin folder. The same folder contains `keys.log` and up to five session logs. Input uses Windows APIs. Pulsar allows Windows and Proton. Proton has not been tested.
+For custom key bindings use `%APPDATA%/SpaceEngineers2/HaxDocking/keys.json` or the `HaxDocking` folder under your custom `-appData` path. Copy any existing bindings from your previous plugin folder. The same folder contains `keys.log` and up to five session logs. Input uses Windows APIs. The catalog lists Windows only until Proton has been tested.
