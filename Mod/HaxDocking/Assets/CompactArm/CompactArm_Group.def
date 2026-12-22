@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockGroupDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "fbb09f89-908c-504d-aa64-39343fc6e3fb",
+    "Name": "HaxDocking_Arms",
+    "Order": 113,
+    "Subcategories": [
+      {
+        "Key": "d7333611-e66e-55ae-bf1c-eeb71176defc",
+        "Value": "371a3ac1-2e00-4ee1-a9cf-7277ff97a603"
+      }
+    ],
+    "BlockKinds": []
+  }
+}

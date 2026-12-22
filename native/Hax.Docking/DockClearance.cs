@@ -38,7 +38,19 @@ public static class DockClearance
     public static int Samples(DockPose from,DockPose to) => Math.Max(1,(int)Math.Ceiling(Math.Max(
         Math.Abs(to.Closed-from.Closed)*240,Math.Abs(to.Extension-from.Extension)/.025)));
 
-    // The shutter is stationary at the back of the telescoping sections.
+    public static bool SupportsRider(double x,double y,double z,bool wide)
+    {
+        var clear=wide?.91:.28;
+        return z>=-.02 && z<.18 && x*x+y*y<clear*clear;
+    }
+
+    public static bool CrossesHead(double ax,double az,double ay,double bx,double bz,double by,bool walk)
+    {
+        if(Math.Abs(by-ay)<1e-9)return false;
+        double t=(new DockPose().IrisPlane(4)-ay)/(by-ay);
+        return t>0 && t<1 && Math.Abs(ax+(bx-ax)*t)<=.5 && Math.Abs(az+(bz-az)*t)<=(walk?1:.5);
+    }
+
     // Local XY is centred on the bore and the segment ends at the interaction hit.
     public static bool CrossesShutter(double ax,double ay,double az,double bx,double by,double bz,
         double plane,bool walkThrough)

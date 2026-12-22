@@ -26,9 +26,11 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
     static readonly Guid[] Ids =
     [
         new("6f0a79fa-11a7-8805-bcd5-de52b2bde8fc"), new("fa947de2-5c0e-8742-92d4-564a1edef51c"),
-        new("61efb2e5-cbe9-8188-868e-8eb2d4ceb40b"), new("a9139e5d-73bf-86ad-97d1-bbc81831c7b3")
+        new("61efb2e5-cbe9-8188-868e-8eb2d4ceb40b"), new("a9139e5d-73bf-86ad-97d1-bbc81831c7b3"),
+        new("cccb9d9e-528b-56be-a918-48926a773a4b"), new("b73979cc-a1a1-5c3f-9daf-cd2ba77556b6")
     ];
-    internal static IEnumerable<Guid> BlockIds => Ids;
+    internal static IEnumerable<Guid> BlockIds => Ids.Concat(DockUse.Bases);
+    internal static int RigIndex(int i)=>i<4?i&~1:i;
     internal static int Identify(Guid id) => Array.IndexOf(Ids,id);
     internal static int Identify(CubeBlockComponent b) => Identify(b.Definition.Guid);
     internal readonly CubeBlockComponent Block = block;
@@ -45,10 +47,10 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
     internal bool Retiring;
     internal long RetryRender;
     internal string Fault="";
-    internal readonly DockMotion Drive = new((index & 1) != 0);
-    internal string Family => index < 2 ? "Compact" : "Walk-through";
+    internal readonly DockMotion Drive = new(index is 1 or 3);
+    internal string Family => index>=4?"Passage head":index < 2 ? "Compact" : "Walk-through";
     internal bool Locked => Captured || Block.Entity.Components.OfType<ConnectorComponent>().Any(c=>c.IsConnected);
-    internal double Setpoint = (index & 1) != 0 ? 2 : 0;
+    internal double Setpoint = index is 1 or 3 ? 2 : 0;
     internal bool Reset()
     {
         if(Locked || Drive.Cycling)return false;
@@ -120,28 +122,27 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
         if(root.IsValid && (!gridRoot.Id.Equals(root.Id) || !ReferenceEquals(current,owner) ||
             !model.Id.Equals(ownerId)))Dispose();
         bool retracted=state.NativeHousing;
+        bool passage=index>=4;
+        bool animate=state.SeparateBlades || passage;
+        bool closed=state.Closed==1 && !passage;
+        RelativeTransform ShutterPose()=>pose*new RelativeTransform(
+            new Vector3(0,0,-(float)state.IrisOffset(index)),Quaternion.Identity);
         if(!root.IsValid || assembly!=state.Assembly || retracted!=lastDrive.NativeHousing)
         {
-            var shells=DockAssets.Shells[index];
-            var shell=retracted && state.SeparateBlades ? default : Resolve(state.Assembly switch{
-                DockAssembly.Closed=>shells.Closed,
-                DockAssembly.Extended=>shells.Extended,
-                DockAssembly.ExtendedClosed=>shells.ExtendedClosed,
-                DockAssembly.TravelOpen=>shells.TravelOpen,
-                DockAssembly.TravelClosed=>shells.TravelClosed,
-                DockAssembly.Bare=>shells.Bare,
-                _=>throw new InvalidOperationException("Invalid dock assembly")
-            });
-            var blades=state.SeparateBlades ? load(index & ~1).Parts.Where(IsBlade).ToArray() : [];
-            var parts=DockAssets.Models[index];
-            if(state.SeparateBlades && blades.Length!=parts.Count(p=>p.Blade>=0))
+            // The static shell never owns the hatch. A closed shutter travels
+            // as a single rigid mesh. Only a cycling iris needs separate leaves.
+            var shell=retracted?default:Resolve(DockAssets.Shells[index].Bare);
+            var blades=animate ? load(RigIndex(index)).Parts.Where(IsBlade).ToArray() : [];
+            var parts=passage ? HeadIris.Models[index-4].Select((asset,i)=>new DockAssets.Part(asset,0,i)).ToArray()
+                              : DockAssets.Models[index];
+            if(animate && blades.Length!=parts.Count(p=>p.Blade>=0))
                 throw new InvalidDataException("Dock shutter tracks do not match baked models");
             ReleaseParts();
             root=gridRoot;
             var contracts=RenderEngineComponent.Instance.RenderContracts;
             foreach(var part in parts)
             {
-                if(!(part.Blade>=0 ? state.SeparateBlades : state.SeparateSleeves))continue;
+                if(!(part.Blade>=0 ? animate : !retracted))continue;
                 var track=part.Blade<0 ? null : blades[part.Blade];
                 float stroke=part.TravelMm*.001f;
                 var entity=contracts.CreateModelEntity("Hax dock part",Resolve(part.Asset),
@@ -158,8 +159,7 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
                 // Hatch-only cycles never replace the native model or touch
                 // its material slots. The shell includes the parked sleeves.
                 RestoreHousing();
-                if(state.Assembly==DockAssembly.Closed)
-                    shutter=contracts.CreateModelEntity("Hax closed shutter",shell,pose,root,MovingFlags);
+
             }
             else{
                 swapped=true;
@@ -167,16 +167,16 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
                 current.OnFullModelCreated?.Invoke(model);
             }
             Log.Write($"Dock visual {index} · {assembly} · {(swapped?"extended":"native")} housing · {groups.Count} moving parts");
+            if(closed)shutter=contracts.CreateModelEntity("Hax closed shutter",
+                Resolve(DockAssets.Shells[index].Closed),ShutterPose(),root,MovingFlags);
         }
-        else if(shutter.IsValid){
-            if(!pose.Equals(in lastPose))shutter.UpdateTransform(pose);
-        }
-        else if(groups.Count!=0)
+        else
         {
             bool moved=!pose.Equals(in lastPose);
+            if(shutter.IsValid && (moved || lastDrive.Extension!=state.Extension))shutter.UpdateTransform(ShutterPose());
             if(moved || lastDrive!=state)
                 foreach(var (entity,iris,stroke) in groups)
-                    if(moved || (iris!=null ? lastDrive.Closed!=state.Closed : lastDrive.Extension!=state.Extension))
+                    if(moved || lastDrive.Extension!=state.Extension || iris!=null && lastDrive.Closed!=state.Closed)
                         entity.UpdateTransform(pose*Local(iris,stroke));
         }
         lastPose=pose;
@@ -184,7 +184,7 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
         if(Drive.Closed>0 && DockUse.Highlight(Block) is {} glow){
             if(highlights.Count==0){
                 var effects=RenderEngineComponent.Instance.RenderContracts.GetMeshEffectSystem();
-                if(state.SeparateBlades){
+                if(animate){
                     foreach(var group in groups)
                         if(group.Iris!=null)highlights.Add(effects.CreateHighlight(group.Entity,glow,null));
                 }
@@ -204,6 +204,8 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
         {
             Vector3 offset=new(.125f,.125f,(float)(face-stroke*Drive.Position/TelescopingArm.MaxStroke));
             var rotation=Quaternion.Identity;
+            if(passage)offset=new(.125f,.585f,.125f);
+            else if(iris!=null)offset.Z-=(float)state.IrisOffset(index);
             if(iris!=null)BladePose(iris,Drive.Closed,ref offset,ref rotation);
             return new(offset,rotation);
         }
@@ -219,7 +221,7 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
 
     // Blender's FBX axis conversion followed by SE2 import, as in models/export.py.
     internal static Vector3 Convert(N p) => new(-p.X,p.Y,-p.Z);
-    internal static bool IsBlade(InspectionModel.Part part)=>Math.Abs(part.Poses[^1].Rotation.Z)>.01;
+    internal static bool IsBlade(InspectionModel.Part part)=>part.Poses.Length==2 || Math.Abs(part.Poses[^1].Rotation.Z)>.01;
     internal static void BladePose(InspectionModel.Part blade,double closed,ref Vector3 offset,ref Quaternion rotation)
     {
         var m=InspectionModel.Transform(blade,(float)(closed*(blade.Poses.Length-1)));

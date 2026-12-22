@@ -127,7 +127,7 @@ internal sealed partial class BlockSection
         var close=Command("Close",()=>Send(DockAction.Close));
         doors.Children.Add(open);doors.Children.Add(close);
         var piston=new StackPanel{Spacing=6};
-        if(items.All(item=>(DockVisual.Identify(item.Guid)&1)==1))
+        if(items.All(item=>DockVisual.Identify(item.Guid) is 1 or 3))
         {
             body.Children.Add(piston);
             piston.Children.Add(Label("Piston",19));
@@ -158,7 +158,7 @@ internal sealed partial class BlockSection
         }
         doors.Children.Add(Command("Stop",()=>Send(DockAction.Stop)));
         body.Children.Add(Command("Reset",()=>Send(DockAction.Reset)));
-        body.Children.Add(Label("Arm held during alignment and lock. Hatches do not seal atmosphere.",14));
+        body.Children.Add(Label("Extension held during alignment and lock. Hatches do not seal atmosphere.",14));
         double? lastVelocity=null;
         DockRequest? displayed=null;
         update=()=>{

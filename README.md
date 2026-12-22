@@ -12,6 +12,22 @@ Compact and walk-through docks come in fixed and telescoping versions. Compact m
 
 ![Compact · retracted](models/Hax-DockStowed.png)
 
+## Extendable passages
+
+Choose **HaxMechanisms · Extendable Passages** in the G menu. The fly-through frame is 2 m square with a 1 m square opening. The walk-through frame is 2 m wide by 3 m tall with a 1 m by 2 m opening. The base and moving head have a 0.5 m mounting rim on all four edges. Each has one port centred on each side wall and one small end port centred on each of the four edges. Both have a 1.5 m barrel, a 0.5 m moving frame and four sleeves for up to 5 m of extension. Use the native piston controls for speed, limits and direction.
+
+Aim at an inside wall panel and press **F** on the upper chevron to extend or the lower chevron to retract. These controls are on both sides of the base and moving head. The two telescoping docks also have inside controls. Fixed docks have no travel buttons. Passage controls follow the piston’s travel limits and release its lock unless a collar transfer is in progress. Clear the crossing before moving.
+
+Build a cabin on the outer face of the moving head, keeping the centre clear. The passage has its own end iris and accepts building blocks. Use a dock for a connector latch. Power and conveyor continuity use the native mechanical connection. Verify both in a test world before loading the passage.
+
+For rotating habitats mount the stationary end flush and centred on a matching collar ring outlet. Point the moving frame away from the bearing. Use the collar controls to index and open the transfer. Clear the transfer before closing it and starting rotation. Balance the payloads and leave clearance throughout the full stroke and sweep. The collar provides the two transfer gates. The head iris operates independently of the collar gates.
+
+## Use the moving end as a lift
+
+Point a telescoping dock or an extendable passage down from the ship. Keep the entire shaft and landing clear. Extend first, stop, then close the iris while the opening is empty. Stand on the inside face and retract slowly. For a first test, use 0.25 m/s in gravity with the jetpack off. Step onto a fixed floor before opening the iris. Check overhead clearance yourself. The drive cannot guarantee protection against crushing.
+
+The telescoping dock carries its round iris just behind the yellow mating face. Both rectangular passages have a four-leaf iris flush with the moving frame. Paint the passage head to match the hull. Press **F** at the rim or on the closed leaves. The passage requires a working powered base. Its native piston controls travel. The iris has separate controls on the head. These doors do not provide a pressure seal.
+
 ## Install with Pulsar
 
 1. Subscribe to the [HaxDocking blocks on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832). Wait for Steam to finish downloading them.
@@ -73,7 +89,7 @@ Aim at the frame of a fully built dock within 12 m and press **Left Alt+Insert**
 | Backspace | Stop travel and hatch motion immediately | `stop` |
 | E | Open, close or reverse the hatch | `hatch` |
 
-Fixed docks offer Hatch and Reset. Telescoping docks allow 0–2 m of travel at 0.01–2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the block’s Control Panel, positive velocity extends, negative retracts, and zero stops. Limits cannot cross the current extension. Alignment and locking hold the arm on either family. Stop the arm before operating the hatch. Hiding the readout leaves the operation running. Losing window focus stops motion. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
+Fixed docks offer Hatch and Reset. Telescoping docks allow 0–2 m of travel at 0.01–2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the block’s Control Panel, positive velocity extends, negative retracts, and zero stops. Limits cannot cross the current extension. Alignment and locking hold the extension on either family. Stop the extension before operating the hatch. Hiding the readout leaves the operation running. Losing window focus stops motion. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
 
 ## Save and reload
 

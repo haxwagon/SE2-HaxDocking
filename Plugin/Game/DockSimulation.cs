@@ -14,6 +14,7 @@ using Keen.VRage.Multiplayer;
 using Keen.VRage.Multiplayer.Replications.InProcess;
 using Keen.VRage.Multiplayer.SecureIds;
 using SE2Core;
+using Keen.Game2.Simulation.WorldObjects.CubeBlocks.MechanicalBlocks;
 
 namespace HaxDocking.Game;
 
@@ -33,9 +34,52 @@ internal sealed partial class Instruments
 
     // Hooks serializes these two scene callbacks with input and display. Cross-scene
     // entity references are opaque until checked on the receiving simulation thread.
+    (CubeBlockComponent Block,int Sign,long Time)? travel;
+    (Entity Block,int Sign,long Time)? pistonOrder;
+    internal void QueueTravel(CubeBlockComponent block,int sign)=>travel=(block,sign,Environment.TickCount64);
+    void ApplyTravel(){
+        if(travel is not {} cmd)return;
+        travel=null;
+        if(Environment.TickCount64-cmd.Time>600||!Valid(cmd.Block)||cmd.Block.BuildProgress<1)return;
+        int index=DockVisual.Identify(cmd.Block);
+        if(index is 1 or 3){
+            var dock=docks.Find(d=>d.Block==cmd.Block);
+            if(dock==null)docks.Add(dock=new DockVisual(cmd.Block,index));
+            dock.ReturnHome=false;
+            var rig=dock.Drive;
+            if(rig.Moving&&rig.Velocity*cmd.Sign>0)rig.Stop();
+            else if(!rig.Go(cmd.Sign>0?rig.Maximum:rig.Minimum,dock.Locked))
+                Notice("Unlock the dock and finish hatch travel first");
+            return;
+        }
+        if(DockUse.Passage(cmd.Block)&&Session.SessionComponents.Components.OfType<IInProcessReplicationPairingProvider>()
+            .FirstOrDefault()?.GetPairedObject(cmd.Block.Entity) is {} server)
+            pistonOrder=(server,cmd.Sign,cmd.Time);
+    }
+    void ApplyPiston(Session server){
+        if(pistonOrder is not {} cmd)return;
+        pistonOrder=null;
+        var entity=cmd.Block;
+        if(Environment.TickCount64-cmd.Time>900||entity.Scene!=server.Scene||!server.Scene.IsEntityAlive(entity.DEntity)||
+           entity.TryGet<CubeBlockComponent>() is not {} target||!DockUse.Passage(target))return;
+        var piston=entity.TryGet<PistonComponent>()??entity.Components.OfType<MechanicalBlockComponent>()
+            .FirstOrDefault()?.ConnectedEntity?.TryGet<PistonComponent>();
+        if(piston==null||!piston.IsConnected||(entity!=piston.Entity&&piston.ConnectedEntity!=entity)||
+           piston.Entity.TryGet<CubeBlockComponent>() is not PowerableBlockComponent {Functional:true,Enabled:true,Supplied:true} b||
+           !DockUse.Passage(b)||!Valid(server,b)||!Authorized(server,b))return;
+        float speed=Math.Abs(piston.Velocity);
+        if(piston.Locked){
+            piston.SetVelocity(0);
+            piston.SetLocked(false);
+            if(piston.Locked)return; // collar transfer interlock
+        }
+        piston.SetVelocity(cmd.Sign*(speed>.001f?speed:2f));
+    }
     internal void ClientStep()
     {
         RestoreClient();
+        ApplyTravel();
+        TravelPanel.Draw();
         foreach(var dock in docks)
         {
             if(dock.Retiring){
@@ -56,7 +100,7 @@ internal sealed partial class Instruments
                     if(!drive.Moving && !drive.Cycling && (drive.Pose==default || dock.ClientMountAttempts<0))continue;
                     if(Environment.TickCount64<dock.RetryMount)continue;
                     dock.ClientMountAttempts=Math.Max(0,dock.ClientMountAttempts);
-                    dock.ClientShape=DockCollider.Mount(Session,dock.Block,dock.Index,Rig(dock.Index&~1));
+                    dock.ClientShape=DockCollider.Mount(Session,dock.Block,dock.Index,Rig(DockVisual.RigIndex(dock.Index)));
                     dock.ClientMountAttempts=0;
                 }
                 dock.ClientShape?.CheckSleeve(drive.Moving,"Client");
@@ -88,6 +132,7 @@ internal sealed partial class Instruments
         var ids=server.SessionComponents.Components.OfType<SinglePlayerSecureEntityIdsSessionComponent>().SingleOrDefault();
         if(ids==null)return;
         RestoreServer(server);
+        ApplyPiston(server);
         if(docks.Count==0)return;
         GetWindowThreadProcessId(GetForegroundWindow(),out var pid);
         foreach(var dock in docks)
@@ -129,17 +174,27 @@ internal sealed partial class Instruments
                 if(dock.ClientMountAttempts>0 || dock.ServerShape?.Checking==true || dock.ClientShape?.Checking==true)continue;
                 if(!drive.Moving && !drive.Cycling)continue;
                 if(!Authorized(server,block)){Fault(dock,"Use a dock on a grid you own");continue;}
-                if(block is not PowerableBlockComponent {Functional:true,Enabled:true,Supplied:true}){
+                var supply=block;
+                if(dock.Index>=4){
+                    var piston=block.Entity.Components.OfType<MechanicalBlockComponent>()
+                        .FirstOrDefault()?.ConnectedEntity?.TryGet<PistonComponent>();
+                    if(piston?.ConnectedEntity!=block.Entity || piston.Entity.TryGet<CubeBlockComponent>() is not {} motor ||
+                       !DockUse.Bases.Contains(motor.Definition.Guid) || !Authorized(server,motor)){
+                        Fault(dock,"Attach the head to an owned passage");continue;
+                    }
+                    supply=motor;
+                }
+                if(supply is not PowerableBlockComponent {Functional:true,Enabled:true,Supplied:true}){
                     Fault(dock,"Complete and power the dock");continue;
                 }
                 if(dock.ServerShape is not {Alive:true}){
-                    dock.ServerShape=DockCollider.Mount(server,block,dock.Index,Rig(dock.Index&~1));
+                    dock.ServerShape=DockCollider.Mount(server,block,dock.Index,Rig(DockVisual.RigIndex(dock.Index)));
                     dock.Captured=dock.ServerShape.Captured;
                     // Let the client register its copy before committing travel.
                     continue;
                 }
                 if(dock.Captured && drive.Moving){
-                    Fault(dock,"Arm held during alignment or lock");continue;
+                    Fault(dock,"Extension held during alignment or lock");continue;
                 }
                 if(!drive.TryAdvance(clock.DeltaTime.TotalSeconds,dock.Captured,p=>dock.ServerShape.Move(p,true)))
                     Fault(dock,dock.ServerShape.Blocker);

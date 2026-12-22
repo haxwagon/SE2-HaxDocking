@@ -1,0 +1,25 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "e9ad131f-2b84-41a0-be88-10c2dda3dd00",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "cccb9d9e-528b-56be-a918-48926a773a4b",
+      "UIData": {
+        "Name": "HaxDocking_CompactArmHeadName",
+        "Icon": "{G}53864af4-5b4a-5d44-9da7-b2e7335bd8e9"
+      },
+      "MountPointGeneratorSettings": {
+        "Directions": "Forward, Backward, Left, Right, Up"
+      },
+      "BlockKind": "3771be78-d3d3-5075-a918-be595af839b0"
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.FunctionalBlockDefinition",
+    "PriorityOverride": false
+  }
+}

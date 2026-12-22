@@ -52,7 +52,12 @@ internal sealed partial class BlockSection
         timer.Tick+=(_,_)=>Guard(Update);
         view.AttachedToVisualTree+=(_,_)=>timer.Start();
         view.Loaded+=(_,_)=>timer.Start();
-        view.DetachedFromVisualTree+=(_,_)=>{timer.Stop();Guard(Clear);};
+        // Avalonia walks child lists by index during detachment. Removing a lab
+        // workspace or clearing slot.Child in that traversal can crash the terminal.
+        view.DetachedFromVisualTree+=(_,_)=>{
+            timer.Stop();
+            Dispatcher.UIThread.Post(()=>Guard(Clear),DispatcherPriority.Send);
+        };
         if(view.IsLoaded)timer.Start();
     }
     List<ControlPanelEntityViewModel>? Read()

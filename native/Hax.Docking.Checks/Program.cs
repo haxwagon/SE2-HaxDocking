@@ -691,6 +691,36 @@ Test("old saves, truncated data, invalid ranges and incompatible variants are ig
     Require(!(start with{Cycling=true,Closing=true,Target=1}).Valid(true));
     Require(!start.Valid(false));
 });
+Test("telescoping iris keeps a constant recess at the moving face",()=>{
+    foreach(int variant in new[]{1,3})
+    for(int i=0;i<=200;i++){
+        var pose=new DockPose(i*.01,1);
+        var face=(variant==1?-.375:-.625)-pose.Extension;
+        var plane=pose.IrisPlane(variant);
+        Require(plane-face is >.04 and <.05);
+        Require(DockClearance.CrossesShutter(0,0,face-.1,0,0,face+.2,plane,variant==3));
+        Require(!DockClearance.CrossesShutter(0,0,face+.1,0,0,1,plane,variant==3));
+        Require(pose.IrisOffset(variant-1)==0);
+    }
+    Require(DockClearance.SupportsRider(0,0,.04,false));
+    Require(!DockClearance.SupportsRider(0,0,-.25,true));
+    Require(!DockClearance.SupportsRider(.4,0,.04,false));
+});
+Test("passage head saves its own iris and intercepts only the rectangular opening",()=>{
+    foreach(int i in new[]{4,5}){
+        var motion=new DockMotion(false);
+        Require(motion.SetHatch(true));
+        motion.Advance(.25,false);
+        var state=DockSave.Capture(motion,0,false);
+        var text=state.Write("Head",i);
+        Require(DockSave.TryRead(text,i,out var loaded)&&loaded==state);
+        Require(!DockSave.TryRead(text,i^1,out _));
+        Require(DockClearance.CrossesHead(0,0,1,0,0,0,i==5));
+        Require(DockClearance.CrossesHead(.2,.9,0,.2,.9,1,i==5)==(i==5));
+        Require(!DockClearance.CrossesHead(.51,0,1,.51,0,0,i==5));
+        Require(!DockClearance.CrossesHead(0,0,0,0,0,.51,i==5));
+    }
+});
 Test("retracted hatch cycles retain the native housing and never spawn piston sleeves",()=>{
     foreach(var (extension,closed,expected) in new[]{
         (0d,0d,DockAssembly.Original),(0d,1d,DockAssembly.Closed),

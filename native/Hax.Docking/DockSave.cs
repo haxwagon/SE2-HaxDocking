@@ -32,7 +32,7 @@ public readonly record struct DockSave(double Extension,double Closed,double Tar
 
     public string Write(string text,int variant)
     {
-        if((uint)variant>3 || !Valid((variant&1)!=0))throw new InvalidDataException("Invalid dock state");
+        if((uint)variant>5 || !Valid(variant is 1 or 3))throw new InvalidDataException("Invalid dock state");
         Span<byte> data=stackalloc byte[Size];
         data[0]=(byte)variant;
         data[1]=(byte)((Closing?1:0)|(Cycling?2:0)|(ReturnHome?4:0));
@@ -49,7 +49,7 @@ public readonly record struct DockSave(double Extension,double Closed,double Tar
     public static bool TryRead(string? text,int variant,out DockSave state)
     {
         state=default;
-        if(text==null || (uint)variant>3 || Strip(text).Length==text.Length)return false;
+        if(text==null || (uint)variant>5 || Strip(text).Length==text.Length)return false;
         Span<byte> data=stackalloc byte[Size];
         if(!Convert.TryFromBase64Chars(text.AsSpan(^Encoded),data,out int count) ||
             count!=Size || data[0]!=variant || data[1]>7)return false;
@@ -58,7 +58,7 @@ public readonly record struct DockSave(double Extension,double Closed,double Tar
             BinaryPrimitives.ReadDoubleLittleEndian(data[26..]),BinaryPrimitives.ReadDoubleLittleEndian(data[34..]),
             BinaryPrimitives.ReadDoubleLittleEndian(data[42..]),BinaryPrimitives.ReadDoubleLittleEndian(data[50..]),
             (data[1]&1)!=0,(data[1]&2)!=0,(data[1]&4)!=0);
-        if(!saved.Valid((variant&1)!=0))return false;
+        if(!saved.Valid(variant is 1 or 3))return false;
         state=saved;
         return true;
     }

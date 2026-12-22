@@ -49,7 +49,7 @@ internal static class Hooks
 
     static void BeforeGridRemovalCore(GridRenderComponent __instance)
     {
-        lock(Gate)current?.ReleaseRender(__instance,null);
+        lock(Gate){TravelPanel.Retire(__instance);current?.ReleaseRender(__instance,null);}
     }
     static void BeforeBlockRemoval(BlockRenderComponent __instance)
     {
@@ -59,12 +59,13 @@ internal static class Hooks
 
     static void BeforeBlockRemovalCore(BlockRenderComponent __instance)
     {
-        lock(Gate)current?.ReleaseRender(null,__instance);
+        lock(Gate){TravelPanel.Retire(__instance);current?.ReleaseRender(null,__instance);}
     }
 
     public static void Declare()
     {
         display=Feature.Define("HaxDocking instruments",f=>{
+            TravelPanel.Define(f);
             f.Prefix(typeof(Session),nameof(Session.RemoveEntityFromScene),typeof(Hooks),nameof(BeforeUnload),
                 args:[typeof(Keen.VRage.DCS.Components.Entity)]);
             f.Prefix(typeof(GridRenderComponent),"OnBeforeRemovedFromScene",typeof(Hooks),nameof(BeforeGridRemoval),args:Type.EmptyTypes);
@@ -106,6 +107,10 @@ internal static class Hooks
         }
     }
 
+    internal static void Travel(Keen.Game2.Simulation.WorldObjects.CubeBlocks.CubeBlockComponent block,int sign)
+    {
+        lock(Gate)if(current!=null&&current.Session==Sessions.Client)current.QueueTravel(block,sign);
+    }
     internal static bool Hatch(Keen.Game2.Simulation.WorldObjects.CubeBlocks.CubeBlockComponent block,bool toggle)
     {
         lock(Gate)return current!=null && current.Session==Sessions.Client && current.Hatch(block,toggle);

@@ -1,6 +1,6 @@
 Choose a compact cargo connection or give the crew a wider passage.
 
-This item includes four connector blocks. Powered hatch movement, telescoping travel and their controls require the separate HaxDocking plugin. The hatches do not seal atmosphere.
+This item includes four docks and two extendable passages with moving heads. Powered hatch movement, telescoping travel and their controls require the separate HaxDocking plugin. The hatches do not seal atmosphere.
 
 [url=https://github.com/haxwagon/SE2-HaxDocking]HaxDocking plugin and setup guide[/url]
 
@@ -8,12 +8,13 @@ Included with your subscription
 • Fit a compact dock to a standard 1.5 m connector or another compact dock.
 • Pair two walk-through docks for a 2.30 m opening. Choose fixed or telescoping hardware for either size.
 • Route conveyors through the four side ports. The native lock links cargo inventories independently of hatch position.
+• Search for Extendable Passages to build a powered fly-through or walk-through passage with a paintable end iris. The moving head accepts blocks.
 
 Try it in Creative
 Enable the item in a test world and search the G menu for Hax Docking. Open G → Movement → Parking. Choose Hax Docking and cycle variants with Ctrl+Shift+mouse wheel. Start with two fixed docks and check alignment before locking.
 
 Separate single-player prototype
-Close the last two metres between a ship and a berth with the companion plugin. Set the travel limits, stop the arm, then operate the iris from the rim.
+Close the last two metres between a ship and a berth with the companion plugin. Set the travel limits, stop the drive, then operate the iris from the rim.
 
 The local plugin is a separate test build. Subscribing installs the block content only. Reopen saves with the same plugin if you saved a dock extended or locked.
 

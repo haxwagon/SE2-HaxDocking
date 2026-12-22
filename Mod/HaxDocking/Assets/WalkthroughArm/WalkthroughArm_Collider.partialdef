@@ -1,0 +1,137 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "4af7cf42-84d5-420c-8f16-1e0667f02c82",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "36f52142-34cb-5bdb-9c41-cd1f356e1d24",
+      "SubParts": {
+        "$DeltaEncoded": true,
+        "Keys": [
+          "3183018a-caf6-499f-b0c2-c08aed663e73",
+          "a293b59c-22d0-4511-8d20-174423925d4b",
+          "2235b7f6-0459-4893-bc36-6a1c7fcc5e2f",
+          "4c8060fe-ec98-473e-ad3a-ac4fc4fdcd8a"
+        ],
+        "Changed": [
+          {
+            "Kind": "Insert",
+            "Index": 0,
+            "Value": {
+              "Model": "0421b905-b9e4-5efd-9265-98fe3c048f29",
+              "BaseTransform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0,
+                    "Y": 0.04,
+                    "Z": 0
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 1
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0
+                }
+              }
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 1,
+            "Value": {
+              "Model": "c350dfcd-b308-59fc-8cd2-dde3a7e51e7c",
+              "BaseTransform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0,
+                    "Y": 0.052000000000000005,
+                    "Z": 0
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 1
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0
+                }
+              }
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 2,
+            "Value": {
+              "Model": "1240e2ff-3b9e-5572-b40a-b78e3b0eea56",
+              "BaseTransform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0,
+                    "Y": 0.064,
+                    "Z": 0
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 1
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0
+                }
+              }
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 3,
+            "Value": {
+              "Model": "e9c71358-2526-53af-ba6d-d9a3f1426620",
+              "BaseTransform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0,
+                    "Y": 0.07600000000000001,
+                    "Z": 0
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 1
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0
+                }
+              }
+            }
+          }
+        ],
+        "Removed": []
+      }
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.MechanicalBlocks.PistonBlockColliderDefinition",
+    "PriorityOverride": false
+  }
+}

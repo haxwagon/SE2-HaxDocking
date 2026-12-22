@@ -14,7 +14,7 @@ internal sealed partial class Instruments
     readonly InspectionModel?[] rigs = new InspectionModel?[4];
     DockVisual? selected;
     int row, dockHeld=-1;
-    InspectionModel Rig(int i) => rigs[i] ??= new InspectionModel(Models[i]);
+    InspectionModel Rig(int i) => i>=4 ? HeadIris.Tracks[i-4] : rigs[i] ??= new InspectionModel(Models[i]);
 
     void DockInput(WorldTransform view, bool focused)
     {
@@ -71,7 +71,7 @@ internal sealed partial class Instruments
             double target=row==0?rig.Maximum:row==1?rig.Minimum:selected.Setpoint;
             if (!rig.Go(target,selected.Locked)) Notice("Unlock the connector and stop hatch travel first");
         }
-        void Hatch() { selected.ReturnHome=false;if (!rig.ToggleHatch()) Notice("Stop the arm first"); }
+        void Hatch() { selected.ReturnHome=false;if (!rig.ToggleHatch()) Notice("Stop the extension first"); }
     }
 
     void UpdateDocks(WorldTransform view)

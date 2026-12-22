@@ -21,6 +21,11 @@ Vanilla/Assets/Templates/BaseCubeBlockBreakable_Client.partialdef
 Vanilla/Assets/Templates/BaseCubeBlockBreakable_ClientComposition.partialdef
 Vanilla/Assets/Templates/BaseCubeBlockBreakable_Server.partialdef
 Vanilla/Assets/Templates/BaseCubeBlockBreakable_ServerComposition.partialdef
+Vanilla/Assets/Templates/BaseFunctionalBlockBreakable .partialdef
+Vanilla/Assets/Templates/BaseFunctionalBlockBreakable _Client.partialdef
+Vanilla/Assets/Templates/BaseFunctionalBlockBreakable _ClientComposition.partialdef
+Vanilla/Assets/Templates/BaseFunctionalBlockBreakable _Server.partialdef
+Vanilla/Assets/Templates/BaseFunctionalBlockBreakable _ServerComposition.partialdef
 Vanilla/Assets/Templates/BasePowerableBlockBreakable.partialdef
 Vanilla/Assets/Templates/BasePowerableBlockBreakable_Client.partialdef
 Vanilla/Assets/Templates/BasePowerableBlockBreakable_ClientComposition.partialdef
@@ -32,19 +37,42 @@ Vanilla/Assets/Templates/BasePrefab_ClientComposition.def
 Vanilla/Assets/Templates/BasePrefab_Server.def
 Vanilla/Assets/Templates/BasePrefab_ServerComposition.def
 Vanilla/Assets/Templates/Blocks/BaseDefinitions/BlockModelDefinition.def
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/BreakableBlockDefinition.def
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/CargoContainersFunctionalBlockDefinition.partialdef
 Vanilla/Assets/Templates/Blocks/BaseDefinitions/ConnectorDefinition.def
 Vanilla/Assets/Templates/Blocks/BaseDefinitions/ConnectorsPowerableBlockDefinition.partialdef
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/ConveyorFunctionalBlockDefinition.partialdef
 Vanilla/Assets/Templates/Blocks/BaseDefinitions/CubeBlockDefinition.def
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/FunctionalBlockDefinition.def
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/HingeHeadFunctionalBlockDefinition.partialdef
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/PistonBlockColliderDefinition.def
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/PistonDefinition.def
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/PistonHeadFunctionalBlockDefinition.partialdef
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/PistonHead_MechanicalTopDefinition.def
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/PistonsPowerableBlockDefinition.partialdef
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/PlacementDefinition.def
 Vanilla/Assets/Templates/Blocks/BaseDefinitions/PowerableBlockDefinition.def
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/RotorHeadFunctionalBlockDefinition.partialdef
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/SolarPanelFunctionalBlockDefinition.partialdef
 Vanilla/Assets/Templates/Blocks/BaseDefinitions/StructuralCubeBlockDefinition.partialdef
+Vanilla/Assets/Templates/Blocks/BaseDefinitions/TanksFunctionalBlockDefinition.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Connectors.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Connectors_Client.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Connectors_ClientComposition.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Connectors_Server.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Connectors_ServerComposition.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/PistonHead.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/PistonHead_Client.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/PistonHead_ClientComposition.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/PistonHead_Server.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/PistonHead_ServerComposition.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/Pistons.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/Pistons_Client.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/Pistons_ClientComposition.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/Pistons_Server.partialdef
+Vanilla/Assets/Templates/Blocks/Breakable/Pistons_ServerComposition.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Structural.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Structural_Client.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Structural_ClientComposition.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Structural_Server.partialdef
 Vanilla/Assets/Templates/Blocks/Breakable/Structural_ServerComposition.partialdef
-Vanilla/Assets/Templates/Blocks/BaseDefinitions/PlacementDefinition.def

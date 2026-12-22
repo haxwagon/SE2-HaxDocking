@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using Keen.VRage.DCS.Scenes;
+using Keen.Game2.Simulation.WorldObjects.Characters;
+using Keen.Game2.Simulation.WorldObjects.Shared.Movement;
 using Hax.Docking;
 using Keen.Game2.Simulation.GameSystems.EntityDetection;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
@@ -89,15 +92,18 @@ internal sealed class DockCollider
             var local=WorldTransform.TransformInv(in segment,in parent);
             var a=local.From;var b=local.To;
             bool wide=dock.face.Z<-.5;
-            // Mid-plane from the baked closed blades, independent of sleeve travel.
-            double plane=wide?0:.038;
-            if(state.Closed>=.999 && DockClearance.CrossesShutter(a.X-.125,a.Y-.125,a.Z,
-                b.X-.125,b.Y-.125,b.Z,plane,wide)){
-                double stop=(plane-a.Z)/(b.Z-a.Z);
+            double plane=state.IrisPlane(dock.variant);
+            var from=dock.Head?a.Y:a.Z;
+            var to=dock.Head?b.Y:b.Z;
+            bool crosses=dock.Head
+                ? DockClearance.CrossesHead(a.X-.125,a.Z-.125,from,b.X-.125,b.Z-.125,to,dock.variant==5)
+                : DockClearance.CrossesShutter(a.X-.125,a.Y-.125,from,b.X-.125,b.Y-.125,to,plane,wide);
+            if(state.Closed>=.999 && crosses){
+                double stop=(plane-from)/(to-from);
                 // The open placement mesh misses rays through the centre seam.
                 // A nearer physical hit still has priority, including a sleeve wall.
                 if(picking && stop<=firstHit && stop<nearest){
-                    target=dock;nearest=stop;front=a.Z<plane;
+                    target=dock;nearest=stop;front=dock.Head?from>plane:from<plane;
                 }
                 int i=0;
                 while(i<hits.Length && hits[i].Fraction<=stop)i++;
@@ -115,7 +121,7 @@ internal sealed class DockCollider
                 if(id==0)continue;
                 if(picking && i==0 && hit.Fraction<nearest && state.Closed>0 &&
                     Array.IndexOf(dock.ids,id)>=dock.sleeves.Length){
-                    target=dock;nearest=hit.Fraction;front=a.Z<plane;
+                    target=dock;nearest=hit.Fraction;front=dock.Head?from>plane:from<plane;
                 }
                 // Avoid allowing the stock open-mesh fallback to pick through a blade.
                 hits=hits[..(args.DetectDummies?i:i+1)];
@@ -125,7 +131,7 @@ internal sealed class DockCollider
         if(target==null || !hits.IsEmpty || target.ShutterTarget(front) is not {} dummy)return;
         var entity=target.block.Entity;
         var transform=target.block.Data.GetWorldTransform();
-        var normal=transform.Orientation.GetForward()*(front?1f:-1f);
+        var normal=(target.Head?transform.Orientation.GetUp():transform.Orientation.GetForward())*(front?1f:-1f);
         var point=worldRay.Position+worldRay.Direction*nearest;
         if(args.DetectTopMostEntities){
             result.Hierarchies.Add((result.Entities.Count,1));
@@ -145,15 +151,15 @@ internal sealed class DockCollider
         // Keep a stable identity for the interactor's cached action. Never move
         // the shared front/back rim dummies used for closing an open dock.
         ref var cached=ref (front?ref frontTarget:ref backTarget);
-        if(cached!=null)return cached;
+        if(cached!=null && (Head || Math.Abs(cached.Transform.Transform.Position.Z-pose.IrisPlane(variant))<.0001))return cached;
         var name=front?"HaxHatchFront":"HaxHatchBack";
         var source=block.Entity.TryGet<ModelComponent>()?.Definition.Dummies.FirstOrDefault(d=>d.Name==name);
         if(source==null)return null;
         bool wide=face.Z<-.5;
         var copy=source.DeepClone();
-        copy.Transform=new RelativeTransformWithEulerHint(new Vector3(.125f,.125f,wide?0:.038f),
+        copy.Transform=new RelativeTransformWithEulerHint(Head?new Vector3(.125f,.585f,.125f):new Vector3(.125f,.125f,(float)pose.IrisPlane(variant)),
             source.Transform.Transform.Orientation);
-        copy.Scale=new Vector3(wide?2.3f:.96f,wide?2.3f:.96f,.25f);
+        copy.Scale=Head?new Vector3(1,variant==5?2:1,.25f):new Vector3(wide?2.3f:.96f,wide?2.3f:.96f,.25f);
         return cached=copy;
     }
     static void Current(Entity block,ref IPhysicsCollider? __result)
@@ -204,7 +210,9 @@ internal sealed class DockCollider
     readonly CubeBlockComponent block;
     readonly GridPhysicsComponent body;
     readonly IPhysics world;
-    readonly ConnectorComponent connector;
+    readonly ConnectorComponent? connector;
+    readonly int variant;
+    bool Head=>variant>=4;
     sealed record OriginalPivot(Matrix Home);
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ConnectorComponent,OriginalPivot> homes=new();
     internal static void PreparePivot(ConnectorComponent connector,double extension)
@@ -235,9 +243,9 @@ internal sealed class DockCollider
     internal string Blocker { get; private set; }="Dock collision unavailable";
     bool direct;
     internal bool Alive=>bound && !disposed;
-    internal bool Captured=>connector.IsConnected || connector.ConnectedEntity!=null ||
+    internal bool Captured=>connector!=null && (connector.IsConnected || connector.ConnectedEntity!=null ||
         block.Entity.TryGet<MechanicalBlockCounterpartAlignmentComponent>() is {} alignment &&
-        ((int)alignment.CurrentStatus & 6)!=0;
+        ((int)alignment.CurrentStatus & 6)!=0);
 
     bool Registered()=>registry!.GetValue(body) is Dictionary<Entity,uint> entries && entries.ContainsKey(block.Entity);
     internal static DockCollider Mount(Session session,CubeBlockComponent block,int index,InspectionModel iris)
@@ -250,10 +258,13 @@ internal sealed class DockCollider
         block=dock;
         body=block.Grid.Entity.Get<GridPhysicsComponent>();
         world=session.SessionComponents.Components.OfType<IPhysics>().Single();
-        connector=block.Entity.Get<ConnectorComponent>();
-        home=homes.TryGetValue(connector,out var originalPivot)?originalPivot.Home:connector.Pivot;
+        variant=index;
+        if(!Head){
+            connector=block.Entity.Get<ConnectorComponent>();
+            home=homes.TryGetValue(connector,out var originalPivot)?originalPivot.Home:connector.Pivot;
+        }
         face=new(.125f,.125f,index<2?-.375f:-.625f);
-        sleeves=(index&1)==0?[]:Sleeve.Build(index>=2);
+        sleeves=index is 1 or 3?Sleeve.Build(index>=2):[];
         if(!Registered())throw new PendingMountException();
         var original=BlockPhysicsUtils.TryGetBlockCurrentCollider(block.Entity)
             ?? throw new InvalidOperationException("Missing dock frame collider");
@@ -265,7 +276,7 @@ internal sealed class DockCollider
             foreach(var blade in model.Parts.Where(DockVisual.IsBlade)){
                 var vertices=blade.Faces.SelectMany(f=>new[]{f.A,f.B,f.C}).Distinct().Select(DockVisual.Convert).ToArray();
                 var shape=Hull(vertices);
-                Add(new(shape,face,Quaternion.Identity,0,blade));
+                Add(new(shape,Head?new Vector3(.125f,.585f,.125f):face,Quaternion.Identity,0,blade));
             }
             if(children.Count==0)throw new InvalidOperationException("No hatch geometry");
             if(original.TryGetMassProperties(out var mass))compound.SetMassProperties(in mass);
@@ -300,7 +311,7 @@ internal sealed class DockCollider
     void Add(Child part)
     {
         children.Add(part);
-        indices.Add(compound.AddSubCollider(new Instance(part.Shape,part.Origin,part.Rotation)));
+        indices.Add(compound.AddSubCollider(Place(part,default)));
     }
     void AddSleeve(Sleeve sleeve)
     {
@@ -322,22 +333,41 @@ internal sealed class DockCollider
         Add(new(stage,face,Quaternion.Identity,(float)sleeve.Ratio,null));
     }
 
-    static Instance Place(Child child,DockPose value)
+    Instance Place(Child child,DockPose value)
     {
         var offset=child.Origin;
         var rotation=child.Rotation;
-        if(child.Blade is {} blade)DockVisual.BladePose(blade,value.Closed,ref offset,ref rotation);
+        if(child.Blade is {} blade){
+            offset.Z-=(float)value.IrisOffset(variant);
+            DockVisual.BladePose(blade,value.Closed,ref offset,ref rotation);
+        }
         else offset.Z-=(float)value.Extension*child.Travel;
         return new(child.Shape,offset,rotation);
     }
     // Nearest queries can return a grid section with no leaf key. They cannot
     // distinguish our own door leaves from armor on the same grid. Resolve the
-    // leading wall against actual cells instead. The iris stays inside the block.
+    // leading wall against actual cells instead. The closed iris also sweeps the centre.
     bool GridClear(double next,WorldTransform parent)
     {
         var grid=block.Grid;
         var gridPose=grid.Data.GetWorldTransform();
         int half=face.Z<-.5?5:3;
+        if(pose.Closed>0){
+            double inset=face.Z-pose.IrisPlane(variant)-pose.Extension;
+            double halfThickness=variant==1?.021:.031;
+            double lead=Math.Max(next,pose.Extension)+inset+halfThickness;
+            for(int z=Math.Max(0,(int)Math.Floor((Math.Min(next,pose.Extension)+inset-halfThickness)*4));z<lead*4;z++)
+            for(int x=-half;x<half;x++)
+            for(int y=-half;y<half;y++){
+                double u=(Math.Abs(x+.5)-.5)*.25,v=(Math.Abs(y+.5)-.5)*.25;
+                if(u*u+v*v>Math.Pow(variant==1?.48:1.15,2))continue;
+                var centre=(Vector3D)face+new Vector3D(x+.5,y+.5,-z-.5)*.25;
+                var cell=CubeGridCoords.LocalToGrid((Vector3)WorldTransform.TransformInv(WorldTransform.Transform(centre,parent),gridPose));
+                if(grid.GetBlock(cell) is {} obstacle && obstacle!=block.Entity){
+                    Blocker="Hatch blocked by this grid";return false;
+                }
+            }
+        }
         foreach(var sleeve in sleeves){
             double start=next>pose.Extension?sleeve.Front(pose.Extension):sleeve.Back(next);
             double end=next>pose.Extension?sleeve.Front(next):sleeve.Back(pose.Extension);
@@ -376,6 +406,17 @@ internal sealed class DockCollider
         {
             if(hit.SeparatingDistance>0)continue;
             if(hit.Body==block.Grid.Entity.DEntity || hit.Body==block.Entity.DEntity)continue;
+            // A grounded passenger on the inboard face rides the retracting
+            // shutter. Leave character contact resolution to the game. Never
+            // waive an obstruction during closure, or on the outer face.
+            if(child.Blade!=null && pose.Closed==1 && sleeves.Length>0 &&
+               at.Translation.Z>Place(child,pose).Translation.Z &&
+               block.Entity.Scene.IsEntityAlive(hit.Body) &&
+               Entity.TryGetFromDataEntity(new DEntityContext(block.Entity.Scene,hit.Body)) is {} rider &&
+               rider.TryGet<CharacterMovementComponent>()?.CurrentMovementState==CharacterMovementState.Ground){
+                var feet=WorldTransform.TransformInv(rider.Data.GetWorldTransform().Position,parent);
+                if(DockClearance.SupportsRider(feet.X-.125,feet.Y-.125,feet.Z-pose.IrisPlane(variant),variant==3))continue;
+            }
             if(!sampled){
                 using var old=Probe(Place(child,pose));
                 world.QueryCollider(baseline,in old,CollisionPreset.Default);
@@ -397,13 +438,13 @@ internal sealed class DockCollider
     {
         if(!Alive || !Registered()){Blocker="Waiting for grid collision";return false;}
         if(pose==next)return true;
-        bool arm=pose.Extension!=next.Extension, hatch=pose.Closed!=next.Closed;
-        if(test && arm && Captured){Blocker="Arm held during alignment or lock";return false;}
+        bool arm=pose.Extension!=next.Extension;
+        if(test && arm && Captured){Blocker="Extension held during alignment or lock";return false;}
         var parent=block.Data.GetWorldTransform();
         if(test && arm && !GridClear(next.Extension,parent))return false;
         int samples=DockClearance.Samples(pose,next);
         int first=arm?0:sleeves.Length;
-        int end=hatch?children.Count:sleeves.Length;
+        int end=children.Count;
         for(int i=first;i<end;i++){
             var child=children[i];
             var at=updates[i]=Place(child,next);
@@ -469,7 +510,7 @@ internal sealed class DockCollider
     {
         if(disposed || !mounted.TryRemove(block.Entity,out _))return;
         if(Registered()){
-            pivot!.SetValue(connector,home);
+            if(connector!=null)pivot!.SetValue(connector,home);
             RefreshGrid();
         }
         Release();

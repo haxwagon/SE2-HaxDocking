@@ -35,7 +35,11 @@
           "5ddde945-dacc-4758-abae-c489045e88a0",
           "ac2c896c-7983-4c7c-b2a5-0cd06f6a2c87",
           "ce455f8b-6cc8-4afe-ab00-4611eb27f1c0",
-          "29286c59-90be-4bb1-b257-844c753ab775"
+          "29286c59-90be-4bb1-b257-844c753ab775",
+          "bf142c6b-74c6-5cb3-898c-d5036ef7b13b",
+          "b1cec069-40df-59c5-bf5b-e81a89a83220",
+          "5685e10e-5065-5308-9da8-4c900b446352",
+          "b53864f3-c8c6-555d-9290-5397de89af5c"
         ],
         "Changed": [
           {
@@ -369,6 +373,142 @@
               "Type": "3cf3a38d-1700-4012-b871-7a5eb76258d1",
               "SupportingFracture": null,
               "HighlightSection": null
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 10,
+            "Value": {
+              "Name": "HaxRetractLeft",
+              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+              "SupportingFracture": null,
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": -1.004,
+                    "Y": 0.021000000000000005,
+                    "Z": 0.33
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": -0.70710678,
+                    "Z": 0,
+                    "W": 0.70710678
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": -90,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.174,
+                "Y": 0.178,
+                "Z": 0.096
+              }
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 11,
+            "Value": {
+              "Name": "HaxExtendLeft",
+              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+              "SupportingFracture": null,
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": -1.004,
+                    "Y": 0.22899999999999998,
+                    "Z": 0.33
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": -0.70710678,
+                    "Z": 0,
+                    "W": 0.70710678
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": -90,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.174,
+                "Y": 0.178,
+                "Z": 0.096
+              }
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 12,
+            "Value": {
+              "Name": "HaxRetractRight",
+              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+              "SupportingFracture": null,
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 1.254,
+                    "Y": 0.021000000000000005,
+                    "Z": 0.33
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0.70710678,
+                    "Z": 0,
+                    "W": 0.70710678
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 90,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.174,
+                "Y": 0.178,
+                "Z": 0.096
+              }
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 13,
+            "Value": {
+              "Name": "HaxExtendRight",
+              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+              "SupportingFracture": null,
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 1.254,
+                    "Y": 0.22899999999999998,
+                    "Z": 0.33
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0.70710678,
+                    "Z": 0,
+                    "W": 0.70710678
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 90,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.174,
+                "Y": 0.178,
+                "Z": 0.096
+              }
             }
           }
         ],

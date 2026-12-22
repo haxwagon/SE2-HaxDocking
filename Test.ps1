@@ -10,6 +10,7 @@ function Invoke-Checked([string]$Exe, [string[]]$Arguments) {
 $build=@('-c','Debug','-m:1','--nologo','-v:q')
 if($NoRestore){$build+='--no-restore'}
 Invoke-Checked node @("$PSScriptRoot/tests/content.cjs")
+Invoke-Checked node @("$PSScriptRoot/tests/arms.cjs")
 foreach($checks in Get-ChildItem "$PSScriptRoot/native/*.Checks/*.Checks.csproj"){
     Invoke-Checked dotnet (@('build',$checks.FullName)+$build)
     Invoke-Checked dotnet @('run','--project',$checks.FullName,'--no-build','-c','Debug')

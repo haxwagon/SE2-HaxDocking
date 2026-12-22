@@ -1,0 +1,111 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "fd9f79aa-d7a5-43d6-b78b-e67dcd175731",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "1faa299a-b65e-5ada-aaf6-ba74521d3ffd",
+      "TagSlots": {
+        "$DeltaEncoded": true,
+        "RemovedKeys": [],
+        "ModifiedKeys": [
+          {
+            "$Key": "BlockDecalReceiverComponent",
+            "$Value": "af32112a-496f-4f03-9c0c-8f8b1d9f06f3"
+          }
+        ]
+      },
+      "Components": {
+        "$DeltaEncoded": true,
+        "Keys": [
+          "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+          "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+          "a1687822-b4c2-4bcb-961e-3e44fae3221d",
+          "d358358e-30b3-484a-b8b8-2e5568c7298b",
+          "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
+          "72e2ef60-d699-48a2-9959-4e246eecdacc",
+          "24f8dfe2-6b3f-4764-a9db-6e4383dcae5d",
+          "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+          "6572b132-d2cf-474b-a169-fa5c6b88f427",
+          "48c52753-ca07-4a6c-9b90-545021361b01",
+          "aa272796-8c85-41a5-ae04-6efa4ac9e0a8",
+          "349d0d98-b780-42ef-8e07-a8334c35e369",
+          "0e662b6d-eea8-47aa-8bf9-acae6f9d2ddc",
+          "919e8b87-a880-4a86-945e-50a523be0a65",
+          "af32112a-496f-4f03-9c0c-8f8b1d9f06f3"
+        ],
+        "Changed": [
+          {
+            "Kind": "Update",
+            "Index": 3,
+            "Value": {
+              "Definition": "aaae4334-712c-5cb8-bd49-26217f18d3a4"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 4,
+            "Value": {
+              "Definition": "1bf0b842-1027-5879-b150-f72640c87d4e"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 5,
+            "Value": {
+              "Definition": "dc0d62b9-e169-4a62-a7b3-d5d75651736e"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 7,
+            "Value": {
+              "Definition": "1005ab36-346c-5f35-a332-738f52a24982"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 10,
+            "Value": {
+              "Definition": "36f52142-34cb-5bdb-9c41-cd1f356e1d24"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 11,
+            "Value": {
+              "Definition": "e4f57b2b-108d-483f-958f-198ab1a04bb1"
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 13,
+            "Value": {
+              "Definition": "1a245929-0cfc-549e-9f84-7730e5cefde1",
+              "Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.MechanicalBlocks.PistonComponent"
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 14,
+            "Value": {
+              "Definition": "5fd7097b-adee-49db-a0ab-13fc4495f05e",
+              "Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.PistonDecalReceiverComponent"
+            }
+          }
+        ],
+        "Removed": [
+          "919e8b87-a880-4a86-945e-50a523be0a65",
+          "30a7eb7b-1873-479a-b7d8-fe5db6a0567e"
+        ]
+      }
+    },
+    "DefinitionType": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinition",
+    "PriorityOverride": false
+  }
+}

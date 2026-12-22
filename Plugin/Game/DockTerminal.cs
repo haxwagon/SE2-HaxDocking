@@ -100,7 +100,7 @@ internal sealed class DockTerminal(CubeBlockComponent block)
         var upper=new Adjuster("Maximum length",0,2,.05,"m");
         foreach(var range in new[]{target,speed,lower,upper}) settings.Children.Add(range.View);
         body.Children.Add(actions);
-        body.Children.Add(Label("Alignment and lock hold the arm. A closed hatch does not seal the room.",15));
+        body.Children.Add(Label("Alignment and lock hold the extension. A closed hatch does not seal the room.",15));
         bool loaded=false;
         void Button(WrapPanel host,string caption,DockAction action)
         {
@@ -208,12 +208,12 @@ internal sealed partial class Instruments
             else if(request.Action is DockAction.Hatch or DockAction.Open or DockAction.Close)
             {
                 if(!rig.SetHatch(request.Action==DockAction.Hatch?!rig.Closing:request.Action==DockAction.Close))
-                {Alert("Stop the arm before operating the hatch.");return;}
+                {Alert("Stop the extension before operating the hatch.");return;}
             }
             else if(rig.Telescoping)
             {
-                if(locked){Alert("Unlock the connector before moving the arm.");return;}
-                if(rig.Cycling){Alert("Stop the hatch before moving the arm.");return;}
+                if(locked){Alert("Unlock the connector before moving the passage.");return;}
+                if(rig.Cycling){Alert("Stop the hatch before moving the passage.");return;}
                 if(request.Min>rig.Position || request.Max<rig.Position)
                 {Alert("Limits must contain the current position.");return;}
                 rig.SetLimits(request.Min,request.Max);

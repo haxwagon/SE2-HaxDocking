@@ -22,7 +22,7 @@ $project = Join-Path $package "$name.vrgproj"
 $tool = "$PSScriptRoot/bin/tool"
 $reference = "$SdkRoot/GameData"
 
-dotnet build "$PSScriptRoot/tools/ContentBuilder/ContentBuilder.csproj" "-p:EditorDir=$editor" -o $tool --nologo -v:q
+dotnet build "$PSScriptRoot/tools/ContentBuilder/ContentBuilder.csproj" "-p:EditorDir=$editor" -o $tool --nologo -v:q -p:NuGetAudit=false
 if ($LASTEXITCODE) { throw 'Failed to build the local SDK host.' }
 New-Item -ItemType Directory -Path $package | Out-Null
 foreach ($entry in @($source.Name, 'Assets.meta', 'Assets')) {
@@ -95,6 +95,20 @@ $motionCount = 0
 foreach ($block in $blocks) {
     $key = $block.Name
     Assert-Output "$key/Geometry/$key.vrm"
+    if ($key -match '^(Compact|Walkthrough)Arm(Head)?$') {
+        foreach ($part in 'Block','Binding','Model','Server','Client','ServerComposition','ClientComposition','Kind','Breakable'){
+            Assert-Output "$key/${key}_$part.def"
+        }
+        Assert-Output "$key/Geometry/${key}Fractured.vrm"
+        if (!$key.EndsWith('Head')) {
+            Assert-Output "$key/${key}_Piston.def"
+            Assert-Output "$key/${key}_Collider.def"
+            foreach ($n in 1..4) {
+                Assert-Output "$key/Geometry/${key}S$n.vrm"
+            }
+        }
+        continue
+    }
     $motion = @(Get-ChildItem "$package/Assets/$key/Geometry/Motion" -Filter '*.model')
     $expected = if ($key.EndsWith('Telescoping')) { 11 } elseif ($key.StartsWith('Compact')) { 22 } else { 50 }
     if ($motion.Count -ne $expected) { throw "Incomplete $key animation models" }

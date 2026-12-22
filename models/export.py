@@ -142,7 +142,7 @@ def export_model(folder,key,groups,collider=None):
     zero=dict(X=0,Y=0,Z=0)
     model=folder/(key+'.model')
     doc={'$Bundles':{'System.Runtime':'1.0.0.0','VRage':'4.1.1.97'},'$Type':'VRage:Keen.VRage.ContentPipeline.Models.ModelAssetData','$Value':{
-      'MaterialAssignments':[{'MaterialName':s,'MaterialReference':materials[s.removeprefix('Service_')]} for s in used],
+      'MaterialAssignments':[{'MaterialName':s,'MaterialReference':materials['PaintedMetalColorable' if s=='PaintedMetalGrey' and ('Leaf' in key or key.endswith(('FixedClosed','TelescopingClosed'))) else s.removeprefix('Service_')]} for s in used],
       'MaterialStateOverrides':[],'GeometryAssets':[{'AssetReference':ref,'UsedMaterials':used,
           'Transformations':{'Translation':zero,'Rotation':zero,'Scale':1}}],
       'SuggestedModelSize':None}}

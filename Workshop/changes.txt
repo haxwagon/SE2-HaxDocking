@@ -1,1 +1,1 @@
-Adds compact and walk-through connector families with four side ports and fixed or telescoping variants.
+Adds two extendable passages with flush paintable irises, moves telescoping dock hatches to the moving end and adds interior travel controls. Update the HaxDocking plugin before testing on a copy of your save.
