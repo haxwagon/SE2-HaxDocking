@@ -13,6 +13,7 @@ internal sealed class InspectionModel
     internal readonly int Frames;
     long start,elapsed;
     public bool Playing {get;private set;}
+    internal InspectionModel(Part[] parts){Parts=parts;Frames=2;}
     internal InspectionModel(string name)
     {
         using var resource=HaxAssets.Open($"HaxDocking.{name}.hli")
