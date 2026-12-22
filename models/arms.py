@@ -78,9 +78,21 @@ def shell(outer,inner,length,sleeve,lod,controls=False):
             for j in range(-4,5):
                 box(light,j*.013,t+sign*(.034-abs(j)*.014),.012,.029,d-.031,d-.027)
     if controls:
+        # Local +X here maps to -Z in game. The out arrow follows the stroke.
         side=3
-        if lod:box(grey,0,-.125,.194,.404,-.156,-.121)
-        else:panel(-.125,-.125)
+        y=d=-.125
+        box(white,0,y,.558,.194,d-.018,d+.004,.016)
+        for sign in (-1,0,1):
+            x=.18*sign
+            box(yellow if sign==1 else grey,x,y,.162,.166,d-.024,d-.016,.014)
+            box(dark,x,y,.142,.142,d-.028,d-.022,.012)
+            if sign:
+                for j in range(-4,5):
+                    box(light,x+sign*(.034-abs(j)*.014),y+j*.013,.029,.012,d-.031,d-.027)
+            else:
+                # Two leaves separated by the centre seam.
+                for k in (-1,1):
+                    box(light,k*.025,y,.036,.094,d-.031,d-.027,.006)
         return v,f,m
     for side in range(4):
         r=outer[side%2]; inside=inner[side%2]
@@ -171,9 +183,10 @@ def icon(key,geom,width):
     path=assets/key/(key+'_Icon.png')
     scene.render.resolution_x=scene.render.resolution_y=200;scene.render.filepath=str(path)
     bpy.ops.render.render(write_still=True);sdk.metadata(path)
-# Mounted on the two opposing inner faces of a telescoping dock.
-points=[(x,y,z) for y in (-.202,.202) for x,z in [(-.031,.097),(.004,.097),(.004,-.097),(-.031,-.097)]]
+# A single interior panel on the starboard wall.
+points=[(x,y,z) for y in (-.097,.097) for x,z in [(-.031,.154),(.004,.154),(.004,-.404),(-.031,-.404)]]
 sdk.build(assets/'CompactArm/Geometry','TravelButtons',[shell(None,None,0,False,i,True) for i in (0,1)],[([0,0,0],points)])
+if "--panel" in sys.argv:sys.exit(0)
 for base,outer in [('CompactArm',1.),('WalkthroughArm',1.5)]:
     for i in range(6):
         sleeve=0<i<5

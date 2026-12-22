@@ -46,7 +46,7 @@ internal static class DockUse
             __result=new TravelAction(button,b,button.ModelDummy.Name.StartsWith("HaxExtend")?1:-1);
             return;
         }
-        if(__result is UseTerminalAction src && src.ModelDummy.Name is "HaxHatchFront" or "HaxHatchBack" &&
+        if(__result is UseTerminalAction src && src.ModelDummy.Name is "HaxHatchFront" or "HaxHatchBack" or "HaxIrisToggle" &&
             src.Entity.TryGet<CubeBlockComponent>() is {} block && DockVisual.Identify(block)>=0 &&
             Sessions.Server!=null)
             __result=new HatchAction(src,block);

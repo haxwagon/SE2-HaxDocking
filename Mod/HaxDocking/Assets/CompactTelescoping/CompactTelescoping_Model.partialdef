@@ -39,9 +39,8 @@
           "8b796bd4-77be-42ed-855d-ebd6404f7a86",
           "a8373816-43e8-41e2-9c29-4a916bed8ba2",
           "a5f2d08d-215e-4b55-963d-42550d51e170",
-          "9c6617aa-66db-5415-b6c0-e3fa44da6b24",
-          "ae6f7fbf-4ee3-5c34-9a34-195ed8a45754",
           "e1605720-8392-52de-a77e-ba6c6a791763",
+          "052d60e6-af7e-5740-a207-09d5b9364b2e",
           "5cc59e79-63e4-554f-ab9b-85e3030fbeea"
         ],
         "Changed": [
@@ -297,32 +296,32 @@
             "Kind": "Insert",
             "Index": 13,
             "Value": {
-              "Name": "HaxRetractLeft",
+              "Name": "HaxRetractRight",
               "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
               "SupportingFracture": null,
               "Transform": {
                 "Transform": {
                   "Position": {
-                    "X": -0.32999999999999996,
-                    "Y": 0.021000000000000005,
-                    "Z": 0.33
+                    "X": 0.58,
+                    "Y": 0.125,
+                    "Z": 0.305
                   },
                   "Orientation": {
                     "X": 0,
-                    "Y": -0.70710678,
+                    "Y": 0.70710678,
                     "Z": 0,
                     "W": 0.70710678
                   }
                 },
                 "EulerHint": {
                   "X": 0,
-                  "Y": -90,
+                  "Y": 90,
                   "Z": 0
                 }
               },
               "Scale": {
-                "X": 0.174,
-                "Y": 0.178,
+                "X": 0.164,
+                "Y": 0.17,
                 "Z": 0.096
               }
             }
@@ -331,32 +330,32 @@
             "Kind": "Insert",
             "Index": 14,
             "Value": {
-              "Name": "HaxExtendLeft",
+              "Name": "HaxIrisToggle",
               "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
               "SupportingFracture": null,
               "Transform": {
                 "Transform": {
                   "Position": {
-                    "X": -0.32999999999999996,
-                    "Y": 0.22899999999999998,
-                    "Z": 0.33
+                    "X": 0.58,
+                    "Y": 0.125,
+                    "Z": 0.125
                   },
                   "Orientation": {
                     "X": 0,
-                    "Y": -0.70710678,
+                    "Y": 0.70710678,
                     "Z": 0,
                     "W": 0.70710678
                   }
                 },
                 "EulerHint": {
                   "X": 0,
-                  "Y": -90,
+                  "Y": 90,
                   "Z": 0
                 }
               },
               "Scale": {
-                "X": 0.174,
-                "Y": 0.178,
+                "X": 0.164,
+                "Y": 0.17,
                 "Z": 0.096
               }
             }
@@ -365,40 +364,6 @@
             "Kind": "Insert",
             "Index": 15,
             "Value": {
-              "Name": "HaxRetractRight",
-              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
-              "SupportingFracture": null,
-              "Transform": {
-                "Transform": {
-                  "Position": {
-                    "X": 0.58,
-                    "Y": 0.021000000000000005,
-                    "Z": 0.33
-                  },
-                  "Orientation": {
-                    "X": 0,
-                    "Y": 0.70710678,
-                    "Z": 0,
-                    "W": 0.70710678
-                  }
-                },
-                "EulerHint": {
-                  "X": 0,
-                  "Y": 90,
-                  "Z": 0
-                }
-              },
-              "Scale": {
-                "X": 0.174,
-                "Y": 0.178,
-                "Z": 0.096
-              }
-            }
-          },
-          {
-            "Kind": "Insert",
-            "Index": 16,
-            "Value": {
               "Name": "HaxExtendRight",
               "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
               "SupportingFracture": null,
@@ -406,8 +371,8 @@
                 "Transform": {
                   "Position": {
                     "X": 0.58,
-                    "Y": 0.22899999999999998,
-                    "Z": 0.33
+                    "Y": 0.125,
+                    "Z": -0.05499999999999999
                   },
                   "Orientation": {
                     "X": 0,
@@ -423,8 +388,8 @@
                 }
               },
               "Scale": {
-                "X": 0.174,
-                "Y": 0.178,
+                "X": 0.164,
+                "Y": 0.17,
                 "Z": 0.096
               }
             }

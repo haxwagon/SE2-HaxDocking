@@ -27,11 +27,18 @@ if($Plugin){
         if($game[0] -ne 'Steam'){throw 'Supply -Game2Dir with the path to the retail Game2 folder.'}
         $Game2Dir=$game[1]
     }
-    Invoke-Checked dotnet (@('build',"$PSScriptRoot/Plugin/$name.csproj","-p:Game2Dir=$Game2Dir")+$build)
-    & "$PSScriptRoot/tests/inspection.test.ps1"
+    $pluginDir="$PSScriptRoot/Plugin/bin/Debug"
+    $latest=$null
+    if(Get-Process SpaceEngineers2 -ErrorAction SilentlyContinue){
+        $latest=Get-ChildItem "$PSScriptRoot/bin/build-*" -Directory | Where-Object {Test-Path "$($_.FullName)/$name/Content/contentcache.vrb"} | Sort-Object Name | Select-Object -Last 1
+        if($latest){$pluginDir="$($latest.FullName)/Plugin"}
+    }
+    Invoke-Checked dotnet (@('build',"$PSScriptRoot/Plugin/$name.csproj","-p:Game2Dir=$Game2Dir",'-o',$pluginDir)+$build)
+    & "$PSScriptRoot/tests/inspection.test.ps1" -Plugin "$pluginDir/$name.dll"
     Invoke-Checked dotnet (@('build',"$PSScriptRoot/tests/compat-host/compat-host.csproj")+$build)
     $hostDll=(Get-ChildItem "$PSScriptRoot/tests/compat-host/bin/Debug" -Filter compat-host.dll -File -Recurse | Select-Object -First 1).FullName
-    $result=& dotnet $hostDll "$PSScriptRoot/Plugin/bin/Debug/$name.dll" $Game2Dir
+    $result=& dotnet $hostDll "$pluginDir/$name.dll" $Game2Dir
     $result
     if($LASTEXITCODE -or ($result -match '^(WARN|OFF|CRASH|NOFEATURES)\|') -or !($result -match '^OK\|')){throw 'Plugin compatibility check failed'}
+    if($latest){Set-Content -LiteralPath "$pluginDir/verified.txt" -Value (Get-FileHash -LiteralPath "$pluginDir/$name.dll").Hash}
 }

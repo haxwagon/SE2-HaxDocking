@@ -11,6 +11,10 @@
         "MaterialReference": "8ffced10-c911-4a5a-921f-075ee31ca2cc"
       },
       {
+        "MaterialName": "PaintedMetalColorable",
+        "MaterialReference": "be89c5c3-25ce-42e9-93f9-72ba32c3d8a7"
+      },
+      {
         "MaterialName": "PaintedMetalDarker",
         "MaterialReference": "cb933a73-bce4-4224-a7d8-c5083935dac8"
       },
@@ -29,6 +33,7 @@
         "AssetReference": "{G}97ca7e32-a344-5844-8eae-5688c8e010cb",
         "UsedMaterials": [
           "EmissiveWhite",
+          "PaintedMetalColorable",
           "PaintedMetalDarker",
           "PaintedMetalGrey",
           "PaintedMetalYellow"
@@ -50,7 +55,11 @@
       {
         "AssetReference": "{G}c5f556c2-64e6-5fd9-b610-30a73a9dc4a6",
         "UsedMaterials": [
-          "PaintedMetalGrey"
+          "EmissiveWhite",
+          "PaintedMetalColorable",
+          "PaintedMetalDarker",
+          "PaintedMetalGrey",
+          "PaintedMetalYellow"
         ],
         "Transformations": {
           "Translation": {

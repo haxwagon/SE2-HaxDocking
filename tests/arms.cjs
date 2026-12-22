@@ -90,3 +90,11 @@ for(const base of ['CompactArm','WalkthroughArm']){
     }
     console.log('PASS',base,'native head, ports, collider references and 1001 stroke positions');
 }
+for(const key of ['CompactTelescoping','WalkthroughTelescoping']){
+    const controls=def(key,'Model').Dummies.Changed.map(e=>e.Value)
+      .filter(d=>/^Hax(Extend|Retract|IrisToggle)/.test(d.Name))
+      .sort((a,b)=>a.Transform.Transform.Position.Z-b.Transform.Transform.Position.Z);
+    assert.deepEqual(controls.map(d=>d.Name),['HaxExtendRight','HaxIrisToggle','HaxRetractRight']);
+    assert.equal(new Set(controls.map(d=>d.Transform.Transform.Position.X)).size,1);
+    assert.ok(controls.every(d=>d.Transform.Transform.Position.Y===.125));
+}

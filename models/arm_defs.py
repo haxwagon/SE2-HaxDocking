@@ -57,7 +57,17 @@ def generate(game):
         path=assets/key/(key+'_Model.partialdef')
         docdata=read(path)
         changes=docdata['$Value']['Manipulator']['Dummies']
-        for button in buttons(radius,.125,.33):
+        # Replace only our trailing travel dummies. Preserve every stock entry.
+        old=[e for e in changes['Changed'] if e['Value'].get('Name','').startswith(('HaxExtend','HaxRetract','HaxIrisToggle'))]
+        for e in sorted(old,key=lambda e:-e['Index']):
+            assert e['Index']==len(changes['Keys'])-1
+            changes['Keys'].pop()
+            changes['Changed'].remove(e)
+        for direction,name in [(-1,'HaxRetractRight'),(0,'HaxIrisToggle'),(1,'HaxExtendRight')]:
+            button=dict(Name=name,Type='b15d441f-88d0-4722-a377-7adfd75579e7',SupportingFracture=None,
+                Transform=dict(Transform=dict(Position=xyz(.125+radius-.025,.125,.125-direction*.18),
+                    Orientation=dict(xyz(0,.70710678,0),W=.70710678)),EulerHint=xyz(0,90,0)),
+                Scale=xyz(.164,.17,.096))
             id=uid(key+'/'+button['Name'])
             if id not in changes['Keys']:changes['Keys'].append(id)
             i=changes['Keys'].index(id)

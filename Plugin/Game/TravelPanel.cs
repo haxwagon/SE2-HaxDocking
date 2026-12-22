@@ -60,16 +60,12 @@ internal sealed class TravelPanel(CubeBlockComponent block,float radius)
         }
         var pose=block.Data.Get<RelativeTransform>();
         if(root.IsValid&&!root.Id.Equals(render.RenderRootEntity.Id))Release();
-        if(parts.Count==2&&last.Equals(in pose))return;
+        if(parts.Count==1&&last.Equals(in pose))return;
         root=render.RenderRootEntity;
-        for(int i=0;i<2;i++){
-            int s=i*2-1;
-            var local=new RelativeTransform(new Vector3(.125f+s*radius,.125f,.33f-s*.125f),
-                i==0?Quaternion.CreateFromAxisAngle(Vector3.UnitY,MathF.PI):Quaternion.Identity);
-            if(parts.Count==i)parts.Add(RenderEngineComponent.Instance.RenderContracts.CreateModelEntity(
-                "Passage controls",new ResourceHandle<ModelAsset>(Buttons),pose*local,root,Flags));
-            else parts[i].UpdateTransform(pose*local);
-        }
+        var local=new RelativeTransform(new Vector3(.125f+radius,.125f,0),Quaternion.Identity);
+        if(parts.Count==0)parts.Add(RenderEngineComponent.Instance.RenderContracts.CreateModelEntity(
+            "Dock controls",new ResourceHandle<ModelAsset>(Buttons),pose*local,root,Flags));
+        else parts[0].UpdateTransform(pose*local);
         last=pose;
     }
     void Release(){
