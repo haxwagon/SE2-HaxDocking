@@ -16,7 +16,7 @@ using Keen.VRage.Library.Mathematics;
 using SE2Core;
 using Keen.Game2.Simulation.WorldObjects.CubeGrids;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 // Read-only diagnostic. Never use this spatial comparison to authorize a transaction.
 internal static class ConveyorSurvey

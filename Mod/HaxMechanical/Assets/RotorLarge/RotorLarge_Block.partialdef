@@ -1,0 +1,27 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "e933f7df-6d03-4edc-b885-dde982ab80a2",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "f63956fb-5cd4-5638-9268-d5075c011478",
+      "UIData": {
+        "Name": "HaxCollars_RotorLargeName",
+        "Icon": "{G}325742bf-3137-5629-8874-f907f4928697"
+      },
+      "Recipe": "5fbd08c1-1a9c-49be-a701-573e9bb39d6d",
+      "ConsumedResource": {
+        "Type": "bcded093-f5c0-4997-af3a-a6fbd853ad66",
+        "Amount": 0.5
+      },
+      "BlockKind": "084adefa-ae7c-580b-8f32-1dbf5930fe80"
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinition",
+    "PriorityOverride": false
+  }
+}

@@ -16,7 +16,7 @@ using Keen.VRage.Multiplayer.SecureIds;
 using SE2Core;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks.MechanicalBlocks;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal sealed partial class Instruments
 {

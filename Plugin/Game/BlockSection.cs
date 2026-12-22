@@ -10,7 +10,7 @@ using Keen.Game2.Client.UI.TerminalScreen.ControlPanel.Views;
 using Keen.VRage.Multiplayer.SecureIds;
 using SE2Core;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 // The stock block inspector creates its property list asynchronously. Wait for
 // the model actually being inspected to agree with the resolved selection, including group members.
@@ -28,7 +28,7 @@ internal sealed partial class BlockSection
 
     public static void Declare()
     {
-        feature=Feature.Define("HaxDocking block controls",f=>{
+        feature=Feature.Define("HaxMechanical block controls",f=>{
             inspected=f.NeedField(typeof(ControlPanelViewModel),"_inspectedBlocks");
             pending=f.NeedField(typeof(ControlPanelViewModel),"_pendingSelectionChanges");
             f.Postfix(typeof(BlockControlsScreen),"OnDataContextChanged",typeof(BlockSection),nameof(Watch));

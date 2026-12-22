@@ -1,6 +1,6 @@
-# HaxDocking publishing checklist
+# HaxMechanical publishing checklist
 
-**Draft** · HaxDocking | Docking Collars
+**Draft** · HaxMechanical | Docking Collars
 
 Suggested Mod HUB tag — **Other**. Use a more specific block category if the installed Hub offers one. The model renders are promotional artwork. Add real gameplay images before release.
 

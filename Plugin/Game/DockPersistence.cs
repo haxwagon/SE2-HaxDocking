@@ -14,7 +14,7 @@ using Keen.VRage.Multiplayer.Replications.InProcess;
 using Keen.VRage.Library.Extensions;
 using SE2Core;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal static class DockPersistence
 {

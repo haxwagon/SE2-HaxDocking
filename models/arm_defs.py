@@ -3,7 +3,7 @@ from pathlib import Path
 import json,sys,uuid,copy
 
 root=Path(__file__).resolve().parents[1]
-assets=root/'Mod/HaxDocking/Assets'
+assets=root/'Mod/HaxMechanical/Assets'
 namespace=uuid.UUID(json.loads((assets.parent/'HaxDocking.vrgproj').read_text())['$Value']['ProjectID']['Guid'])
 def uid(path):return str(uuid.uuid5(namespace,str(path)))
 def read(path):return json.loads(path.read_text(encoding='utf-8-sig'))

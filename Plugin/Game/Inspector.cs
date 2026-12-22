@@ -11,7 +11,7 @@ using Keen.VRage.Multiplayer.Sessions;
 using Keen.VRage.Library.Threading;
 using SE2Core;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal sealed partial class BlockSection
 {

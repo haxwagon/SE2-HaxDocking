@@ -15,7 +15,7 @@ using Keen.VRage.Library.Extensions;
 using Keen.VRage.Library.Utils;
 using SE2Core;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal sealed class TravelPanel(CubeBlockComponent block,float radius)
 {

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=process.argv[2]||path.join(__dirname,'../Mod/HaxDocking/Assets');
+const root=process.argv[2]||path.join(__dirname,'../Mod/HaxMechanical/Assets');
 const read=name=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8').replace(/^\uFEFF/,''));
 const def=(key,part)=>read(key+'/'+key+'_'+part+'.partialdef').$Value.Manipulator;
 for(const base of ['CompactArm','WalkthroughArm']){

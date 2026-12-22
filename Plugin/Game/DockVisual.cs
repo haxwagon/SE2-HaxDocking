@@ -17,7 +17,7 @@ using Keen.VRage.Render.EngineComponents;
 using Keen.VRage.Render.Materials.Templates;
 using N = System.Numerics.Vector3;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 // Rigid models are built by the SDK. All children share the grid's render
 // origin and motion history, even when the player is far from world zero.

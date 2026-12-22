@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 
 
-assets = Path(__file__).resolve().parents[1] / "Mod/HaxDocking/Assets"
+assets = Path(__file__).resolve().parents[1] / "Mod/HaxMechanical/Assets"
 for key in ("CompactArm", "CompactArmHead", "WalkthroughArm", "WalkthroughArmHead"):
     folder = assets / key
     data = json.loads((folder / f"{key}_Model.partialdef").read_text(encoding="utf-8-sig"))

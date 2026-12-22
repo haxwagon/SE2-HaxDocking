@@ -1,6 +1,6 @@
 [
-  "HaxDocking",
+  "HaxMechanical",
   "87992bc2-f8cd-4629-becf-3b43efbc043a",
-  "Operate fixed and telescoping docks with adjustable travel and hatches.",
-  "Requires HaxDocking block content."
+  "Operate docks, telescoping passages and rotating collars with locking transfer gates.",
+  "Requires HaxMechanical block content."
 ]

@@ -9,7 +9,7 @@ using Keen.VRage.DCS.Scenes;
 using SE2Core;
 using Keen.Game2.Client.WorldObjects.CubeBlocks.Render;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 // Keep UI commands, physics steps and render poses serialized.
 [FeatureDeclarations]
@@ -64,7 +64,7 @@ internal static class Hooks
 
     public static void Declare()
     {
-        display=Feature.Define("HaxDocking instruments",f=>{
+        display=Feature.Define("HaxMechanical instruments",f=>{
             TravelPanel.Define(f);
             f.Prefix(typeof(Session),nameof(Session.RemoveEntityFromScene),typeof(Hooks),nameof(BeforeUnload),
                 args:[typeof(Keen.VRage.DCS.Components.Entity)]);

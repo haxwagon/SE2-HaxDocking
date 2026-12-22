@@ -1,8 +1,8 @@
 # Exercise the actual embedded resources and deserializer without running SE2.
-param([string]$Plugin=(Join-Path $PSScriptRoot '../Plugin/bin/Debug/HaxDocking.dll'))
+param([string]$Plugin=(Join-Path $PSScriptRoot '../Plugin/bin/Debug/HaxMechanical.dll'))
 $ErrorActionPreference='Stop'
 $assembly=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes((Resolve-Path $Plugin).Path))
-$modelType=$assembly.GetType('HaxDocking.InspectionModel',$true)
+$modelType=$assembly.GetType('HaxMechanical.InspectionModel',$true)
 $flags=[Reflection.BindingFlags]'NonPublic,Instance'
 $ctor=$modelType.GetConstructor($flags,$null,[type[]]@([string]),$null)
 $files=Get-ChildItem "$PSScriptRoot/../models/blocks/*/*.blend"

@@ -1,0 +1,27 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "b736a811-fd14-42d9-9500-149e2f0cdda3",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "e7e6e166-f390-5565-bc80-6f97e38259cd",
+      "UIData": {
+        "Name": "HaxCollars_RotorLargeHeadName",
+        "Icon": "{G}23c9143b-2bf3-56de-95f7-4f86dd2e3c99"
+      },
+      "Density": "d8adcfdc-f8e2-467e-9d27-78deae4057da",
+      "Recipe": "0c53578b-f149-44c0-9d28-498bf009c27a",
+      "MountPointGeneratorSettings": {
+        "Directions": "Forward, Backward, Left, Right"
+      },
+      "BlockKind": "6673ef08-1940-5b5d-8085-82296e8a052d"
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.FunctionalBlockDefinition",
+    "PriorityOverride": false
+  }
+}

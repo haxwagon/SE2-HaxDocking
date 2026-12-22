@@ -15,7 +15,7 @@ using SE2Core;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks.MechanicalBlocks;
 using V=Keen.VRage.Library.Mathematics.Vector3D;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal sealed partial class Instruments(Session session):IDisposable
 {
@@ -101,7 +101,7 @@ internal sealed partial class Instruments(Session session):IDisposable
         {
             connector=null;
             model=null;pinned=null;modelIndex=-1;
-            Notice("HaxDocking · cleared");return;
+            Notice("HaxMechanical · cleared");return;
         }
         if(Hit(1)){
             connector=Aim(view);
@@ -136,7 +136,7 @@ internal sealed partial class Instruments(Session session):IDisposable
         {
             mesh?.Dispose();mesh=null;return;
         }
-        mesh??=renderer.MeshBuilderFactory.CreateMeshBuilder(MeshBuilder.Type.UI3D,0,4096,"HaxDocking");
+        mesh??=renderer.MeshBuilderFactory.CreateMeshBuilder(MeshBuilder.Type.UI3D,0,4096,"HaxMechanical");
         mesh.SetPrimitiveOffset(view.Position);
         mesh.UpdateEntityTransform(new WorldTransform(view.Position));
         if(feedback)mesh.AddText(Local(view,new(0,-.34,-1)),status,White,.75f);

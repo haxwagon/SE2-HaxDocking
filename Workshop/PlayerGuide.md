@@ -1,20 +1,20 @@
-# HaxDocking · Docking Collars
+# HaxMechanical · Docking Collars
 
 Choose a compact cargo connection or give the crew a wider passage.
 
-**This item includes four docks and two extendable passages with moving heads. Powered hatch movement, telescoping travel and their controls require the separate HaxDocking plugin. The hatches do not seal atmosphere.**
+**This item includes four docks and two extendable passages with moving heads. Powered hatch movement, telescoping travel and their controls require the separate HaxMechanical plugin. The hatches do not seal atmosphere.**
 
 ## Install with Pulsar
 
-1. Subscribe to the [HaxDocking blocks on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832). Wait for Steam to finish downloading them.
-2. Enable **HaxDocking** in Pulsar Modern once [the catalog submission](https://github.com/StarCpt/PluginHub-SE2/pull/65) is merged. Until then the Workshop download supplies the blocks alone. Developers can use the local build instructions in the README.
+1. Subscribe to the [HaxMechanical blocks on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832). Wait for Steam to finish downloading them.
+2. Enable **HaxMechanical** in Pulsar Modern once [the catalog submission](https://github.com/StarCpt/PluginHub-SE2/pull/65) is merged. Until then the Workshop download supplies the blocks alone. Developers can use the local build instructions in the README.
 3. Launch through Pulsar and activate the Workshop item under **Edit Settings → Mods** on a copy of your world. Leave any local copy of the same block project disabled. Pulsar supplies the plugin code, so leave off the `-plugins:` argument.
 
 If the plugin reports missing or incomplete blocks, check that Steam finished updating and the item is active in this world, then reload. No placed block is required for this check.
 
 ## Install the block content
 
-1. Enable HaxDocking for a new single-player Creative world or a copy of an existing save. This preview targets Space Engineers 2 **4.1.1.97** on Windows. The other Hax mods are optional.
+1. Enable HaxMechanical for a new single-player Creative world or a copy of an existing save. This preview targets Space Engineers 2 **4.1.1.97** on Windows. The other Hax mods are optional.
 2. Open **G** and search for **Hax Docking**. Open G → Movement → Parking. Choose Hax Docking and cycle variants with Ctrl+Shift+mouse wheel. Start with two fixed docks and check alignment before locking.
 
 - Fit a compact dock to a standard 1.5 m connector or another compact dock.

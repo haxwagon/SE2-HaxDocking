@@ -28,7 +28,7 @@ using SE2Core;
 using Instance=Keen.VRage.Physics.Colliders.ICompoundCollider.CompoundInstance;
 using CatalogBlock=Keen.VRage.Physics.Colliders.ISparseGridCollider.Block;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 // Each scene has its own compound. Never give Havok a mutable shape shared
 // between bodies. The stock frame remains child zero, as on a vanilla piston.

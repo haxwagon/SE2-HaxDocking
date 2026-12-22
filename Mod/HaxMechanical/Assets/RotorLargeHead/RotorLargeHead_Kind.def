@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "6673ef08-1940-5b5d-8085-82296e8a052d",
+    "Name": "HaxCollars_RotorLargeHeadName",
+    "Description": "HaxCollars_RotorLargeHeadDescription",
+    "OrderingPriority": 7,
+    "BlockGroups": [
+      {
+        "Key": "376bde02-e541-55c6-9e7e-599b24942d61",
+        "Value": "8f895e1a-4b79-5f74-9730-4ef3eb7ba2e9"
+      }
+    ]
+  }
+}

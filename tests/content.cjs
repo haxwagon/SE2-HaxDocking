@@ -1,6 +1,6 @@
 const fs=require("node:fs"),p=require("node:path"),assert=require("node:assert/strict")
 const root=p.resolve(__dirname,"..")
-const project="HaxDocking",area="Docking",expected=4
+const project="HaxMechanical",area="Docking",expected=4
 const read=file=>JSON.parse(fs.readFileSync(file,"utf8").replace(/^\uFEFF/,"")).$Value
 const folder=p.join(root,"Mod",project), assets=p.join(folder,"Assets")
 const vrg=read(p.join(folder,project+".vrgproj"))
@@ -19,10 +19,10 @@ assert.equal(joint.BaseDefinition,"4e471e2e-d300-4391-a87a-a85234d038a6")
 assert.equal(joint.Manipulator.ConnectorSize,size.Guid)
 assert(!["72ab3e89-f4f9-48bc-8045-97cd7b5d31a7","d268b52a-8a64-4a04-be52-bcc5b5df800e"].includes(size.Guid))
 const dirs=fs.readdirSync(assets,{withFileTypes:true}).filter(x=>x.isDirectory())
-const blocks=dirs.filter(x=>!x.name.includes("Arm"))
+const blocks=dirs.filter(x=>/^(Compact|Walkthrough)/.test(x.name)&&!x.name.includes("Arm"))
 assert.deepEqual(dirs.filter(x=>x.name.includes("Arm")).map(x=>x.name).sort(),["CompactArm","CompactArmHead","WalkthroughArm","WalkthroughArmHead"])
 assert.equal(blocks.length,expected)
-const labels=JSON.parse(fs.readFileSync(p.join(assets,project+".loc-texts"),"utf8"))
+const labels=JSON.parse(fs.readFileSync(p.join(assets,"HaxDocking.loc-texts"),"utf8"))
 const group=read(p.join(assets,"CompactFixed","CompactFixed_Group.def"))
 assert(labels[group.Name])
 for(const {name} of blocks){

@@ -14,7 +14,7 @@ using Keen.VRage.Library.Utils;
 using SE2Core;
 using Keen.VRage.Input;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 [FeatureDeclarations]
 internal static class DockUse

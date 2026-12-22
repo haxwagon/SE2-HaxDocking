@@ -6,7 +6,7 @@ using Keen.VRage.Library.Definitions;
 using Keen.VRage.Multiplayer.SecureIds;
 using SE2Core;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal static class BlockContent
 {
@@ -42,7 +42,16 @@ internal static class BlockContent
             !server.SessionComponents.Components.OfType<SinglePlayerSecureEntityIdsSessionComponent>().Any()) return;
 
         finished = true;
-        Guid[] expected = DockVisual.BlockIds.ToArray();
+        Guid[] expected = DockVisual.BlockIds.Concat(new Guid[] {
+            new Guid("daef4495-13cc-55e0-b940-2c8bb876bfe9"),
+            new Guid("94f469dc-824f-5098-8b18-eef22eb688b0"),
+            new Guid("f63956fb-5cd4-5638-9268-d5075c011478"),
+            new Guid("e7e6e166-f390-5565-bc80-6f97e38259cd"),
+            new Guid("76770efc-c665-5f2b-b329-4b04b53a9b98"),
+            new Guid("b551d1bd-2583-5153-a877-307637cd4f4d"),
+            new Guid("78349e5e-d3fe-5877-b423-b0b32c8824a9"),
+            new Guid("fa913d78-e526-5825-9984-38420436dc65"),
+        }).ToArray();
         var definitions = DefinitionManager.Instance;
         var missing = expected.Where(id => !definitions.TryGetDefinition(id, out var def) ||
             def is not CubeBlockDefinition).ToArray();
@@ -53,8 +62,8 @@ internal static class BlockContent
         }
 
         string state = missing.Length == expected.Length ? "missing" : "incomplete";
-        string title = $"HaxDocking blocks {state}";
-        const string help = "Subscribe to HaxDocking on Steam Workshop (3859905832), enable it in this world's mods and reload.";
+        string title = $"HaxMechanical blocks {state}";
+        const string help = "Subscribe to HaxMechanical on Steam Workshop (3859905832), enable it in this world's mods and reload.";
         Log.Write($"{title}. {help} Missing definitions: {string.Join(", ", missing)}");
         ui.DisplayNotification(new NotificationViewModel(title, help, TimeSpan.FromSeconds(12)));
     }

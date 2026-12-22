@@ -1,0 +1,36 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "9c4cc4e7-ac42-49fb-9c2d-638f6e4964ac",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "7abb983e-37ed-526e-bbb6-9df467ecf071",
+      "_entity": {
+        "Definition": "5cdfbd01-14a9-5bd8-9490-45d58e6cf745",
+        "ObjectBuilders": {
+          "$DeltaEncoded": true,
+          "Keys": [
+            "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+            "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+            "d358358e-30b3-484a-b8b8-2e5568c7298b",
+            "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+            "6572b132-d2cf-474b-a169-fa5c6b88f427",
+            "48c52753-ca07-4a6c-9b90-545021361b01",
+            "7d834388-42d9-40dd-8dbc-7e63c93a184d"
+          ],
+          "Changed": [],
+          "Removed": [
+            "bc5652a0-1296-4040-adc3-a2b9c35d5afc"
+          ]
+        }
+      }
+    },
+    "DefinitionType": "VRage:Keen.VRage.Core.Game.Definitions.PrefabDefinition",
+    "PriorityOverride": false
+  }
+}

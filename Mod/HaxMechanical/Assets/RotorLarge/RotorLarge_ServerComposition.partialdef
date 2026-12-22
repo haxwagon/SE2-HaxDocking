@@ -1,0 +1,71 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "f5cd3c93-4424-49a9-ae4d-1ce41b078d87",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "5cdfbd01-14a9-5bd8-9490-45d58e6cf745",
+      "Components": {
+        "$DeltaEncoded": true,
+        "Keys": [
+          "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+          "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+          "d358358e-30b3-484a-b8b8-2e5568c7298b",
+          "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+          "6572b132-d2cf-474b-a169-fa5c6b88f427",
+          "48c52753-ca07-4a6c-9b90-545021361b01",
+          "7d834388-42d9-40dd-8dbc-7e63c93a184d"
+        ],
+        "Changed": [
+          {
+            "Kind": "Update",
+            "Index": 2,
+            "Value": {
+              "Definition": "693efd46-1e25-585b-9efd-125fe1ff77d7"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 3,
+            "Value": {
+              "Definition": "f63956fb-5cd4-5638-9268-d5075c011478"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 6,
+            "Value": {
+              "Definition": "07f93808-0fbc-5851-ae0f-9ed84487a042"
+            }
+          }
+        ],
+        "Removed": [
+          "bc5652a0-1296-4040-adc3-a2b9c35d5afc"
+        ]
+      },
+      "TagSlots": {
+        "$DeltaEncoded": true,
+        "RemovedKeys": [
+          "IBlockPhysicsColliderProvider",
+          "PhysicsColliderProvider",
+          "IMountPointModifier",
+          "IIntegrityModifier",
+          "BreakableBlockComponent"
+        ],
+        "ModifiedKeys": [
+          {
+            "$Key": "IBoundsProvider",
+            "$Value": "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727"
+          }
+        ]
+      }
+    },
+    "DefinitionType": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinition",
+    "PriorityOverride": false
+  }
+}

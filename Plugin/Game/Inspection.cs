@@ -3,7 +3,7 @@ using Keen.VRage.Library.Mathematics;
 using N=System.Numerics.Vector3;
 using Mat=System.Numerics.Matrix4x4;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal sealed partial class Instruments
 {

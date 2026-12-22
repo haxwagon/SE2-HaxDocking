@@ -3,7 +3,7 @@ using Keen.VRage.Core;
 using Keen.VRage.Library.Mathematics;
 using SE2Core;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal sealed partial class Instruments
 {

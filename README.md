@@ -1,6 +1,11 @@
-# HaxDocking
+# HaxMechanical
 
-**Space Engineers 2 · Single-player preview** · [Contribute](CONTRIBUTING.md) · [Report a problem](https://github.com/haxwagon/SE2-HaxDocking/issues) · [MIT license](LICENSE)
+HaxMechanical combines HaxDocking and HaxCollars. The existing [Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832) supplies both sets of blocks. Enable it on the world and enable HaxMechanical in Pulsar. Disable any old standalone test plugins before loading. Back up test worlds before switching.
+
+See the [spin collar guide](collars/README.md) for bearings and transfer gates.
+
+
+**Space Engineers 2 · Single-player preview** · [Contribute](CONTRIBUTING.md) · [Report a problem](https://github.com/haxwagon/SE2-HaxMechanical/issues) · [MIT license](LICENSE)
 
 [Player guide](Workshop/PlayerGuide.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832) · [Release checklist](Workshop/Checklist.md)
 
@@ -8,7 +13,7 @@
 
 Compact and walk-through docks come in fixed and telescoping versions. Compact models accept the standard 1.5 m connector. Walk-through models share a separate connector size. The clear bore is 0.96 m for compact and 2.30 m for walk-through.
 
-[SDK project](Mod/HaxDocking/HaxDocking.vrgproj) · [Local design gallery](preview.html)
+[SDK project](Mod/HaxMechanical/HaxMechanical.vrgproj) · [Local design gallery](preview.html)
 
 ![Compact · retracted](models/Hax-DockStowed.png)
 
@@ -30,8 +35,8 @@ The telescoping dock carries its round iris just behind the yellow mating face. 
 
 ## Install with Pulsar
 
-1. Subscribe to the [HaxDocking blocks on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832). Wait for Steam to finish downloading them.
-2. Enable **HaxDocking** in Pulsar Modern once [the catalog submission](https://github.com/StarCpt/PluginHub-SE2/pull/65) is merged. Until then the Workshop download supplies the blocks alone. Developers can use the local build instructions in the README.
+1. Subscribe to the [HaxMechanical blocks on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832). Wait for Steam to finish downloading them.
+2. Enable **HaxMechanical** in Pulsar Modern once [the catalog submission](https://github.com/StarCpt/PluginHub-SE2/pull/65) is merged. Until then the Workshop download supplies the blocks alone. Developers can use the local build instructions in the README.
 3. Launch through Pulsar and activate the Workshop item under **Edit Settings → Mods** on a copy of your world. Leave any local copy of the same block project disabled. Pulsar supplies the plugin code, so leave off the `-plugins:` argument.
 
 If the plugin reports missing or incomplete blocks, check that Steam finished updating and the item is active in this world, then reload. No placed block is required for this check.
@@ -52,13 +57,13 @@ Use Windows, PowerShell 7, the .NET 9 SDK, Node.js 20 or newer, Steam Space Engi
 
 Local launcher builds put the English labels in the startup `Core` definition set. Use these packages with `-projectPaths` at startup. The editable SDK source keeps the `World` set for later loading. Existing custom block names are preserved.
 
-The SDK build stages a copy in `bin/build-<timestamp>/HaxDocking` and prints its project path. It checks the compiled meshes, nine definitions per block and both caches. The local builder loads Keen's pipeline from the installed Editor. It stages the SDK templates listed in `tools/sdk-inputs.txt` outside the package. Use `-FullSdk` for a complete SDK scan or `-SdkRoot 'D:\SteamLibrary\steamapps\common\Space Engineers 2 - Mod SDK'` for a separate installation. Review `build.log` for material, mesh, triangle and level-of-detail warnings and the collision complexity warnings for the 16 segments around each bore.
+The SDK build stages a copy in `bin/build-<timestamp>/HaxMechanical` and prints its project path. It checks the compiled meshes, nine definitions per block and both caches. The local builder loads Keen's pipeline from the installed Editor. It stages the SDK templates listed in `tools/sdk-inputs.txt` outside the package. Use `-FullSdk` for a complete SDK scan or `-SdkRoot 'D:\SteamLibrary\steamapps\common\Space Engineers 2 - Mod SDK'` for a separate installation. Review `build.log` for material, mesh, triangle and level-of-detail warnings and the collision complexity warnings for the 16 segments around each bore.
 
 Run `./Test.ps1` for the offline checks. The optional `-Plugin` switch builds the local instrument plugin, tests its embedded models and checks references against the game. Supply `-Game2Dir` to select an installed Game2 directory. Add `-Blender` for the rig tests with Blender 5 on PATH.
 
 ## Local gameplay test
 
-Extend a powered telescoping dock, stop it partway, then extend fully. Test the outside wall and clear bore separately. During travel and after stopping, both scenes cast a ray across the outer sleeve to check that the physics world can detect it. Look for `Client sleeve contact verified` and `Server sleeve contact verified` in the HaxDocking log. A missing contact triggers a second check on the next physics step. The dock keeps its collider mounted between operations. Confirm character collision in game as well.
+Extend a powered telescoping dock, stop it partway, then extend fully. Test the outside wall and clear bore separately. During travel and after stopping, both scenes cast a ray across the outer sleeve to check that the physics world can detect it. Look for `Client sleeve contact verified` and `Server sleeve contact verified` in the HaxMechanical log. A missing contact triggers a second check on the next physics step. The dock keeps its collider mounted between operations. Confirm character collision in game as well.
 
 In **G → Movement → Parking**, drag the **Hax Docking** group tile onto one toolbar slot. Select the slot and use **Ctrl+Shift+mouse wheel** to cycle its variants. Individual tiles select a single variant.
 
@@ -112,7 +117,7 @@ Run inspection first. The exporter writes 12 assemblies, four separate closed sh
 
 A retracted dock keeps its original housing and inventory ports throughout the hatch cycle. The iris uses individual blades during motion and a separate shutter model when closed. The telescoping sleeves move independently between end stops. Fully extended poses use an assembled model. The first swap to an uncached model may briefly leave the dock invisible while the game loads it.
 
-For flicker testing, temporary models use SE2’s third-person render flag. This removes them from the ray-tracing scene and normal directional shadow cascades, which may change their shadows. The housing keeps its normal flags. The plugin logs housing changes and counts of moving parts under HaxDocking in the SE2 profile.
+For flicker testing, temporary models use SE2’s third-person render flag. This removes them from the ray-tracing scene and normal directional shadow cascades, which may change their shadows. The housing keeps its normal flags. The plugin logs housing changes and counts of moving parts under HaxMechanical in the SE2 profile.
 
 Keep project and asset IDs stable. Commit the source assets and their metadata together. Generated SDK references, packages and plugin binaries are ignored. The bundled prototype helper code is covered by [Keen's license](licenses/Keen-prototype.txt).
 
@@ -124,4 +129,4 @@ Original Hax work is available under the [MIT license](LICENSE). Retain the [Kee
 
 ## Profile files
 
-For custom key bindings use `%APPDATA%/SpaceEngineers2/HaxDocking/keys.json` or the `HaxDocking` folder under your custom `-appData` path. Copy any existing bindings from your previous plugin folder. The same folder contains `keys.log` and up to five session logs. Input uses Windows APIs. The catalog lists Windows only until Proton has been tested.
+For custom key bindings use `%APPDATA%/SpaceEngineers2/HaxMechanical/keys.json` or the `HaxMechanical` folder under your custom `-appData` path. Copy any existing bindings from your previous plugin folder. The same folder contains `keys.log` and up to five session logs. Input uses Windows APIs. The catalog lists Windows only until Proton has been tested.

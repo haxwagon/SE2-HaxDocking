@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using System.Numerics;
 
-namespace HaxDocking;
+namespace HaxMechanical;
 
 // Files are baked from our Blender scenes by models/inspection.py. All distances are metres.
 internal sealed class InspectionModel
@@ -16,7 +16,7 @@ internal sealed class InspectionModel
     internal InspectionModel(Part[] parts){Parts=parts;Frames=2;}
     internal InspectionModel(string name)
     {
-        using var resource=typeof(InspectionModel).Assembly.GetManifestResourceStream($"HaxDocking.{name}.hli")
+        using var resource=typeof(InspectionModel).Assembly.GetManifestResourceStream($"HaxMechanical.{name}.hli")
             ?? throw new InvalidDataException($"Missing inspection mesh {name}");
         using var stream=new GZipStream(resource,CompressionMode.Decompress);
         using var data=new BinaryReader(stream);

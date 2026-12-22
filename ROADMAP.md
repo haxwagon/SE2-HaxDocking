@@ -1,4 +1,4 @@
-# HaxDocking roadmap
+# HaxMechanical roadmap
 
 The SDK defines four native connectors. The single-player plugin animates the sleeves, shutter collision and lock pivot. Live tests are still required.
 

@@ -1,6 +1,6 @@
-# Contributing to HaxDocking
+# Contributing to HaxMechanical
 
-Start with the [player guide](Workshop/PlayerGuide.md) and [roadmap](ROADMAP.md). Use [Issues](https://github.com/haxwagon/SE2-HaxDocking/issues) for bugs and proposals. For gameplay bugs, include the SE2 build, commit, how you launched the game, enabled plugins and the shortest reproduction you can find. Remove player names, local paths and server details from logs.
+Start with the [player guide](Workshop/PlayerGuide.md) and [roadmap](ROADMAP.md). Use [Issues](https://github.com/haxwagon/SE2-HaxMechanical/issues) for bugs and proposals. For gameplay bugs, include the SE2 build, commit, how you launched the game, enabled plugins and the shortest reproduction you can find. Remove player names, local paths and server details from logs.
 
 ## Make a change
 
@@ -12,9 +12,9 @@ Start with the [player guide](Workshop/PlayerGuide.md) and [roadmap](ROADMAP.md)
 
 ## Test a Pulsar source build
 
-From a clean standalone clone run `node tools/pulsar.cjs --descriptor`. It writes `HaxDocking.xml` at the root with the current commit and plugin ID. In Pulsar Modern add this folder and XML as a local source, choose Release and enable only HaxDocking. Launch with source loading enabled. Disable any standalone copy of the same plugin.
+From a clean standalone clone run `node tools/pulsar.cjs --descriptor`. It writes `HaxMechanical.xml` at the root with the current commit and plugin ID. In Pulsar Modern add this folder and XML as a local source, choose Release and enable only HaxMechanical. Launch with source loading enabled. Disable any standalone copy of the same plugin.
 
-Requires HaxDocking block content. Use the block project and game arguments described in the README. Check the plugin log in `%APPDATA%\SpaceEngineers2\HaxDocking`. The XML is a local test descriptor. A public PluginHub entry requires a separate submission.
+Requires HaxMechanical block content. Use the block project and game arguments described in the README. Check the plugin log in `%APPDATA%\SpaceEngineers2\HaxMechanical`. The XML is a local test descriptor. A public PluginHub entry requires a separate submission.
 
 ## Rights
 

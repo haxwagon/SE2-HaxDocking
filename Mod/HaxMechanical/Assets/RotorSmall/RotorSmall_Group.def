@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockGroupDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "8f895e1a-4b79-5f74-9730-4ef3eb7ba2e9",
+    "Name": "HaxCollarsGroup",
+    "Order": 114,
+    "Subcategories": [
+      {
+        "Key": "2eb3003b-6be3-562c-94de-669e77eec3c1",
+        "Value": "371a3ac1-2e00-4ee1-a9cf-7277ff97a603"
+      }
+    ],
+    "BlockKinds": []
+  }
+}

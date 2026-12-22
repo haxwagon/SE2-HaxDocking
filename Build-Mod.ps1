@@ -31,7 +31,7 @@ foreach ($entry in @($source.Name, 'Assets.meta', 'Assets')) {
 # Local -projectPaths builds load at startup. English strings must be present
 # before TextManager initializes. Keep the editable World project usable for
 # late-mounted mods, which cannot push another Core definition set.
-$localeMeta = Join-Path $package "Assets/${name}_Locale.def.meta"
+$localeMeta = Join-Path $package "Assets/HaxDocking_Locale.def.meta"
 $locale = Get-Content -LiteralPath $localeMeta -Raw | ConvertFrom-Json -AsHashtable
 $locale.'$Value'.InternalItems = @($locale.'$Value'.InternalItems | Where-Object { !$_.DefinitionSetName }) + @(
     [ordered]@{ '$Type'='VRage:Keen.VRage.ContentPipeline.Definitions.DefinitionSetItem'; DefinitionSetName='Core' }
@@ -94,6 +94,7 @@ $blocks = @(Get-ChildItem "$package/Assets" -Directory)
 $motionCount = 0
 foreach ($block in $blocks) {
     $key = $block.Name
+    if ($key -match '^(Rotor|Transfer)') { continue }
     Assert-Output "$key/Geometry/$key.vrm"
     if ($key -match '^(Compact|Walkthrough)Arm(Head)?$') {
         foreach ($part in 'Block','Binding','Model','Server','Client','ServerComposition','ClientComposition','Kind','Breakable'){
@@ -121,6 +122,22 @@ foreach ($block in $blocks) {
     }
 }
 Assert-Output "CompactFixed/CompactFixed_Group.def"
+foreach ($base in 'RotorSmall','RotorMedium','RotorLarge','RotorFly') {
+    Assert-Output "$base/$($base)_Hinge.def"
+    foreach ($key in $base,($base+'Head')) {
+        foreach ($part in 'Server','Client','ServerComposition','ClientComposition','Binding','Model','Block','Kind') {
+            Assert-Output "$key/$($key)_$part.def"
+        }
+        foreach ($suffix in '_Foundation','_Assembly','') {
+            Assert-Output "$key/Geometry/$($key)$suffix.vrm"
+        }
+        Assert-Output "$key/$($key)_Icon.png"
+    }
+}
+foreach($type in 'Walk','Fly'){
+    foreach($part in 'Gate','GateLit','Deck','Jamb'){ Assert-Output "Transfer/$type$part.vrm" }
+}
+Assert-Output "RotorSmall/RotorSmall_Group.def"
 Assert-Output "HaxDocking_Locale.def"
 Assert-Output "SharedPlacement.def"
 Assert-Output "WalkthroughSize.def"

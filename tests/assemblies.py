@@ -8,7 +8,7 @@ from mathutils.kdtree import KDTree
 base=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(base/'models'))
 from motion import read
-assets=base/'Mod/HaxDocking/Assets'
+assets=base/'Mod/HaxMechanical/Assets'
 source=base/'models/inspection'
 
 def check(path,body,iris,face):

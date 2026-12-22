@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HaxCollars · Spin planner</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#0b151c;color:#edf3f7;font:16px/1.5 system-ui,sans-serif;max-width:1180px;padding:3vw}
+header,nav,.inline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #385061;padding-bottom:16px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,44px)}h2{font-size:21px}small{color:#efbc59;letter-spacing:.12em;font-weight:700}
+p,dd,dt,label{color:#b6cbd8}section{padding:22px;background:#142633;border:1px solid #274153;border-radius:6px}
+nav{margin:20px 0 0}button,input{color:inherit;background:#213a4a;font:inherit;border:1px solid #486679;border-radius:4px;padding:7px 13px}
+button{cursor:pointer}button[aria-pressed=true],button:hover{border-color:#7ecbbf;background:#145956}
+main,.results{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}img{width:100%;max-height:412px;display:block;object-fit:contain}
+label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}input{width:42%;text-align:right;color:white;font-variant-numeric:tabular-nums}
+.results{gap:6px}dl{margin:0;padding:11px;background:#0f202a}dt{font-size:13px}dd{margin:0;color:#89e1d3;font-size:21px;font-variant-numeric:tabular-nums}article{margin-top:20px;padding:14px 0;border-top:1px solid #395360}#desc{min-height:72px}#warn{color:#ffd28a;margin-top:12px}h2+p{margin-top:6px}
+@media(max-width:760px){main{grid-template-columns:1fr}input{width:48%}section{padding:16px}}
+</style></head>
+<body>
+<header><div><small>SPACE ENGINEERS 2 &nbsp; / &nbsp; HAXCOLLARS</small><h1>Spin collar planner</h1></div><span>Local prototype · 4.1.1.97</span></header>
+<nav aria-label="Collar size"><button data-id="Small">Small</button><button data-id="Medium">Medium</button><button data-id="Fly">Fly-through</button><button data-id="Large">Walk-through</button></nav>
+<main>
+<section><div class="inline"><h2 id="size"></h2><button id="split" aria-pressed="false">Ring only</button></div>
+<img id="model" alt="Spin collar assembly"><p id="desc"></p><article><h2>Boarding a pod</h2><p>Press F on the inside park button to align and lock at 0°, then press F on the door. The matching piston locks automatically. Cross after both gates open. Clear the sleeve and choose Close transfer before spinning.</p></article></section>
+<section><h2>Size the habitat</h2><p>Use the distance from the axis to the floor, including the passage.</p>
+<label>Deck radius (m)<input min=".1" max="100000" type="number" step="any" id="r" value="30"></label>
+<label>Total pod mass (kg)<input min="1" max="1000000000" type="number" step="any" id="m" value="100000"></label>
+<label>Target gravity (g)<input min=".001" max="20" type="number" step="any" id="g" value="1"></label>
+<div class="inline"><button data-g=".16">0.16 g</button><button data-g=".38">0.38 g</button><button data-g=".5">0.50 g</button><button data-g="1">1 g</button></div>
+<div class="results" id="metrics" aria-live="polite"></div><p id="warn"></p>
+<article><h2>About the estimate</h2><p>Assumes a fixed hub, balanced pods at deck radius, 90% motor efficiency, 0.5 kW idle and bearing losses of 0.1% of kinetic energy per second. Spin-up energy excludes bearing losses. The game uses the moving head grid’s inertia, which includes structural mass.</p></article></section></main>
+<section style="margin-top:18px" id="transfer">
+<div class="inline"><h2>Boarding joint</h2><small>SECTION THROUGH ONE OUTLET</small></div>
+<svg viewBox="0 0 860 240" style="width:100%;display:block" role="img" aria-label="Cross-section of the fixed and rotating gates, sliding sleeve and passage barrel">
+<defs><pattern id="rib" patternUnits="userSpaceOnUse" width="16" height="16"><path d="M0 0v16" stroke="#99aeb6" stroke-width="2"/></pattern></defs>
+<g fill="#cde0e7" font-size="16" text-anchor="middle">
+<text x="119" y="33">Stationary trunk</text><text x="323" y="33">Bearing gap</text>
+<text x="512" y="33">Rotating ring</text><text x="736" y="33">Passage</text></g>
+<path fill="#09161d" d="M25 51h810v161H25z"/>
+<path fill="#536979" d="M25 56h213v33H25zM25 174h213v33H25zM408 56h215v33H408zM408 174h215v33H408z"/>
+<path fill="#798f98" d="M635 62h200v17H635zM635 184h200v17H635z"/>
+<path fill="url(#rib)" d="M25 56h213v33H25zM25 174h213v33H25zM408 56h215v33H408zM408 174h215v33H408z"/>
+<path fill="#86dacb" d="M622 56h13v31h-13zM622 176h13v31h-13z"/>
+<g id="bridge" fill="#8adde0"><path d="M409 86h170v8H409zM409 169h170v8H409z"/>
+<path fill="#f3bc5a" d="M409 83h8v11h-8zM409 169h8v11h-8z"/></g>
+<g fill="#ffbd46"><path id="gateTop" d="M202 89h20v43h-20zM581 89h20v43h-20z"/>
+<path id="gateLow" d="M202 132h20v42h-20zM581 132h20v42h-20z"/></g>
+<g font-size="14" text-anchor="middle" fill="#ffce79"><text x="212" y="230">Trunk gate</text><text x="591" y="230">Ring gate</text></g>
+</svg>
+<label>Transfer sequence<input type="range" min="0" max="200" step="1" value="0" id="phase" style="width:68%;accent-color:#89e1d3"></label>
+<div class="inline"><button id="closed">Spin ready</button><button id="seated">Sleeve seated</button><button id="crossing">Open</button></div>
+<p style="margin-top:14px" id="phaseText" aria-live="polite"></p>
+<p>Move the slider back to close. On the walk-through collar both outlets can open together while locked. The fly-through allows one side at a time and closes a bare outlet after 15 seconds. The diagram shows mechanical states only.</p>
+</section>
+<script>
+const by=id=>document.getElementById(id), model=by('model'),sizes={
+ Small:['1.5 × 1.5 × 1 m',.7962,'One small conveyor on each axial end. Use the four radial outlets for compact rotating tools or payloads.'],
+ Medium:['3 × 3 × 1.5 m',1.5236,'Two axial ports and four radial outlets. Leave room for the corners of conveyor blocks and the payload.'],
+ Fly:['6 × 6 × 2 m',3.355,'A 1 m square boarding opening for the fly-through extendable passage.'],
+ Large:['6 × 6 × 2.5 m',3.474,'A flat deck with 1.5 × 2.5 m doorways and a 0.5 m rim. Four small ports per end and per doorway, plus two ring service ports.']};
+let selected='Large',split=false;
+function calculate(){
+ const r=+by('r').value,m=+by('m').value,g=+by('g').value;
+ const out=by('metrics'),warn=by('warn');out.replaceChildren();
+ if(['r','m','g'].some(id=>!by(id).value||!by(id).checkValidity())){warn.textContent='Enter positive values in the supported ranges.';return}
+ const w=Math.sqrt(9.80665*g/r),rpm=30*w/Math.PI,i=m*r*r,e=.5*i*w*w;
+ for(const [name,n,unit] of [['Rotation rate',rpm,'rpm'],['Rim speed',r*w,'m/s'],['Spin-up energy',e/3240000,'kWh'],['Steady power',.5+e/1e6,'kW'],['Angular momentum',i*w/1000,'kN·m·s'],['Brake heat',e/1e6,'MJ']]){
+  const box=document.createElement('dl'),title=document.createElement('dt'),value=document.createElement('dd');
+  title.textContent=name;value.textContent=n.toLocaleString(undefined,{maximumFractionDigits:3})+' '+unit;
+  box.append(title,value);out.append(box)
+ }
+ warn.textContent=r<=sizes[selected][1]?'Move the floor outside the ring’s swept radius.':rpm>60?'Above the 60 rpm motor target limit. Increase the radius.':'Confirm grid speed limits and test grip in game. A free hub can counter-rotate.'
+}
+function showPhase(){
+ const f=Number(by('phase').value)/100;
+ const gap=Math.max(0,f-1)*43;
+ by('bridge').setAttribute('transform','translate('+(-171*Math.min(f,1))+' 0)');
+ by('gateTop').setAttribute('transform','translate(0 '+(-gap)+')');
+ by('gateLow').setAttribute('transform','translate(0 '+gap+')');
+ by('phaseText').textContent=f===0?'Both gates closed. Sleeve parked. The ring can rotate.':
+   f<1?'Collar and piston locked. Both gates remain closed while the sleeve travels.':
+   f===1?'Sleeve seated. Both gates closed and rotation inhibited.':
+   f<2?'Both gates moving. Keep the joint clear.':'Both gates open. The route is clear for boarding. Rotation remains inhibited.';
+}
+function draw(){
+ by('transfer').hidden=selected!=='Large'&&selected!=='Fly';
+ document.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===selected));
+ by('size').textContent=sizes[selected][0];by('desc').textContent=sizes[selected][2];by('split').setAttribute('aria-pressed',split);
+ model.src='models/Rotor'+selected+(split?'Head':'')+'.png';model.alt=selected+(split?' moving ring':' collar assembly');calculate()
+}
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.id;draw()});
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{by('g').value=b.dataset.g;calculate()});
+by('split').onclick=()=>{split=!split;draw()};document.querySelectorAll('input').forEach(e=>e.oninput=calculate);draw();
+by('phase').oninput=showPhase;
+for(const [id,value] of [['closed',0],['seated',100],['crossing',200]])by(id).onclick=()=>{by('phase').value=value;showPhase()};
+showPhase()
+</script></body></html>

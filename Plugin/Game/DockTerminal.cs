@@ -11,7 +11,7 @@ using Keen.VRage.DCS.Components;
 using Keen.VRage.DCS.Scenes;
 using SE2Core;
 
-namespace HaxDocking.Game;
+namespace HaxMechanical.Game;
 
 internal enum DockAction { Apply, Extend, Retract, Stop, Hatch, Open, Close, Reverse, Configure, Reset }
 internal sealed record DockRequest(DockAction Action,double Target,double Speed,double Min,double Max);
@@ -62,10 +62,10 @@ internal sealed class DockTerminal(CubeBlockComponent block)
         var grid=vm.SubScreens.FirstOrDefault(t=>t.Id.Value=="Grid/ControlPanel");
         var block=vm.Interacted?.TryGet<CubeBlockComponent>();
         if(grid==null || block==null || DockVisual.Identify(block)<0 ||
-            vm.SubScreens.Any(t=>t.Id.Value=="Grid/HaxDocking"))return;
+            vm.SubScreens.Any(t=>t.Id.Value=="Grid/HaxMechanical"))return;
         var link=new DockTerminal(block);
         if(headerKey?.GetValue(grid) is not Keen.VRage.Library.Localization.LocKey key)return;
-        var tab=new TerminalSubScreen(grid.Category,new TerminalScreenId("Grid/HaxDocking"),key,true,
+        var tab=new TerminalSubScreen(grid.Category,new TerminalScreenId("Grid/HaxMechanical"),key,true,
             null,_=>link.CreateView(vm));
         header!.SetValue(tab,"Docking");
         screens!.SetValue(vm,vm.SubScreens.Append(tab).ToArray());
