@@ -3,7 +3,7 @@ from pathlib import Path
 import bpy, json, uuid, struct, math
 
 root=Path(__file__).resolve().parents[1]
-project=root/'Mod/HaxMechanical/HaxDocking.vrgproj'
+project=root/'Mod/HaxMechanical/HaxMechanical.vrgproj'
 assets=project.parent/'Assets'
 namespace=uuid.UUID(json.loads(project.read_text(encoding='utf-8-sig'))['$Value']['ProjectID']['Guid'])
 materials={

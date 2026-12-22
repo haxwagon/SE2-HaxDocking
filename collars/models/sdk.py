@@ -3,11 +3,11 @@ from pathlib import Path
 import bpy, json, uuid, struct, math
 
 root=Path(__file__).resolve().parents[1]
-project=root/'Mod/HaxCollars/HaxCollars.vrgproj'
+project=root.parent/'Mod/HaxMechanical/HaxMechanical.vrgproj'
 assets=project.parent/'Assets'
 namespace=uuid.UUID('7f87f94a-b32e-47f6-9fac-20ba8c32b510')
 if project.exists():
-    assert uuid.UUID(json.loads(project.read_text(encoding="utf-8-sig"))['$Value']['ProjectID']['Guid'])==namespace
+    assert uuid.UUID(json.loads(project.read_text(encoding="utf-8-sig"))['$Value']['ProjectID']['Guid'])==uuid.UUID('6e1f6b82-0f4b-8e33-9ca0-fe39635002ce')
 materials={
  'ClearGlass':'30072ea8-c740-4a4c-8c5c-1276d102d939',
  'EmissiveWhite':'8ffced10-c911-4a5a-921f-075ee31ca2cc',

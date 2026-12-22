@@ -5,9 +5,9 @@ No geometry, prefabs or shaders are read from the retail game.
 import sys,uuid,json
 from pathlib import Path
 
-root=Path(__file__).resolve().parent.parent/'Mod/HaxCollars'
+root=Path(__file__).resolve().parents[2]/'Mod/HaxMechanical'
 assets=root/'Assets'
-namespace=uuid.UUID(json.loads((root/'HaxCollars.vrgproj').read_text())['$Value']['ProjectID']['Guid'])
+namespace=uuid.UUID('7f87f94a-b32e-47f6-9fac-20ba8c32b510')  # Stable legacy rotor IDs
 bundles={'System.Runtime':'1.0.0.0','VRage':'4.1.1.97','Game2':'4.1.1.97'}
 def uid(s):return str(uuid.uuid5(namespace,s))
 def doc(kind,value):return {'$Bundles':bundles,'$Type':kind,'$Value':value}
@@ -73,8 +73,7 @@ def dummies(key,width,height,t,head):
 def generate(sdk):
     catalog=sdk/'Vanilla/Assets/Blocks/Rotor/250'
     group='RotorSmall/RotorSmall_Group.def'
-    texts={'HaxCollarsGroup':'HaxMechanisms · Spin Collars'}
-    asset('',items=[{'$Type':'VRage:Keen.VRage.ContentPipeline.Definitions.DefinitionSetItem','DefinitionSetName':'World'}])
+    texts={'HaxCollarsGroup':'HaxMechanical Â· Spin Collars'}
     for number,(size,(w,h,t,title)) in enumerate(sizes.items()):
         base='Rotor'+size
         defs={}
@@ -153,9 +152,7 @@ def generate(sdk):
     asset(group,doc('Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockGroupDefinitionObjectBuilder',
         {'Guid':uid(group),'Name':'HaxCollarsGroup','Order':114,'Subcategories':[
         {'Key':uid('Mechanical'),'Value':'371a3ac1-2e00-4ee1-a9cf-7277ff97a603'}],'BlockKinds':[]}))
-    asset('HaxCollars.loc-texts',texts)
-    asset('HaxCollars_Locale.def',doc('VRage:Keen.VRage.Library.Localization.CultureInfoAssetDefinitionObjectBuilder',
-        {'Guid':uid('HaxCollars_Locale.def'),'CultureId':'f59b9226-51d4-4fe7-9479-dfd24c60a387',
-         'Resources':[{'Key':uid('Text'),'Value':{'ContentId':'HaxCollarsLabels','Asset':'{G}'+uid('HaxCollars.loc-texts')}}]}))
+    labels=assets/'HaxDocking.loc-texts'
+    write(labels,{**json.loads(labels.read_text(encoding='utf-8')),**texts})
 
 if __name__=='__main__':generate(Path(sys.argv[1]))

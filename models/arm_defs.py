@@ -4,7 +4,7 @@ import json,sys,uuid,copy
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'Mod/HaxMechanical/Assets'
-namespace=uuid.UUID(json.loads((assets.parent/'HaxDocking.vrgproj').read_text())['$Value']['ProjectID']['Guid'])
+namespace=uuid.UUID(json.loads((assets.parent/'HaxMechanical.vrgproj').read_text())['$Value']['ProjectID']['Guid'])
 def uid(path):return str(uuid.uuid5(namespace,str(path)))
 def read(path):return json.loads(path.read_text(encoding='utf-8-sig'))
 def write(path,data):path.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
@@ -77,7 +77,7 @@ def generate(game):
     vanilla=game/'Vanilla/Assets'
     sdk=vanilla/'Blocks/Pistons/150'
     texts=read(assets/'HaxDocking.loc-texts')
-    texts['HaxDocking_Arms']='HaxMechanisms · Extendable Passages'
+    texts['HaxDocking_Arms']='HaxMechanical Â· Extendable Passages'
     group='CompactArm/CompactArm_Group.def'
     for base,r,title in [('CompactArm',1,'Fly-through Extendable Passage'),('WalkthroughArm',1.5,'Walk-through Extendable Passage')]:
         remap={}
