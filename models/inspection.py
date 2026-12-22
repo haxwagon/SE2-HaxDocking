@@ -8,6 +8,22 @@ base=Path(__file__).resolve().parent
 folder=base/'inspection'
 folder.mkdir(exist_ok=True)
 light=Vector((-.42,-.63,.8)).normalized()
+def compact_blade(obj,verts):
+    """Separate all twenty rigid vanes throughout their in-plane motion."""
+    if not obj.parent or obj.parent.name.partition('.')[0]!='Iris pin':return
+    slot=int(obj.parent.name.partition('.')[2] or 0)
+    assert 0<=slot<20
+    # The previous three overlapping depth bands repeated around the iris.
+    # Interleave adjacent leaves, retaining the 415.5 mm rig centre and
+    # more than 9 mm between the foremost mark and the connector face.
+    centre=-.4155+((7*slot)%20-9.5)*.0036
+    planes={'Shutter vane':(-.0015,.0003),
+            'Reinforcing rib':(.0001,.0009),
+            'Lock mark':(.0007,.0015)}
+    low,high=planes[obj.name.partition('.')[0]]
+    mid=(min(v.z for v in verts)+max(v.z for v in verts))/2
+    for v in verts:v.z=centre+(low if v.z<mid else high)
+
 def bake(path):
     bpy.ops.wm.open_mainfile(filepath=str(path))
     scene=bpy.context.scene
@@ -53,6 +69,7 @@ def bake(path):
         geo=src.data if o.type=='MESH' else src.to_mesh()
         world=pose(o,1)
         verts=[world@v.co for v in geo.vertices]
+        if not crew:compact_blade(o,verts)
         mat=o.active_material
         finish=palette(mat,o.name)
         slot=list(materials).index(finish)

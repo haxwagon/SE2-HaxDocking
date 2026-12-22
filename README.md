@@ -31,7 +31,7 @@ For rotating habitats mount the stationary end flush and centred on a matching c
 
 Point a telescoping dock or an extendable passage down from the ship. Keep the entire shaft and landing clear. Extend first, stop, then close the iris while the opening is empty. Stand on the inside face and retract slowly. For a first test, use 0.25 m/s in gravity with the jetpack off. Step onto a fixed floor before opening the iris. Check overhead clearance yourself. The drive cannot guarantee protection against crushing.
 
-The telescoping dock carries its round iris just behind the yellow mating face. Both rectangular passages have a four-leaf iris flush with the moving frame. Paint the passage head to match the hull. Press **F** at the rim or on the closed leaves. The passage requires a working powered base. Its native piston controls travel. The iris has separate controls on the head. These doors do not provide a pressure seal.
+The fixed compact dock and its telescoping counterpart both carry their round iris 45.5 mm behind the yellow mating face, measured at the center of the blade stack. Both rectangular passages have a four-leaf iris flush with the moving frame. Paint the passage head to match the hull. Press **F** at the rim or on the closed leaves. The passage requires a working powered base. Its native piston controls travel. The iris has separate controls on the head. These doors do not provide a pressure seal.
 
 ## Install with Pulsar
 

@@ -53,6 +53,21 @@ def points(tris):
 
 for family,face in [('Compact',-.375),('Walkthrough',-.625)]:
     blades=[(p,t) for p,t in read(source/(family+'Fixed.hli')) if abs(p[5])>.01]
+    if family=='Compact':
+        # Rotation and translation are in-plane, so a gap between every
+        # blade's depth interval is maintained across the entire stroke.
+        bands=[]
+        for pose,tris in blades:
+            assert max(abs(c) for c in pose[2:5])<1e-6
+            zs=[p.z for p in points(tris)]
+            bands.append((min(zs),max(zs)))
+            caps={round(t[2],6) for t in tris if max(t[2:9:3])-min(t[2:9:3])<1e-6}
+            assert len(caps)==6,(pose,caps)
+        bands.sort()
+        assert len(bands)==20 and all(b[0]-a[1]>.00059 for a,b in zip(bands,bands[1:]))
+        assert min(-z-.370 for band in bands for z in band)>.009
+        assert max(-z-.370 for band in bands for z in band)<.082
+        print('PASS compact iris: 20 independent blade depths, recessed behind face')
     opened=[]
     closed=[]
     for pose,tris in blades:

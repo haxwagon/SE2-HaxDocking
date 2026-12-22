@@ -275,7 +275,8 @@ internal sealed class DockCollider
             foreach(var sleeve in sleeves)AddSleeve(sleeve);
             foreach(var blade in model.Parts.Where(DockVisual.IsBlade)){
                 var vertices=blade.Faces.SelectMany(f=>new[]{f.A,f.B,f.C}).Distinct().Select(DockVisual.Convert).ToArray();
-                var shape=Hull(vertices);
+                // The compact vanes are 3 mm thick including raised details.
+                var shape=Hull(vertices,index<2?.0004f:.002f);
                 Add(new(shape,Head?new Vector3(.125f,.585f,.125f):face,Quaternion.Identity,0,blade));
             }
             if(children.Count==0)throw new InvalidOperationException("No hatch geometry");
@@ -297,12 +298,12 @@ internal sealed class DockCollider
         }
     }
 
-    IPhysicsCollider Hull(IEnumerable<Vector3> vertices)
+    IPhysicsCollider Hull(IEnumerable<Vector3> vertices,float radius=.002f)
     {
         using Buffer<Vector4> buffer=default;
         foreach(var v in vertices)buffer.Add(new Vector4(v,0));
         var args=new ConvexColliderArgs(buffer);
-        args.Parameters.ConvexRadius=.002f;
+        args.Parameters.ConvexRadius=radius;
         args.Parameters.BuildMassProperties=false;
         var collider=world.Colliders.AllocateCollider<ConvexColliderArgs>(args);
         owned.Add(collider);

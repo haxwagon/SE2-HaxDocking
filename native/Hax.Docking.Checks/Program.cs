@@ -691,7 +691,11 @@ Test("old saves, truncated data, invalid ranges and incompatible variants are ig
     Require(!(start with{Cycling=true,Closing=true,Target=1}).Valid(true));
     Require(!start.Valid(false));
 });
-Test("telescoping iris keeps a constant recess at the moving face",()=>{
+Test("fixed compact and telescoping irises share the connector face recess",()=>{
+    var fixedPose=new DockPose(0,1);
+    Require(fixedPose.IrisPlane(0)==fixedPose.IrisPlane(1));
+    Require(fixedPose.IrisPlane(0)+.375 is >.045 and <.046);
+    Require(fixedPose.IrisOffset(2)==0);
     foreach(int variant in new[]{1,3})
     for(int i=0;i<=200;i++){
         var pose=new DockPose(i*.01,1);
@@ -700,7 +704,7 @@ Test("telescoping iris keeps a constant recess at the moving face",()=>{
         Require(plane-face is >.04 and <.05);
         Require(DockClearance.CrossesShutter(0,0,face-.1,0,0,face+.2,plane,variant==3));
         Require(!DockClearance.CrossesShutter(0,0,face+.1,0,0,1,plane,variant==3));
-        Require(pose.IrisOffset(variant-1)==0);
+        Require(pose.IrisOffset(variant-1)==(variant==1?.370:0));
     }
     Require(DockClearance.SupportsRider(0,0,.04,false));
     Require(!DockClearance.SupportsRider(0,0,-.25,true));

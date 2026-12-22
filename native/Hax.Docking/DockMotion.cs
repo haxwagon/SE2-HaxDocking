@@ -6,7 +6,7 @@ public readonly record struct DockPose(double Extension,double Closed)
 {
     // Distances from the authored shutter to the moving crown, in block space.
     // Leave the outermost blade just behind the connector mating plane.
-    public double IrisOffset(int variant)=>variant switch {1=>.370+Extension,3=>.575+Extension,_=>0};
+    public double IrisOffset(int variant)=>variant switch {0=>.370,1=>.370+Extension,3=>.575+Extension,_=>0};
     public double IrisPlane(int variant)=>variant switch {
         4 or 5=>.585,
         _=>(variant<2?.0405:-.00555)-IrisOffset(variant)
