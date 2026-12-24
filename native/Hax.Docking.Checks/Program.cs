@@ -594,6 +594,34 @@ Test("placed dock target, speed, limits, reversal and emergency stop", () =>
     for (int i = 0; i < 20; i++) rig.Advance(.1, false);
     Require(rig.Position == .1 && !rig.Moving);
 });
+Test("edited stops drive to the nearest bound and preserve physical pose on save",()=>{
+    var rig=new DockMotion(true);
+    rig.SetSpeed(1);
+    rig.SetLimits(.75,1.75);
+    Require(rig.Position==0 && rig.Target==.75 && !rig.ToggleHatch());
+    rig.Advance(.125,false);
+    var text=DockSave.Capture(rig,1,false).Write("test",1);
+    Require(DockSave.TryRead(text,1,out var state));
+    var restored=new DockMotion(true);
+    restored.Restore(state);
+    Require(restored.Position==.125 && restored.Target==.75);
+    for(int i=0;i<8;i++)restored.Advance(.125,false);
+    Require(restored.Position==.75&&!restored.Moving);
+    restored.SetLimits(.25,.5);
+    Require(restored.Position==.75 && restored.Target==.5);
+    Require(!restored.TryAdvance(.1,false,_=>false)&&restored.Position==.75&&!restored.Moving);
+    Require(DockSave.Capture(restored,.5,false).Valid(true));
+    Require(restored.Go(2,false));
+    restored.Advance(.25,false);
+    Require(restored.Position==.5);
+    restored.SetLimits(.375,.375);
+    restored.Advance(.25,false);
+    Require(restored.Position==.375&&!restored.Moving);
+    restored.SetLimits(0,2);
+    Require(!restored.Moving);
+    Require(!(state with { Extension=2.01 }).Valid(true));
+    Require(!(state with { Target=.25 }).Valid(true));
+});
 Test("fixed and telescoping hatches stop and reverse independently", () =>
 {
     foreach (var slide in new[] { false, true })
@@ -687,7 +715,8 @@ Test("old saves, truncated data, invalid ranges and incompatible variants are ig
     Require(!(start with{Extension=2.1}).Valid(true));
     Require(!(start with{Speed=double.PositiveInfinity}).Valid(true));
     Require(!(start with{Target=-.1}).Valid(true));
-    Require(!(start with{Minimum=.5}).Valid(true));
+    Require(!(start with{Minimum=.5,Maximum=.25}).Valid(true));
+    Require(!(start with{Minimum=.5,Target=.25}).Valid(true));
     Require(!(start with{Cycling=true,Closing=true,Target=1}).Valid(true));
     Require(!start.Valid(false));
 });

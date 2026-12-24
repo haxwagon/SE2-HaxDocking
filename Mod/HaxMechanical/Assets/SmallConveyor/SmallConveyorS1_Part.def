@@ -1,0 +1,70 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "a589285a-d0b7-5d08-9fad-ce1f5ae07372",
+    "TagSlots": [
+      {
+        "$Key": "HierarchyComponent",
+        "$Value": "c47d5b3b-53e0-4a95-8896-6ead38b071fc"
+      },
+      {
+        "$Key": "ChildTransformComponent",
+        "$Value": "27c2a98b-2e4b-443d-917f-1396769d3ff5"
+      },
+      {
+        "$Key": "BlockSubpartRenderComponent",
+        "$Value": "d34508cd-2c3e-464e-8a3e-6a738a3a5ebc"
+      },
+      {
+        "$Key": "ModelComponent",
+        "$Value": "00a6d8a3-7aa2-41a2-9505-1eba635e6edc"
+      },
+      {
+        "$Key": "IRenderParent",
+        "$Value": "0bfb6360-9856-4f2f-99fd-c189b4452c52"
+      }
+    ],
+    "Components": [
+      {
+        "Key": "c47d5b3b-53e0-4a95-8896-6ead38b071fc",
+        "Value": {
+          "Definition": null,
+          "Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponent"
+        }
+      },
+      {
+        "Key": "27c2a98b-2e4b-443d-917f-1396769d3ff5",
+        "Value": {
+          "Definition": null,
+          "Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponent"
+        }
+      },
+      {
+        "Key": "0bfb6360-9856-4f2f-99fd-c189b4452c52",
+        "Value": {
+          "Definition": null,
+          "Type": "Game2:Keen.Game2.Client.GameSystems.Render.ParentRenderAdapterComponent"
+        }
+      },
+      {
+        "Key": "d34508cd-2c3e-464e-8a3e-6a738a3a5ebc",
+        "Value": {
+          "Definition": null,
+          "Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Render.BlockSubpartRenderComponent"
+        }
+      },
+      {
+        "Key": "00a6d8a3-7aa2-41a2-9505-1eba635e6edc",
+        "Value": {
+          "Definition": "930e5b96-581a-53f4-b234-ca03bc5ecdca",
+          "Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.Models.BlockModelComponent"
+        }
+      }
+    ]
+  }
+}

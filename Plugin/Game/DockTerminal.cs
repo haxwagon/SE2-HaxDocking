@@ -216,9 +216,10 @@ internal sealed partial class Instruments
             {
                 if(locked){Alert("Unlock the connector before moving the passage.");return;}
                 if(rig.Cycling){Alert("Stop the hatch before moving the passage.");return;}
-                if(request.Min>rig.Position || request.Max<rig.Position)
-                {Alert("Limits must contain the current position.");return;}
-                rig.SetLimits(request.Min,request.Max);
+                if(!(request.Min>=0 && request.Min<=request.Max && request.Max<=TelescopingArm.MaxStroke))
+                {Alert("Minimum length must be at or below maximum length.");return;}
+                if(request.Min!=rig.Minimum||request.Max!=rig.Maximum)
+                    rig.SetLimits(request.Min,request.Max);
                 rig.SetSpeed(request.Speed);
                 dock.Setpoint=Math.Clamp(request.Target,rig.Minimum,rig.Maximum);
                 if(request.Action!=DockAction.Configure)

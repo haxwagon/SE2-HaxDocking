@@ -58,8 +58,9 @@ internal sealed partial class Instruments
             {
                 case 2: selected.Setpoint+=step*.05; break;
                 case 3: rig.SetSpeed(Math.Clamp(rig.Speed+step*.01,.01,TelescopingArm.MaxSpeed)); break;
-                case 4: rig.SetLimits(Math.Clamp(rig.Minimum+step*.05,0,rig.Position),rig.Maximum); break;
-                case 5: rig.SetLimits(rig.Minimum,Math.Clamp(rig.Maximum+step*.05,rig.Position,TelescopingArm.MaxStroke)); break;
+                case 4 or 5 when selected.Locked || rig.Cycling: Notice("Unlock and finish hatch travel first");break;
+                case 4: selected.ReturnHome=false;rig.SetLimits(Math.Clamp(rig.Minimum+step*.05,0,rig.Maximum),rig.Maximum); break;
+                case 5: selected.ReturnHome=false;rig.SetLimits(rig.Minimum,Math.Clamp(rig.Maximum+step*.05,rig.Minimum,TelescopingArm.MaxStroke)); break;
             }
             selected.Setpoint=Math.Clamp(selected.Setpoint,rig.Minimum,rig.Maximum);
         }
@@ -91,14 +92,13 @@ internal sealed partial class Instruments
                 {
                     double distance=(Position(dock.Block)-view.Position).Length();
                     if (distance>16 && selected==dock) selected=null;
-                    if (!focused){dock.ReturnHome=false;rig.Stop();}
                     // Keep the same model through repeated cycles and let SE2 cull it.
                     // Dropping the model at a distance exposes the open, retracted mesh.
                     if ((dock.HasModel || rig.Position>0 || rig.Closed>0) && now>=dock.RetryRender)
                         dock.Show(Rig);
                     if (selected==dock || dock.Landing.Active || dock.ServerShape!=null || rig.Moving || rig.Cycling || rig.Position>0 || rig.Closed>0 ||
                         DockTerminal.Active?.Block==dock.Block || BlockSection.InspectingBlock(dock.Block) || rig.Speed!=TelescopingArm.MaxSpeed ||
-                        rig.Telescoping && (rig.Maximum!=TelescopingArm.MaxStroke || dock.Setpoint!=2)) continue;
+                        rig.Telescoping && (rig.Minimum!=0 || rig.Maximum!=TelescopingArm.MaxStroke || dock.Setpoint!=2)) continue;
                 }
             }
             catch(Exception e) {

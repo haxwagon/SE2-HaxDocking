@@ -21,7 +21,7 @@ namespace HaxMechanical.Game;
 internal sealed partial class Instruments
 {
     long lastStep=-1;
-    static bool Authorized(Session server,CubeBlockComponent block)
+    internal static bool Authorized(Session server,CubeBlockComponent block)
     {
         var parts=server.SessionComponents.Components;
         var ids=parts.OfType<IdentitiesSessionComponent>().SingleOrDefault();
@@ -78,6 +78,7 @@ internal sealed partial class Instruments
     internal void ClientStep()
     {
         RestoreClient();
+        ApplyToolbar();
         ApplyTravel();
         TravelPanel.Draw();
         foreach(var dock in docks)
@@ -135,9 +136,9 @@ internal sealed partial class Instruments
         if(ids==null)return;
         BlockSection.RunNative(server);
         RestoreServer(server);
+        ReadToolbar(server);
         ApplyPiston(server);
         if(docks.Count==0)return;
-        GetWindowThreadProcessId(GetForegroundWindow(),out var pid);
         foreach(var dock in docks)
         {
             var drive=dock.Drive;
@@ -170,7 +171,6 @@ internal sealed partial class Instruments
                     }
                     continue;
                 }
-                if(pid!=Environment.ProcessId){dock.ReturnHome=false;drive.Stop();continue;}
                 if(!dock.Paired && dock.ServerEntity==null)continue;
                 if(dock.ServerEntity is not {} entity || entity.Scene!=server.Scene ||
                     !server.Scene.IsEntityAlive(entity.DEntity) || entity.TryGet<CubeBlockComponent>() is not {} block ||

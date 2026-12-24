@@ -119,8 +119,9 @@ internal sealed partial class BlockSection
                 double Value(string key,SliderControl? slider,double original)=>
                     property==key && slider!=null?slider.Value/100:original;
                 var speed=property=="speed" && velocity!=null && velocity.Value!=0?Math.Abs(velocity.Value/100):settings.Speed;
-                Interlocked.Exchange(ref link.Request,new DockRequest(action,Value("target",target,settings.Target),speed,
-                    Value("min",lower,settings.Min),Value("max",upper,settings.Max)));
+                double min=Math.Min(Value("min",lower,settings.Min),settings.Max);
+                double max=Math.Max(Value("max",upper,settings.Max),settings.Min);
+                Interlocked.Exchange(ref link.Request,new DockRequest(action,Value("target",target,settings.Target),speed,min,max));
             }
         }
         groupReady=()=>ready&&items.All(i=>i.Link?.Status.Settings!=null);
@@ -194,7 +195,9 @@ internal sealed partial class BlockSection
             var speed=available.All(s=>s.Velocity==available[0].Velocity)?available[0].Velocity:0;
             loading=true;
             try{
-                if(!ready || displayed!=settings && items.All(i=>i.Link?.Request==null)){
+                if(!ready || items.All(i=>i.Link?.Request==null) &&
+                   (displayed!=settings || lower!=null && Math.Abs(lower.Value-settings.Min*100)>.01 ||
+                    upper!=null && Math.Abs(upper.Value-settings.Max*100)>.01)){
                     displayed=settings;
                     if(lower!=null)lower.Value=settings.Min*100;
                     if(upper!=null)upper.Value=settings.Max*100;

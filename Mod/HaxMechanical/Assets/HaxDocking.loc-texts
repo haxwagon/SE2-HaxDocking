@@ -33,5 +33,10 @@
   "HaxCollars_RotorFlyName": "Fly-through Spin Collar",
   "HaxCollars_RotorFlyDescription": "Build along the fixed axle. The concentric ring drives attached pods. Fit a matching extendable passage flush to the ring. Align and lock at zero degrees before opening the two gates.",
   "HaxCollars_RotorFlyHeadName": "Fly-through Spin Collar Ring",
-  "HaxCollars_RotorFlyHeadDescription": "Rotating outer ring. Mount pods on the four radial small ports."
+  "HaxCollars_RotorFlyHeadDescription": "Rotating outer ring. Mount pods on the four radial small ports.",
+  "HaxMechanical_Conveyors": "HaxMechanical · Extendable Conveyors",
+  "HaxMechanical_SmallConveyorName": "Extendable Small Conveyor",
+  "HaxMechanical_SmallConveyorDescription": "Five small ports in a sealed 0.5 m cube. Use the piston controls to extend the buildable conveyor head up to 2 m.",
+  "HaxMechanical_SmallConveyorHeadName": "Extendable Small Conveyor Head",
+  "HaxMechanical_SmallConveyorHeadDescription": "Build onto the forward conveyor face. The piston carries cargo and power while attached."
 }

@@ -58,11 +58,13 @@ public sealed class DockMotion(bool telescoping)
 
     public void SetLimits(double min, double max)
     {
-        if (!Telescoping || !(min >= 0 && min <= Position && max >= Position && max <= TelescopingArm.MaxStroke))
-            throw new ArgumentOutOfRangeException(nameof(min), "Limits must contain the current extension.");
+        if (!Telescoping || !(min >= 0 && min <= max && max <= TelescopingArm.MaxStroke))
+            throw new ArgumentOutOfRangeException(nameof(min), "Invalid extension range.");
+        if(Cycling)throw new InvalidOperationException("Finish hatch travel first.");
         Minimum = min;
         Maximum = max;
-        Target = Math.Clamp(Target, min, max);
+        // Set a destination only. The usual swept collision test owns motion.
+        Target = Position<min ? min : Position>max ? max : Math.Clamp(Target,min,max);
     }
 
     public void SetSpeed(double metresPerSecond)

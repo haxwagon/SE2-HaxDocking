@@ -1,0 +1,23 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "069a0fed-5810-4a26-bca4-e06ce3f63c2f",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "7ee28ad0-2bf3-5596-82ff-bb58fe78555b",
+      "TopPrefab": "9ab0b808-c8ba-5393-b46b-f75929e28e79",
+      "AttachQuerySize": 0.5,
+      "DistanceMax": 2,
+      "VelocityMin": -2,
+      "VelocityMax": 2,
+      "ForceMax": 25000000
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.MechanicalBlocks.PistonDefinition",
+    "PriorityOverride": false
+  }
+}

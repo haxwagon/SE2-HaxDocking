@@ -27,6 +27,9 @@ internal static class DockPersistence
     // The serializer can run on workers. Publish immutable snapshots and
     // never acquire the simulation lock or visit scene objects while saving.
     internal sealed record Copy(int Variant,DockSave State);
+    internal static bool HasTravel(Guid composition)=>composition==Compositions[1]||composition==Compositions[3]||
+        composition==new Guid("ea9af0c2-f6ca-818d-9ce3-a610a3042e05")||
+        composition==new Guid("cac5bacd-5fe1-882c-a44a-5f67ce934ea4");
     static readonly ConditionalWeakTable<Entity,Copy> snapshots=new();
     static readonly ConditionalWeakTable<Scene,ConcurrentQueue<Entity>> incoming=new();
 

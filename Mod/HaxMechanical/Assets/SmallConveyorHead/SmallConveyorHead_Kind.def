@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "cc097b65-5439-5a8c-baff-0d746bb0b696",
+    "Name": "HaxMechanical_SmallConveyorHeadName",
+    "Description": "HaxMechanical_SmallConveyorHeadDescription",
+    "OrderingPriority": 2,
+    "BlockGroups": [
+      {
+        "Key": "467d0c01-9485-58b1-9528-7e5357947f38",
+        "Value": "290a2dca-ed66-5c7a-97fd-8750b8cce0c6"
+      }
+    ]
+  }
+}

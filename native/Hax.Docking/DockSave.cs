@@ -18,9 +18,11 @@ public readonly record struct DockSave(double Extension,double Closed,double Tar
         (byte)Landing<=2 && (!Anchored || Landing!=LandingMode.ConnectorOnly && !Inhibit &&
             Closed==1 && !Cycling && Target==Extension && !ReturnHome &&
             double.IsFinite(Site.X) && double.IsFinite(Site.Y) && double.IsFinite(Site.Z)) &&
-        Minimum>=0 && Minimum<=Extension && Extension<=Maximum &&
-        Maximum<=(telescoping?TelescopingArm.MaxStroke:0) &&
-        Target>=Minimum && Target<=Maximum && Setpoint>=Minimum && Setpoint<=Maximum &&
+        Minimum>=0 && Minimum<=Maximum && Maximum<=(telescoping?TelescopingArm.MaxStroke:0) &&
+        Extension>=0 && Extension<=(telescoping?TelescopingArm.MaxStroke:0) &&
+        // During correction the physical position can lie outside the new
+        // range. A stop or obstruction holds that position until commanded.
+        (Target==Extension || Target>=Minimum && Target<=Maximum) && Setpoint>=Minimum && Setpoint<=Maximum &&
         Speed>0 && Speed<=TelescopingArm.MaxSpeed && Closed>=0 && Closed<=1 &&
         (!Cycling || Target==Extension && Closed!=(Closing?1:0)) &&
         (!ReturnHome || telescoping && !Closing && Minimum==0 && Target==Extension);

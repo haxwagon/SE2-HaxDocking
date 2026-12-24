@@ -1,0 +1,409 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "92e7c9d3-d821-458a-a527-af5138179ae7",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "ed059ace-8d04-51df-b46d-445236144506",
+      "_entity": {
+        "Definition": "ccbd8584-9e0e-55ad-bfad-a99176820165",
+        "ObjectBuilders": {
+          "$DeltaEncoded": true,
+          "Keys": [
+            "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+            "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+            "a1687822-b4c2-4bcb-961e-3e44fae3221d",
+            "d358358e-30b3-484a-b8b8-2e5568c7298b",
+            "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
+            "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+            "72e2ef60-d699-48a2-9959-4e246eecdacc",
+            "24f8dfe2-6b3f-4764-a9db-6e4383dcae5d",
+            "6572b132-d2cf-474b-a169-fa5c6b88f427",
+            "48c52753-ca07-4a6c-9b90-545021361b01",
+            "919e8b87-a880-4a86-945e-50a523be0a65",
+            "aa272796-8c85-41a5-ae04-6efa4ac9e0a8",
+            "349d0d98-b780-42ef-8e07-a8334c35e369",
+            "0e662b6d-eea8-47aa-8bf9-acae6f9d2ddc",
+            "af32112a-496f-4f03-9c0c-8f8b1d9f06f3"
+          ],
+          "Changed": [
+            {
+              "Kind": "Update",
+              "Index": 1,
+              "Value": {
+                "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+                "Children": {
+                  "$DeltaEncoded": true,
+                  "Keys": [
+                    "b1ce7f04-a34a-4816-aab2-61b5340a9b1d",
+                    "330acd96-d383-431d-8704-d847439a6ca3",
+                    "378caefc-e306-4658-80f8-6e3b7d04068c",
+                    "254ce2d5-b7a1-4737-9a08-d7bcd3d7ae08",
+                    "876c3adb-4058-522f-a2f1-3ae8a904fa47",
+                    "73ea2f87-cb65-50b1-9822-a1775867a182"
+                  ],
+                  "Changed": [
+                    {
+                      "Kind": "Insert",
+                      "Index": 0,
+                      "Value": {
+                        "$ObjectId": 0,
+                        "Definition": "a589285a-d0b7-5d08-9fad-ce1f5ae07372",
+                        "ObjectBuilders": [
+                          {
+                            "Key": "c47d5b3b-53e0-4a95-8896-6ead38b071fc",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+                              "Children": []
+                            }
+                          },
+                          {
+                            "Key": "27c2a98b-2e4b-443d-917f-1396769d3ff5",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+                              "TransformWithEulerHint": {
+                                "Transform": {
+                                  "Position": {
+                                    "X": 0,
+                                    "Y": 0.04,
+                                    "Z": 0
+                                  },
+                                  "Orientation": {
+                                    "X": 0,
+                                    "Y": 0,
+                                    "Z": 0,
+                                    "W": 1
+                                  }
+                                },
+                                "EulerHint": {
+                                  "X": 0,
+                                  "Y": 0,
+                                  "Z": 0
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "Key": "0bfb6360-9856-4f2f-99fd-c189b4452c52",
+                            "Value": null
+                          },
+                          {
+                            "Key": "d34508cd-2c3e-464e-8a3e-6a738a3a5ebc",
+                            "Value": null
+                          },
+                          {
+                            "Key": "00a6d8a3-7aa2-41a2-9505-1eba635e6edc",
+                            "Value": null
+                          }
+                        ],
+                        "DebugName": "S1"
+                      }
+                    },
+                    {
+                      "Kind": "Insert",
+                      "Index": 1,
+                      "Value": {
+                        "$ObjectId": 1,
+                        "Definition": "0eea2b90-772a-5649-93ea-7c8574eb4133",
+                        "ObjectBuilders": [
+                          {
+                            "Key": "38ce7b30-6dcf-4def-99fa-732abfaf8594",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+                              "Children": []
+                            }
+                          },
+                          {
+                            "Key": "46cb9821-d0b7-4221-8f4c-990d0eac2d25",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+                              "TransformWithEulerHint": {
+                                "Transform": {
+                                  "Position": {
+                                    "X": 0,
+                                    "Y": 0.043,
+                                    "Z": 0
+                                  },
+                                  "Orientation": {
+                                    "X": 0,
+                                    "Y": 0,
+                                    "Z": 0,
+                                    "W": 1
+                                  }
+                                },
+                                "EulerHint": {
+                                  "X": 0,
+                                  "Y": 0,
+                                  "Z": 0
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "Key": "3106ac9b-ff22-481d-9901-6728bd63baaf",
+                            "Value": null
+                          },
+                          {
+                            "Key": "7f96ad54-f1e3-4671-998e-9aba4ab80dc6",
+                            "Value": null
+                          },
+                          {
+                            "Key": "13b72780-ecd7-4f12-9ac1-245bae7b61fd",
+                            "Value": null
+                          }
+                        ],
+                        "DebugName": "S2"
+                      }
+                    },
+                    {
+                      "Kind": "Insert",
+                      "Index": 2,
+                      "Value": {
+                        "$ObjectId": 2,
+                        "Definition": "c15bab77-9550-5c1a-9b6d-d54df851c3b2",
+                        "ObjectBuilders": [
+                          {
+                            "Key": "f71e010e-f03f-4607-8f9b-497868a3eb70",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+                              "Children": []
+                            }
+                          },
+                          {
+                            "Key": "a3261b85-5eb8-4a74-be5a-175b91aac616",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+                              "TransformWithEulerHint": {
+                                "Transform": {
+                                  "Position": {
+                                    "X": 0,
+                                    "Y": 0.046,
+                                    "Z": 0
+                                  },
+                                  "Orientation": {
+                                    "X": 0,
+                                    "Y": 0,
+                                    "Z": 0,
+                                    "W": 1
+                                  }
+                                },
+                                "EulerHint": {
+                                  "X": 0,
+                                  "Y": 0,
+                                  "Z": 0
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "Key": "928c4a46-cd4d-4b8d-b418-fb385826eafc",
+                            "Value": null
+                          },
+                          {
+                            "Key": "e6b7d6b6-5c0a-45f2-a378-d4f892289b03",
+                            "Value": null
+                          },
+                          {
+                            "Key": "155d656f-afd3-449f-b3b4-c9074bf3add0",
+                            "Value": null
+                          }
+                        ],
+                        "DebugName": "S3"
+                      }
+                    },
+                    {
+                      "Kind": "Insert",
+                      "Index": 3,
+                      "Value": {
+                        "$ObjectId": 3,
+                        "Definition": "dc98fd02-d77e-5c64-85c2-53d178831910",
+                        "ObjectBuilders": [
+                          {
+                            "Key": "26cc8891-0ae5-4e43-952e-aa01f2f99af7",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+                              "Children": []
+                            }
+                          },
+                          {
+                            "Key": "5c52ffdb-e1be-496b-bec9-4957ab9c8bc4",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+                              "TransformWithEulerHint": {
+                                "Transform": {
+                                  "Position": {
+                                    "X": 0,
+                                    "Y": 0.049,
+                                    "Z": 0
+                                  },
+                                  "Orientation": {
+                                    "X": 0,
+                                    "Y": 0,
+                                    "Z": 0,
+                                    "W": 1
+                                  }
+                                },
+                                "EulerHint": {
+                                  "X": 0,
+                                  "Y": 0,
+                                  "Z": 0
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "Key": "b265cb98-c7ad-4731-80d7-7c3f53c4bc1c",
+                            "Value": null
+                          },
+                          {
+                            "Key": "32379748-4ba4-46a5-b3c3-d163077075c1",
+                            "Value": null
+                          },
+                          {
+                            "Key": "c7bb54b8-58b0-4177-a31f-6834b778d0c5",
+                            "Value": null
+                          }
+                        ],
+                        "DebugName": "S4"
+                      }
+                    },
+                    {
+                      "Kind": "Insert",
+                      "Index": 4,
+                      "Value": {
+                        "$ObjectId": 4,
+                        "Definition": "543a93fc-c495-5f98-bf10-ee17dd88e38b",
+                        "ObjectBuilders": [
+                          {
+                            "Key": "26cc8891-0ae5-4e43-952e-aa01f2f99af7",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+                              "Children": []
+                            }
+                          },
+                          {
+                            "Key": "5c52ffdb-e1be-496b-bec9-4957ab9c8bc4",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+                              "TransformWithEulerHint": {
+                                "Transform": {
+                                  "Position": {
+                                    "X": 0,
+                                    "Y": 0.052,
+                                    "Z": 0
+                                  },
+                                  "Orientation": {
+                                    "X": 0,
+                                    "Y": 0,
+                                    "Z": 0,
+                                    "W": 1
+                                  }
+                                },
+                                "EulerHint": {
+                                  "X": 0,
+                                  "Y": 0,
+                                  "Z": 0
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "Key": "b265cb98-c7ad-4731-80d7-7c3f53c4bc1c",
+                            "Value": null
+                          },
+                          {
+                            "Key": "32379748-4ba4-46a5-b3c3-d163077075c1",
+                            "Value": null
+                          },
+                          {
+                            "Key": "c7bb54b8-58b0-4177-a31f-6834b778d0c5",
+                            "Value": null
+                          }
+                        ],
+                        "DebugName": "S5"
+                      }
+                    },
+                    {
+                      "Kind": "Insert",
+                      "Index": 5,
+                      "Value": {
+                        "$ObjectId": 5,
+                        "Definition": "99fe5cdf-db11-5682-ba6d-f488bfbdf70f",
+                        "ObjectBuilders": [
+                          {
+                            "Key": "26cc8891-0ae5-4e43-952e-aa01f2f99af7",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.HierarchyComponentObjectBuilder",
+                              "Children": []
+                            }
+                          },
+                          {
+                            "Key": "5c52ffdb-e1be-496b-bec9-4957ab9c8bc4",
+                            "Value": {
+                              "$Type": "VRage:Keen.VRage.Core.Game.Components.ChildTransformComponentObjectBuilder",
+                              "TransformWithEulerHint": {
+                                "Transform": {
+                                  "Position": {
+                                    "X": 0,
+                                    "Y": 0.055,
+                                    "Z": 0
+                                  },
+                                  "Orientation": {
+                                    "X": 0,
+                                    "Y": 0,
+                                    "Z": 0,
+                                    "W": 1
+                                  }
+                                },
+                                "EulerHint": {
+                                  "X": 0,
+                                  "Y": 0,
+                                  "Z": 0
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "Key": "b265cb98-c7ad-4731-80d7-7c3f53c4bc1c",
+                            "Value": null
+                          },
+                          {
+                            "Key": "32379748-4ba4-46a5-b3c3-d163077075c1",
+                            "Value": null
+                          },
+                          {
+                            "Key": "c7bb54b8-58b0-4177-a31f-6834b778d0c5",
+                            "Value": null
+                          }
+                        ],
+                        "DebugName": "S6"
+                      }
+                    }
+                  ],
+                  "Removed": []
+                }
+              }
+            },
+            {
+              "Kind": "Insert",
+              "Index": 14,
+              "Value": {
+                "$Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.Effects.BlockDecalReceiverComponentObjectBuilder"
+              }
+            }
+          ],
+          "Removed": [
+            "30a7eb7b-1873-479a-b7d8-fe5db6a0567e"
+          ]
+        }
+      }
+    },
+    "DefinitionType": "VRage:Keen.VRage.Core.Game.Definitions.PrefabDefinition",
+    "PriorityOverride": false
+  }
+}

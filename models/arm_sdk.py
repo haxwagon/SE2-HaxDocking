@@ -59,7 +59,7 @@ def collision(path,boxes):
     write(path,doc)
     metadata(binary)
     return metadata(path)
-def geometry(folder,key,vertices,faces,slots):
+def geometry(folder,key,vertices,faces,slots,fractures=4):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mesh=bpy.data.meshes.new('Fracture_01')
     mesh.from_pydata(vertices,[],faces)
@@ -96,10 +96,11 @@ def geometry(folder,key,vertices,faces,slots):
         # per wall for Keen's mechanical collider provider.
         bpy.data.objects.remove(obj,do_unlink=True)
         bpy.data.meshes.remove(mesh)
-        for j in range(4):
-            start=len(vertices)*j//4
-            end=len(vertices)*(j+1)//4
-            tris=[tuple(i-start for i in tri) for tri in faces if start<=tri[0]<end]
+        for j in range(fractures):
+            start=len(vertices)*j//fractures
+            end=len(vertices)*(j+1)//fractures
+            indices=[i for i,tri in enumerate(faces) if start<=tri[0]<end]
+            tris=[tuple(i-start for i in faces[index]) for index in indices]
             mesh=bpy.data.meshes.new(f'Fracture_{j+1:02}')
             mesh.from_pydata(vertices[start:end],[],tris)
             mesh.update()
@@ -109,7 +110,7 @@ def geometry(folder,key,vertices,faces,slots):
             bpy.context.collection.objects.link(obj)
             for name in used:mesh.materials.append(bpy.data.materials[name])
             uv=mesh.uv_layers.new(name='UVMap')
-            for face,name in zip(mesh.polygons,slots[len(tris)*j:]):
+            for face,name in zip(mesh.polygons,(slots[index] for index in indices)):
                 face.material_index=used.index(name)
                 axis=max(range(3),key=lambda i:abs(face.normal[i]))
                 for k in face.loop_indices:
@@ -124,7 +125,7 @@ def geometry(folder,key,vertices,faces,slots):
             'Transformations':{'Translation':zero,'Rotation':zero,'Scale':1}}
 
 def build(folder,key,variants,boxes,shared_collider=None):
-    levels=[geometry(folder,key+(f'_LOD{i}' if i else ''),*data) for i,data in enumerate(variants)]
+    levels=[geometry(folder,key+(f'_LOD{i}' if i else ''),*data,fractures=len(boxes)) for i,data in enumerate(variants)]
     used=sorted({m for level in levels for m in level['UsedMaterials']})
     if shared_collider is not None:
         expected=identity(shared_collider.relative_to(assets).as_posix())

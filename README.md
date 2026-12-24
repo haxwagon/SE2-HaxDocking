@@ -29,6 +29,20 @@ Compact and walk-through docks come in fixed and telescoping versions. Compact m
 
 ![Compact Â· retracted](models/Hax-DockStowed.png)
 
+## Extendable Small Conveyor
+
+Search for **Extendable Small Conveyor** in G. Place the receiver using one of its five fixed small conveyor faces. The recessed outlet points along the direction of travel. Build a small conveyor, tool or other load onto that outlet. The head moves on its own grid and uses the game's mechanical conveyor link. It has no hatch, crew passage or docking latch.
+
+The assembly fits in a **0.5 m cube when retracted**. In the piston Control Panel set the speed and travel limits, then extend up to **2 m** for an overall length of 2.5 m. Leave the swept space clear, including room for anything mounted on the moving head. Six nested sleeves follow the piston. The housing has a fixed rear bulkhead so there is no open path through the cube, even with the head extended or removed. Only the fixed housing is intended to seal a hull.
+
+| Retracted | Partly extended |
+| --- | --- |
+| <img src="docs/conveyor-closed.png" width="240" alt="Housing and recessed small conveyor outlet"> | <img src="docs/conveyor-extended.png" width="240" alt="Moving head on nested conveyor sleeves"> |
+
+For a local check, put storage on each grid. Transfer an item at zero, one and two metres, then save at half travel and reload. Check the fixed housing from a closed room with Ship Info at both travel limits. In-game cargo transfer and room sealing still need live verification.
+
+To regenerate the models, run `blender -b --factory-startup --python-exit-code 1 --python models/conveyor.py -- --preview`, then `node tests/conveyor.cjs` and `./Build-Mod.ps1`.
+
 ## Extendable passages
 
 Choose **HaxMechanical Â· Extendable Passages** in the G menu. The fly-through frame is 2 m square with a 1 m square opening. The walk-through frame is 2 m wide by 3 m tall with a 1 m by 2 m opening. The base and moving head have a 0.5 m mounting rim on all four edges. Each has one port centred on each side wall and one small end port centred on each of the four edges. Both have a 1.5 m barrel, a 0.5 m moving frame and four sleeves for up to 5 m of extension. Use the native piston controls for speed, limits and direction.
@@ -106,11 +120,17 @@ Aim at the frame of a fully built dock within 12 m and press **Left Alt+Insert**
 | Backspace | Stop travel and hatch motion immediately | `stop` |
 | E | Open, close or reverse the hatch | `hatch` |
 
-Fixed docks offer Hatch and Reset. Telescoping docks allow 0â€“2 m of travel at 0.01â€“2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the blockâ€™s Control Panel, positive velocity extends, negative retracts, and zero stops. Limits cannot cross the current extension. Alignment and locking hold the extension on either family. Stop the extension before operating the hatch. Hiding the readout leaves the operation running. Losing window focus stops motion. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
+Fixed docks offer Hatch and Reset. Telescoping docks allow 0â€“2 m of travel at 0.01â€“2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the blockâ€™s Control Panel, positive velocity extends, negative retracts, and zero stops. Changing a limit past the current extension drives the dock toward the nearest allowed position at the selected speed. Stop or a blockage holds the actual position. Clear the obstruction and command travel again. Alignment and locking hold the extension on either family. Stop the extension before operating the hatch. Hiding the readout leaves the operation running. Travel can continue in the background while the simulation runs. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
+
+## Event controllers
+
+Choose **Block Piston Distance** to monitor extension in metres. For an extendable passage, select the piston base. For a telescoping dock, select the connector itself. The measurement follows actual extension, including a stop partway through travel.
+
+The stock passage piston uses **Min Distance** and **Max Distance**. It corrects its position when powered, attached and unlocked. For telescoping docks, set **Minimum length** and **Maximum length** in the Control Panel. Use **Forward** to extend to the maximum, **Backward** to retract to the minimum, or **Stop** to hold. These actions also work on the toolbar. A lock or hatch in motion prevents travel.
 
 ## Save and reload
 
-With the plugin enabled, each complete Hax dock stores its hatch position and direction, extension, active destination, configured setpoint, speed and limits in the world save. Stopped mechanisms stay stopped. Active motion can resume subject to power, ownership, window focus, clearance and native locking checks. SE2 retains control of the connection itself. The plugin sets the pivot before link creation and restores collision when the grid registers. Large grids may take several ticks to finish loading their docks.
+With the plugin enabled, each complete Hax dock stores its hatch position and direction, extension, active destination, configured setpoint, speed and limits in the world save. Stopped mechanisms stay stopped. Active motion can resume subject to power, ownership, clearance and native locking checks. SE2 retains control of the connection itself. The plugin sets the pivot before link creation and restores collision when the grid registers. Large grids may take several ticks to finish loading their docks.
 
 This prototype uses a versioned suffix on the server entity builder's diagnostic name. It leaves the terminal display name and the component list intact. The record travels with the block and may carry over to blueprint copies. Old saves without a record start open and retracted. Grinding a dock below completion clears its saved pose. Keep the plugin enabled when loading ships saved in an extended or locked state.
 
