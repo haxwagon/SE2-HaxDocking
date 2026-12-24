@@ -4,6 +4,18 @@ HaxMechanical combines HaxDocking and HaxCollars. The existing [Workshop item](h
 
 See the [spin collar guide](collars/README.md) for bearings and transfer gates.
 
+## Landing on terrain
+
+The four fixed and telescoping connector docks can also park on solid voxel terrain. Use matching local blocks and plugin builds. Select the dock in the Control Panel and look for **Landing lock**. A standard passage or collar has no landing lock.
+
+* **Connector only** is the default. Existing ships keep their original behavior.
+* **Terrain** allows manual locking. Stop extension, close the iris, bring the yellow rim gently against level rock and press **Lock**. A connector in range gets first priority. If it is misaligned, line it up or move clear.
+* **Auto-lock** attempts the same operation automatically. The dock can stay at any stopped extension. A terrain landing needs at least three of four rim contacts within 10 cm, relative speed at most 1.5 m/s and angular speed at most 0.25 rad/s.
+
+**Unlock** releases the dock. Move clear to rearm automatic capture or deliberately press **Lock** again. A terrain lock holds both the iris and extension, with no cargo link. Armor and station decks require a compatible connector. Connected ships can still transfer cargo with hatches open or closed.
+
+The save records the mode, release inhibit and anchored position. Reloading checks local support before recreating a joint. Removing the supporting terrain releases the foot. Test landing and save recovery on a copy before depending on it.
+
 
 **Space Engineers 2 Â· Single-player preview** Â· [Contribute](CONTRIBUTING.md) Â· [Report a problem](https://github.com/haxwagon/SE2-HaxMechanical/issues) Â· [MIT license](LICENSE)
 
@@ -130,3 +142,8 @@ Original Hax work is available under the [MIT license](LICENSE). Retain the [Kee
 ## Profile files
 
 For custom key bindings use `%APPDATA%/SpaceEngineers2/HaxMechanical/keys.json` or the `HaxMechanical` folder under your custom `-appData` path. Copy any existing bindings from your previous plugin folder. The same folder contains `keys.log` and up to five session logs. Input uses Windows APIs. The catalog lists Windows only until Proton has been tested.
+
+
+## Control panel groups
+
+Select telescoping docks together to change travel limits and speed. Hatch doors share Open and Close with bay doors and stock doors. A group of Hax hatches and bay doors can also Hold. Collars have separate front and rear gate controls. Each gate still checks alignment and lock. Mixed means the selected blocks have different settings. Choose a value to apply it to the group.

@@ -13,9 +13,14 @@ using SE2Core;
 
 namespace HaxMechanical.Game;
 
-internal enum DockAction { Apply, Extend, Retract, Stop, Hatch, Open, Close, Reverse, Configure, Reset }
+internal enum DockAction { Apply, Extend, Retract, Stop, Hatch, Open, Close, Reverse, Configure, Reset,
+    Lock, Unlock, ConnectorOnly, Manual, Automatic }
 internal sealed record DockRequest(DockAction Action,double Target,double Speed,double Min,double Max);
-internal sealed record DockStatus(string Text, DockRequest? Settings, double Position=0, double Velocity=0, bool Closing=false, bool Locked=false, double Closed=0);
+internal sealed record DockStatus(string Text, DockRequest? Settings, double Position=0, double Velocity=0, bool Closing=false, bool Locked=false, double Closed=0,
+    LandingMode Mode=0,bool Anchored=false,string LandingText="",bool Cycling=false){
+    internal int HatchMode=>Cycling?(Closing?2:0):Closed==1?2:Closed==0?0:1;
+    internal int TravelMode=>Velocity>0?0:Velocity<0?2:1;
+}
 
 // Only the client scene consumes commands. The UI holds an identity token and
 // updates its display from immutable snapshots, never the live drive.
@@ -82,9 +87,9 @@ internal sealed class DockTerminal(CubeBlockComponent block)
     {
         var cyan=Brush.Parse("#83E7F5");
         var light=Brush.Parse("#E8F6FF");
-        var blue=Brush.Parse("#18425A");
+
         TextBlock Label(string text,int size=17)=>new(){ Text=text,FontSize=size,Foreground=light };
-        var body=new StackPanel {Spacing=15,MaxWidth=740,Margin=new Thickness(32),HorizontalAlignment=HorizontalAlignment.Left};
+        var body=new StackPanel {Spacing=15,MaxWidth=740,Margin=new Thickness(32),HorizontalAlignment=HorizontalAlignment.Stretch};
         var title=Label("DOCKING",22); title.Foreground=cyan;
         var live=Label(Status.Text);
         body.Children.Add(title);
@@ -92,7 +97,7 @@ internal sealed class DockTerminal(CubeBlockComponent block)
         var settings=new StackPanel {Spacing=12};
         body.Children.Add(settings);
         var actions=new WrapPanel();
-        var driveButtons=new WrapPanel();
+        var driveButtons=new StackPanel{Spacing=5};
         settings.Children.Add(driveButtons);
         var speed=new Adjuster("Velocity",.01,TelescopingArm.MaxSpeed,.01,"m/s");
         var target=new Adjuster("Target extension",0,2,.05,"m");
@@ -102,32 +107,24 @@ internal sealed class DockTerminal(CubeBlockComponent block)
         body.Children.Add(actions);
         body.Children.Add(Label("Alignment and lock hold the extension. A closed hatch does not seal the room.",15));
         bool loaded=false;
-        void Button(WrapPanel host,string caption,DockAction action)
-        {
-            var control=new Border {Background=action==DockAction.Stop?Brush.Parse("#853938"):blue,
-                Margin=new Thickness(0,0,8,5),Padding=new Thickness(19,10),Child=Label(caption)};
-            control.PointerPressed+=(_,e)=>{
-                e.Handled=true;
-                terminal.Run(()=>{
-                    if(!loaded || Volatile.Read(ref Active)!=this || vm.Interacted==null)return;
-                    Interlocked.Exchange(ref Request,new DockRequest(action,target.Value,speed.Value,lower.Value,upper.Value));
-                    if(action==DockAction.Reset) loaded=false;
-                });
-            };
-            host.Children.Add(control);
+        void Button(Panel host,string caption,DockAction action)=>
+            host.Children.Add(BlockSection.Command(caption,()=>terminal.Run(()=>Send(action))));
+        void Send(DockAction action){
+            if(!loaded||Volatile.Read(ref Active)!=this||vm.Interacted==null)return;
+            Interlocked.Exchange(ref Request,new DockRequest(action,target.Value,speed.Value,lower.Value,upper.Value));
+            if(action==DockAction.Reset)loaded=false;
         }
-        Button(driveButtons,"Extend",DockAction.Extend);
-        Button(driveButtons,"Retract",DockAction.Retract);
+        var travel=new BlockSection.Choice(driveButtons,"Travel",["Extend","Stop","Retract"],
+            i=>Send(i==0?DockAction.Extend:i==1?DockAction.Stop:DockAction.Retract));
         Button(driveButtons,"Move to target",DockAction.Apply);
-        Button(actions,"Stop",DockAction.Stop);
-        Button(actions,"Open",DockAction.Open);
-        Button(actions,"Close",DockAction.Close);
+        var hatch=new BlockSection.Choice(body,"Hatch",["Open","Hold","Close"],
+            i=>Send(i==0?DockAction.Open:i==1?DockAction.Stop:DockAction.Close));
         Button(actions,"Reset",DockAction.Reset);
         settings.IsVisible=false;
         var timer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(125)};
         timer.Tick+=(_,_)=>terminal.Run(()=>{
             var snapshot=Status;
-            live.Text=snapshot.Text;
+            live.Text=snapshot.Text;travel.Show(snapshot.TravelMode);hatch.Show(snapshot.HatchMode);
             if(loaded || snapshot.Settings is not {} s || Volatile.Read(ref Request)!=null)return;
             loaded=true;
             settings.IsVisible=s.Max>0 || s.Speed>0;
@@ -153,14 +150,15 @@ internal sealed class DockTerminal(CubeBlockComponent block)
         {
             var caption=new TextBlock {Foreground=Brush.Parse("#DDF2FA"),FontSize=16};
             var fill=new Border {Background=Brush.Parse("#42ACC2"),HorizontalAlignment=HorizontalAlignment.Left};
-            var bar=new Border {Width=470,Height=18,Background=Brush.Parse("#193B4B"),
+            var bar=new Border {Height=18,Background=Brush.Parse("#193B4B"),
                 HorizontalAlignment=HorizontalAlignment.Left,Child=fill};
-            View.Children.Add(caption);View.Children.Add(bar);
+            BlockSection.TerminalRow.Add(View,caption,bar);
+            bar.SizeChanged+=(_,_)=>fill.Width=bar.Bounds.Width*Math.Clamp((Value-min)/(max-min),0,1);
             display=value=>{
                 caption.Text=$"{label}    {value:0.00} {units}";
-                fill.Width=bar.Width*Math.Clamp((value-min)/(max-min),0,1);
+                fill.Width=bar.Bounds.Width*Math.Clamp((value-min)/(max-min),0,1);
             };
-            void Slide(double x)=>Set(Math.Clamp(Math.Round((min+(max-min)*x/bar.Width)/step)*step,min,max));
+            void Slide(double x)=>Set(Math.Clamp(Math.Round((min+(max-min)*x/Math.Max(1,bar.Bounds.Width))/step)*step,min,max));
             bar.PointerPressed+=(_,e)=>{e.Handled=true; e.Pointer.Capture(bar); terminal.Run(()=>Slide(e.GetPosition(bar).X));};
             bar.PointerMoved+=(_,e)=>{if(e.Pointer.Captured==bar)terminal.Run(()=>Slide(e.GetPosition(bar).X));};
             bar.PointerReleased+=(_,e)=>{if(e.Pointer.Captured==bar)e.Pointer.Capture(null);};
@@ -204,9 +202,13 @@ internal sealed partial class Instruments
                 link.Status=new("Resetting…",null);return;
             }
             dock.ReturnHome=false;
-            if(request.Action==DockAction.Stop)rig.Stop();
+            if(request.Action is DockAction.Lock or DockAction.Unlock or DockAction.ConnectorOnly or DockAction.Manual or DockAction.Automatic){
+                if(dock.Index<4)dock.Landing.Send(request.Action);
+            }
+            else if(request.Action==DockAction.Stop)rig.Stop();
             else if(request.Action is DockAction.Hatch or DockAction.Open or DockAction.Close)
             {
+                if(dock.Landing.Held){Alert("Release terrain lock first.");return;}
                 if(!rig.SetHatch(request.Action==DockAction.Hatch?!rig.Closing:request.Action==DockAction.Close))
                 {Alert("Stop the extension before operating the hatch.");return;}
             }
@@ -229,6 +231,6 @@ internal sealed partial class Instruments
         string text=$"{dock.Family}    {travel}    Hatch {1-rig.Closed:P0} open"+(locked?"    Locked":"");
         if(dock.Fault!="")text+="    "+dock.Fault;
         link.Status=new(text,new(DockAction.Apply,dock.Setpoint,rig.Telescoping?rig.Speed:0,rig.Minimum,rig.Maximum),
-            rig.Position,rig.Velocity,rig.Closing,locked,rig.Closed);
+            rig.Position,rig.Velocity,rig.Closing,locked,rig.Closed,dock.Landing.Mode,dock.Landing.Held,dock.Landing.Message,rig.Cycling);
     }
 }

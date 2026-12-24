@@ -32,11 +32,12 @@ using System.Runtime.CompilerServices;
 
 namespace HaxCollars.Game;
 
-internal enum MotorAction {Spin, Park, Stop, Release, Front, Back, Close}
+internal enum MotorAction {Spin, Park, Stop, Release, Front, Back, Close, CloseFront, CloseRear}
 internal sealed record Request(MotorAction Operation,double Value,long Sent);
-internal sealed record Reading(string Status, double Angle=0,double Rpm=0,double Goal=0,double Power=0,double Inertia=0,bool Ready=false,double? AxialRpm=null);
+internal sealed record Reading(string Status, double Angle=0,double Rpm=0,double Goal=0,double Power=0,double Inertia=0,bool Ready=false,double? AxialRpm=null,bool Locked=false,bool Front=false,bool Rear=false,bool Driving=false);
 internal sealed class Selection(EntityId id)
 {
+    internal Selection[] Members=[];
     public readonly EntityId Id=id;
     public volatile Reading View=new("Reading collar…");
     public Request? Pending;
@@ -135,16 +136,20 @@ internal sealed class Drive
             return;
         }
         DriveSave.Register(link);
-        var selected=panel==null?null:secure.TryGetEntity(panel.Id,null)?.TryGet<PowerableBlockComponent>();
-        if(panel!=null){
-            if(selected==null||!IsCollar(selected.Definition.Guid))panel.View=new("Select a completed spin collar.");
-            else if(link.Running.Count>=32&&!link.Running.ContainsKey(selected))panel.View=new("Motor controller at capacity.");
-            else link.Running.TryAdd(selected,Tracked.GetOrCreateValue(selected));
+        var resolved=panel==null?null:new Dictionary<PowerableBlockComponent,Selection>();
+        if(panel!=null)foreach(var member in panel.Members){
+            var selected=secure.TryGetEntity(member.Id,null)?.TryGet<PowerableBlockComponent>();
+            if(selected==null||!IsCollar(selected.Definition.Guid))member.View=new("Select a completed spin collar.");
+            else if(link.Running.Count>=32&&!link.Running.ContainsKey(selected))member.View=new("Motor controller at capacity.");
+            else{
+                link.Running.TryAdd(selected,Tracked.GetOrCreateValue(selected));
+                resolved![selected]=member;
+            }
         }
         // Native controls can take over the motor. Never keep an entity after
         // destruction or carry a pending command across worlds or owners.
         foreach(var (block,drive) in link.Running.ToArray()){
-            var show=selected==block?panel:null;
+            var show=resolved?.GetValueOrDefault(block);
             var e=block.Entity;
             if(e==null||e.Scene!=server.Scene||!server.Scene.IsEntityAlive(e.DEntity)||block.IsDestroyed||
                !server.Scene.IsEntityAlive(block.Grid.Entity.DEntity)||block.Grid.GridClosing){
@@ -169,7 +174,7 @@ internal sealed class Drive
             }
             if(show!=null||drive.driving||drive.Resume!=null||drive.button!=null){
                 Request? request=Interlocked.Exchange(ref drive.button,null)??(show==null?null:Interlocked.Exchange(ref show.Pending,null));
-                if(request!=null&&now-request.Sent>1000)request=null;
+                if(request!=null&&(now-request.Sent>1000||show!=null&&Volatile.Read(ref link.Active)!=panel))request=null;
                 if(request!=null)drive.Resume=null;
                 if(drive.Resume is {} resume){
                     // During load the HingeComponent can exist before its top or
@@ -190,7 +195,11 @@ internal sealed class Drive
                 var status=drive.Step(block,hinge,frame,request);
                 DriveSave.Publish(e,hinge.Locked?new(true,0,null):
                     drive.driving?new(false,drive.goal,drive.parking):null);
-                if(show!=null)show.View=status;
+                if(show!=null){
+                    PortHooks.active.TryGetValue(block.Entity,out var port);
+                    show.View=status with{Locked=hinge.Locked,Front=port?.FrontRequested==true,
+                        Rear=port?.RearRequested==true,Driving=drive.driving&&drive.goal!=0};
+                }
             }
             if(!drive.driving&&show==null)link.Running.Remove(block);
         }
@@ -256,7 +265,7 @@ internal sealed class Drive
         if(Walkthrough(b.Definition.Guid)){
             if(PortHooks.Request(b,action?.Operation) is {} message)
                 return new(message,angle,speed,Ready:true);
-            if(action?.Operation is MotorAction.Close or MotorAction.Front or MotorAction.Back)action=null;
+            if(action?.Operation is MotorAction.Close or MotorAction.CloseFront or MotorAction.CloseRear or MotorAction.Front or MotorAction.Back)action=null;
         }
         if(!b.Enabled||!b.Supplied||!b.Grid.GridIsTurnedOn){
             if(driving&&!h.Locked)h.SetVelocity(0);

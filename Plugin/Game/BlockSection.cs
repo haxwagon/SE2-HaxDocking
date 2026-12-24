@@ -65,12 +65,19 @@ internal sealed partial class BlockSection
         if(!screen.IsEffectivelyVisible || screen.DataContext is not ControlPanelViewModel vm ||
             vm.BlockTerminalSelection.Count==0 || pending!.GetValue(vm) is not 0 ||
             inspected!.GetValue(vm) is not List<ControlPanelEntityViewModel> {Count:>0} shown ||
-            !shown.All(b=>b.VisualsDetailModel?.BlockDefinition is {} definition && Supports(definition.Guid)))return null;
-        return shown;
+            shown.Any(b=>b.VisualsDetailModel?.BlockDefinition==null)||
+            !shown.Any(b=>Accepts(b.VisualsDetailModel!.BlockDefinition!.Guid)))return null;
+        return shown.DistinctBy(b=>b.Model.EntityId).ToList();
     }
+    static bool Accepts(Guid id)=>Supports(id);
+    bool CanReverse()=>own.All(b=>DockVisual.Identify(b.VisualsDetailModel!.BlockDefinition!.Guid) is 1 or 3);
+    Func<bool>? groupReady;
+    bool ReadyForGroup()=>groupReady?.Invoke()==true;
+    Control BuildOwn()=>Create(own.Select(b=>(b.Model.EntityId,b.VisualsDetailModel!.BlockDefinition!.Guid)).ToArray());
     bool Matches()=>selected!=null && Read() is {} shown && selected.SequenceEqual(shown);
     void Clear()
     {
+        slot.Resources.Remove(Contract);sharedState=null;sendShared=null;refreshShared=null;own=[];
         Disconnect();
         selected=null;
         slot.Child=null;
@@ -94,21 +101,15 @@ internal sealed partial class BlockSection
             if(scroll.Content is not StackPanel {Tag:"Hax.BlockControls"} host)return;
             if(!host.Children.Contains(slot))host.Children.Insert(0,slot);
             selected=item.ToArray();
-            slot.Child=Create(selected.Select(b=>(b.Model.EntityId,b.VisualsDetailModel!.BlockDefinition!.Guid)).Distinct().ToArray());
+            slot.Child=BuildSection(host);
             slot.IsVisible=true;
             scroll.Offset=default;
             Log.Write($"Control Panel opened for {selected.Length} blocks");
         }
-        if(selected!=null)Refresh();
+        if(selected!=null){Refresh();refreshShared?.Invoke();}
     }
     static TextBlock Label(string text,int size=16)=>new(){
         Text=text,FontSize=size,Foreground=Brush.Parse("#DDECF6"),TextWrapping=TextWrapping.Wrap
     };
-    static Button Command(string text,Action run)
-    {
-        var button=new Button{Name="MethodButton",Content=text,Margin=new Thickness(0,2,6,2),MinWidth=92,MinHeight=36,
-            HorizontalContentAlignment=HorizontalAlignment.Center};
-        button.Click+=(_,_)=>Guard(run);
-        return button;
-    }
+    internal static Button Command(string text,Action run)=>TerminalRow.ActionButton(text,run);
 }

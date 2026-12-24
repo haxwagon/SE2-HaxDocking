@@ -154,6 +154,16 @@ for(const {name} of blocks){
    const native=read(p.join(blockdir,name+"_"+side+"Composition.partialdef"))
    assert.equal(native.BaseDefinition,side==="Server"?"86c1fa1c-e6a0-44d8-bbdc-f5604202151c":"c3acaa37-17a9-4140-9ae9-746ac8be71c9")
    const keys=comp.Components.Keys
+   const slots=changes.filter(c=>c.Value.Type==="VRage:Keen.VRage.Physics.Components.SharedMotionPhysicsConstraintComponent")
+   assert.equal(slots.length,1,name+" "+side+" terrain constraint")
+   assert.equal(slots[0].Kind,"Insert")
+   assert.equal(slots[0].Index,keys.length-1)
+   const builders=prefab._entity.ObjectBuilders
+   assert.deepEqual(Object.keys(builders),["$DeltaEncoded","Keys","Changed","Removed"])
+   assert.deepEqual(builders.Keys,keys,name+" "+side+" prefab and component keys must match")
+   assert.deepEqual(builders.Removed,[])
+   assert.deepEqual(builders.Changed,[{Kind:"Insert",Index:slots[0].Index,Value:null}],name+" "+side+" terrain constraint builder")
+   assert.equal(new Set(keys).size,keys.length)
    for(const key of ["a5c6ffb9-0fd1-446f-9cca-55be35350dbc","2f0bdcd9-210a-466c-b820-f92b542a205d"]){
      assert(keys.includes(key) && !comp.Components.Removed.includes(key),name+" conveyor")
    }

@@ -93,7 +93,7 @@ internal sealed partial class BlockSection
             Interlocked.CompareExchange(ref current,null,items);
             foreach(var item in items)if(item.Link is {} link)Interlocked.Exchange(ref link.Request,null);
         }
-        selection=null;update=null;
+        selection=null;update=null;groupReady=null;
     }
     void Refresh()=>update?.Invoke();
 
@@ -103,7 +103,7 @@ internal sealed partial class BlockSection
         var body=new StackPanel{Spacing=7};
         var live=Label("Reading docks…",15);
         body.Children.Add(Label(items.Length==1?"Hatch":$"Hatches · {items.Length} docks",19));
-        var doors=new WrapPanel();
+        var doors=new StackPanel();
         body.Children.Add(doors);
         body.Children.Add(live);
         bool ready=false,loading=false;
@@ -123,19 +123,27 @@ internal sealed partial class BlockSection
                     Value("min",lower,settings.Min),Value("max",upper,settings.Max)));
             }
         }
-        var open=Command("Open",()=>Send(DockAction.Open));
-        var close=Command("Close",()=>Send(DockAction.Close));
-        doors.Children.Add(open);doors.Children.Add(close);
+        groupReady=()=>ready&&items.All(i=>i.Link?.Status.Settings!=null);
+        sendShared=code=>Send(code switch{1=>DockAction.Open,2=>DockAction.Stop,3=>DockAction.Close,7=>DockAction.Reverse,_=>DockAction.Stop});
+        sharedState=()=>Common(items,x=>x.Link?.Status.HatchMode??-1);
+        var hatch=new Choice(doors,"Hatch",["Open","Hold","Close"],i=>sendShared?.Invoke(i+1));
+        Choice? landingMode=null,locks=null,travel=null;
+        var landing=Label("",15);
+        if(items.All(i=>DockVisual.Identify(i.Guid) is >=0 and <4)){
+            body.Children.Add(Label("Landing lock · connectors first",18));
+            locks=new Choice(body,"Lock",["Lock","Unlock"],i=>Send(i==0?DockAction.Lock:DockAction.Unlock));
+            landingMode=new Choice(body,"Landing",["Connector only","Terrain","Auto-lock"],
+                i=>Send(i==0?DockAction.ConnectorOnly:i==1?DockAction.Manual:DockAction.Automatic));
+            body.Children.Add(landing);
+        }
         var piston=new StackPanel{Spacing=6};
         if(items.All(item=>DockVisual.Identify(item.Guid) is 1 or 3))
         {
             body.Children.Add(piston);
             piston.Children.Add(Label("Piston",19));
-            var travel=new WrapPanel();
-            travel.Children.Add(Command("Extend",()=>Send(DockAction.Extend)));
-            travel.Children.Add(Command("Retract",()=>Send(DockAction.Retract)));
-            travel.Children.Add(Command("Reverse",()=>Send(DockAction.Reverse)));
-            piston.Children.Add(travel);
+            travel=new Choice(piston,"Travel",["Extend","Stop","Retract"],
+                i=>Send(i==0?DockAction.Extend:i==1?DockAction.Stop:DockAction.Retract));
+            piston.Children.Add(Command("Reverse",()=>Send(DockAction.Reverse)));
             SliderControl Slider(string title,int min,int max,Action<double>? changed)
             {
                 string Caption(double value)=>$"{title}    {value/100:F2} "+(title=="Velocity"?"m/s":"m");
@@ -146,7 +154,7 @@ internal sealed partial class BlockSection
                     caption.Text=Caption(slider.Value);
                     if(!loading && ready)changed?.Invoke(slider.Value);
                 });
-                piston.Children.Add(caption);piston.Children.Add(slider);
+                TerminalRow.Add(piston,caption,slider);
                 return slider;
             }
             const int limit=(int)(TelescopingArm.MaxSpeed*100);
@@ -156,7 +164,7 @@ internal sealed partial class BlockSection
             target=Slider("Target position",0,200,_=>Send(DockAction.Configure,"target"));
             piston.Children.Add(Command("Move to target",()=>Send(DockAction.Apply)));
         }
-        doors.Children.Add(Command("Stop",()=>Send(DockAction.Stop)));
+
         body.Children.Add(Command("Reset",()=>Send(DockAction.Reset)));
         body.Children.Add(Label("Extension held during alignment and lock. Hatches do not seal atmosphere.",14));
         double? lastVelocity=null;
@@ -170,12 +178,19 @@ internal sealed partial class BlockSection
                 (available.Select(s=>s.Settings).Distinct().Count()>1?" · Mixed settings":"")+
                 (states.FirstOrDefault(s=>s.Settings==null) is {} alert?" · "+alert.Text:"");
             if(settings==null || states.Length!=items.Length || states.Any(s=>s.Text=="Reading dock…")){
-                ready=false;lastVelocity=null;piston.IsEnabled=open.IsEnabled=close.IsEnabled=false;
+                ready=false;lastVelocity=null;piston.IsEnabled=doors.IsEnabled=false;
                 return;
             }
             piston.IsEnabled=available.Any(s=>!s.Locked);
-            open.IsEnabled=available.Any(s=>s.Velocity==0 && (s.Closed>0 || s.Closing));
-            close.IsEnabled=available.Any(s=>s.Velocity==0 && (s.Closed<1 || !s.Closing));
+            string mode=available.Any(s=>s.Mode!=available[0].Mode)?"Mixed":available[0].Mode switch {
+                LandingMode.Manual=>"Terrain enabled",LandingMode.Automatic=>"Auto-lock",_=>"Connector only"};
+            landing.Text=items.Length==1 ? mode+(available[0].LandingText==""?"":" · "+available[0].LandingText):
+                $"{mode} · {available.Count(s=>s.Anchored)} on terrain";
+            doors.IsEnabled=true;
+            hatch.Show(sharedState?.Invoke()??-1);
+            locks?.Show(Common(available,s=>s.Locked||s.Anchored?0:1));
+            landingMode?.Show(Common(available,s=>(int)s.Mode));
+            travel?.Show(Common(available,s=>s.TravelMode));
             var speed=available.All(s=>s.Velocity==available[0].Velocity)?available[0].Velocity:0;
             loading=true;
             try{

@@ -29,7 +29,9 @@ internal sealed partial class BlockSection
         update?.Invoke();
     }
     Control Create(EntityId id,Guid definition){
-        var item=selection=new(id);
+        var items=selected!.Select(b=>new Selection(b.Model.EntityId)).ToArray();
+        var item=selection=items[0];
+        item.Members=items;
         var panel=new StackPanel{Spacing=6};
         var title=Label("HaxMechanical   /   Spin control",19);
         title.Foreground=Brushes.LightSkyBlue;
@@ -39,24 +41,24 @@ internal sealed partial class BlockSection
         panel.Children.Add(status);
         panel.Children.Add(telemetry);
         TextBox Number(string caption,string initial){
-            panel.Children.Add(Label(caption,15));
+
             var box=new TextBox{Text=initial,MaxLength=10,HorizontalAlignment=HorizontalAlignment.Stretch};
-            panel.Children.Add(box);return box;
+            TerminalRow.Add(panel,caption,box);return box;
         }
-        var target=Number("Speed  Â·  âˆ’60 to +60 rpm","2");
-        var drive=new WrapPanel();
+        var target=Number("Speed  ·  −60 to +60 rpm","2");
+        var drive=new StackPanel();
         panel.Children.Add(drive);
-        var park=Number("Park angle  Â·  0 to 360Â°","0");
+        var park=Number("Park angle  ·  0 to 360°","0");
         var indexes=new WrapPanel();
-        panel.Children.Add(indexes);
+        TerminalRow.Add(panel,"Park presets",indexes);
         foreach(int deg in new[]{0,90,180,270})
-            indexes.Children.Add(Command(deg+"Â°",()=>park.Text=deg.ToString()));
-        var parking=new WrapPanel();
+            indexes.Children.Add(Command(deg+"°",()=>park.Text=deg.ToString()));
+        var parking=new StackPanel();
         panel.Children.Add(parking);
-        var radius=Number("Deck radius  Â·  metres","10");
+        var radius=Number("Deck radius  ·  metres","10");
         panel.Children.Add(Label("Measure from the rotation axis to the floor. Choose a gravity preset to fill in the speed, then select Spin up.",14));
         var gravities=new WrapPanel();
-        panel.Children.Add(gravities);
+        TerminalRow.Add(panel,"Target gravity",gravities);
         var g=Label("",15);
         panel.Children.Add(g);
         var warning=Label("",14);
@@ -66,25 +68,27 @@ internal sealed partial class BlockSection
         static bool Parse(TextBox box,out double value)=>double.TryParse(box.Text,System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.CurrentCulture,out value)&&double.IsFinite(value);
         void Send(MotorAction op,TextBox? box=null,double min=0,double max=0){
-            if(!Matches()||bound==null||bound!=Hooks.Current||Volatile.Read(ref bound.Active)!=item||!item.View.Ready)return;
+            if(!Matches()||bound==null||bound!=Hooks.Current||Volatile.Read(ref bound.Active)!=item)return;
             double n=0;
             if(box!=null&&(!Parse(box,out n)||n<min||n>max)){
                 warning.Text=$"Enter a number from {min} to {max}.";return;
             }
             warning.Text="";
-            Interlocked.CompareExchange(ref item.Pending,new Request(op,n,Environment.TickCount64),null);
+            foreach(var member in items)if(member.View.Ready)
+                Interlocked.CompareExchange(ref member.Pending,new Request(op,n,Environment.TickCount64),null);
         }
+        Choice? front=null,rear=null;
         Button? board=null;
-        if(Drive.Walkthrough(definition)){
+        if(selected!.All(b=>Drive.Walkthrough(b.VisualsDetailModel!.BlockDefinition!.Guid))){
             board=Command("Align and lock",()=>{park.Text="0";Send(MotorAction.Park,park,0,360);});
             board.HorizontalAlignment=HorizontalAlignment.Stretch;
             panel.Children.Insert(3,board);
-            var transfer=new WrapPanel();
-            transfer.Children.Add(Command("Open front",()=>Send(MotorAction.Front)));
-            transfer.Children.Add(Command("Open rear",()=>Send(MotorAction.Back)));
+            var transfer=new StackPanel{Spacing=4};
+            front=new Choice(transfer,"Front gates",["Open","Close"],i=>Send(i==0?MotorAction.Front:MotorAction.CloseFront));
+            rear=new Choice(transfer,"Rear gates",["Open","Close"],i=>Send(i==0?MotorAction.Back:MotorAction.CloseRear));
             transfer.Children.Add(Command("Close all gates",()=>Send(MotorAction.Close)));
             panel.Children.Insert(4,transfer);
-            panel.Children.Insert(5,Label(PortSpec.Find(definition)?.Walk==true?"Lock at 0Â°. Use F on either side independently. Both sides can stay open. Close all gates before spinning.":"Lock at 0Â°. Open one side at a time. Without a matching piston, the doors close after 15 seconds.",15));
+            panel.Children.Insert(5,Label(PortSpec.Find(definition)?.Walk==true?"Lock at 0°. Use F on either side independently. Both sides can stay open. Close all gates before spinning.":"Lock at 0°. Open one side at a time. Without a matching piston, the doors close after 15 seconds.",15));
         }
         foreach(var desired in new[]{.16,.38,.5,1.0})
             gravities.Children.Add(Command($"{desired:0.##} g",()=>{
@@ -95,25 +99,40 @@ internal sealed partial class BlockSection
                 target.Text=rpm.ToString("0.####",System.Globalization.CultureInfo.CurrentCulture);
                 warning.Text="";
             }));
-        drive.Children.Add(Command("Spin up",()=>Send(MotorAction.Spin,target,-60,60)));
-        drive.Children.Add(Command("Stop",()=>Send(MotorAction.Stop)));
-        parking.Children.Add(Command("Park and lock",()=>Send(MotorAction.Park,park,0,360)));
-        parking.Children.Add(Command("Unlock",()=>Send(MotorAction.Release)));
+        var motor=new Choice(drive,"Motor",["Spin up","Stop"],i=>{
+            if(i==0)Send(MotorAction.Spin,target,-60,60);else Send(MotorAction.Stop);
+        });
+        var parkMode=new Choice(parking,"Park & lock",["Park","Unlock"],i=>{
+            if(i==0)Send(MotorAction.Park,park,0,360);else Send(MotorAction.Release);
+        });
         update=()=>{
             var v=item.View;
+            motor.Show(Common(items,x=>x.View.Driving?0:1));
+            parkMode.Show(Common(items,x=>x.View.Locked?0:1));
+            front?.Show(Common(items,x=>x.View.Front?0:1));
+            rear?.Show(Common(items,x=>x.View.Rear?0:1));
+            if(items.Length>1){
+                int count=items.Count(x=>x.View.Ready);
+                status.Text=$"{count}/{items.Length} ready"+(items.Any(x=>x.View.Status!=v.Status)?" · Mixed":$" · {v.Status}");
+                telemetry.Text=$"{items.Sum(x=>x.View.Power):0.00} kW combined";
+                drive.IsEnabled=parking.IsEnabled=count>0;
+                if(board!=null)board.IsEnabled=count>0;
+                g.Text="Choose a radius and gravity to set the same RPM on all selected motors.";
+                return;
+            }
             status.Text=v.Status;
             if(board!=null)board.IsEnabled=v.Ready;
-            telemetry.Text=$"{v.Angle:0.0}Â°    {v.Rpm:0.00} rpm    {v.Power:0.00} kW"+
-                (v.Inertia>0?$"\nDriven inertia   {v.Inertia:N0} kgÂ·mÂ²":"");
+            telemetry.Text=$"{v.Angle:0.0}°    {v.Rpm:0.00} rpm    {v.Power:0.00} kW"+
+                (v.Inertia>0?$"\nDriven inertia   {v.Inertia:N0} kg·m²":"");
             drive.IsEnabled=parking.IsEnabled=v.Ready;
             if(!Parse(radius,out var metres)||metres<=0||metres>100000){g.Text="Enter a positive deck radius.";return;}
             var actual=v.AxialRpm??Math.Abs(v.Rpm);
-            g.Text=$"Current deck   {RotorDynamics.GravityG(metres,actual):0.000} g   Â·   {actual*metres*Math.PI/30:0.0} m/s";
+            g.Text=$"Current deck   {RotorDynamics.GravityG(metres,actual):0.000} g   ·   {actual*metres*Math.PI/30:0.0} m/s";
             if(Parse(target,out double speed)&&Math.Abs(speed)<=60){
-                g.Text+=$"\nFixed-base target   {RotorDynamics.GravityG(metres,speed):0.000} g   Â·   {Math.Abs(speed)*metres*Math.PI/30:0.0} m/s";
+                g.Text+=$"\nFixed-base target   {RotorDynamics.GravityG(metres,speed):0.000} g   ·   {Math.Abs(speed)*metres*Math.PI/30:0.0} m/s";
                 if(v.Inertia>0){
                     var start=RotorDynamics.EnergyJ(v.Inertia,speed)/RotorDynamics.Efficiency/3600000;
-                    g.Text+=$"\nFrom rest   {start:0.###} kWh   Â·   Steady   {RotorDynamics.PowerKw(v.Inertia,speed,speed,1):0.00} kW";
+                    g.Text+=$"\nFrom rest   {start:0.###} kWh   ·   Steady   {RotorDynamics.PowerKw(v.Inertia,speed,speed,1):0.00} kW";
                 }
             }
         };

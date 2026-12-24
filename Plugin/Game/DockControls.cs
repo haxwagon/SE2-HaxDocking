@@ -71,7 +71,8 @@ internal sealed partial class Instruments
             double target=row==0?rig.Maximum:row==1?rig.Minimum:selected.Setpoint;
             if (!rig.Go(target,selected.Locked)) Notice("Unlock the connector and stop hatch travel first");
         }
-        void Hatch() { selected.ReturnHome=false;if (!rig.ToggleHatch()) Notice("Stop the extension first"); }
+        void Hatch() { if(selected.Landing.Held){Notice("Release terrain lock first");return;}
+            selected.ReturnHome=false;if (!rig.ToggleHatch()) Notice("Stop the extension first"); }
     }
 
     void UpdateDocks(WorldTransform view)
@@ -95,7 +96,7 @@ internal sealed partial class Instruments
                     // Dropping the model at a distance exposes the open, retracted mesh.
                     if ((dock.HasModel || rig.Position>0 || rig.Closed>0) && now>=dock.RetryRender)
                         dock.Show(Rig);
-                    if (selected==dock || dock.ServerShape!=null || rig.Moving || rig.Cycling || rig.Position>0 || rig.Closed>0 ||
+                    if (selected==dock || dock.Landing.Active || dock.ServerShape!=null || rig.Moving || rig.Cycling || rig.Position>0 || rig.Closed>0 ||
                         DockTerminal.Active?.Block==dock.Block || BlockSection.InspectingBlock(dock.Block) || rig.Speed!=TelescopingArm.MaxSpeed ||
                         rig.Telescoping && (rig.Maximum!=TelescopingArm.MaxStroke || dock.Setpoint!=2)) continue;
                 }

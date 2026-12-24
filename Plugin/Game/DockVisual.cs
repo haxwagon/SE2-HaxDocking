@@ -49,7 +49,8 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
     internal string Fault="";
     internal readonly DockMotion Drive = new(index is 1 or 3);
     internal string Family => index>=4?"Passage head":index < 2 ? "Compact" : "Walk-through";
-    internal bool Locked => Captured || Block.Entity.Components.OfType<ConnectorComponent>().Any(c=>c.IsConnected);
+    internal readonly TerrainLatch Landing=new();
+    internal bool Locked => Landing.Held || Captured || Block.Entity.Components.OfType<ConnectorComponent>().Any(c=>c.IsConnected);
     internal double Setpoint = index is 1 or 3 ? 2 : 0;
     internal bool Reset()
     {

@@ -24,7 +24,8 @@
           "2f0bdcd9-210a-466c-b820-f92b542a205d",
           "2ad131ce-3177-4617-9531-b746c2e7c32e",
           "cc675a8c-a563-4188-821a-21f267a0ff91",
-          "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727"
+          "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+          "bbec545e-0014-5864-a9ba-fb6ac599c4d9"
         ],
         "Changed": [
           {
@@ -60,6 +61,14 @@
             "Index": 12,
             "Value": {
               "Definition": "61efb2e5-cbe9-8188-868e-8eb2d4ceb40b"
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 13,
+            "Value": {
+              "Definition": null,
+              "Type": "VRage:Keen.VRage.Physics.Components.SharedMotionPhysicsConstraintComponent"
             }
           }
         ],

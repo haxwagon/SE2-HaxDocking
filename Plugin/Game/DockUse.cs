@@ -133,6 +133,7 @@ internal sealed partial class Instruments
             docks.Add(dock=new DockVisual(p.Block,index));
         }
         dock.ReturnHome=false;
+        if(dock.Landing.Held){Notice("Release terrain lock first");return;}
         if(!dock.Drive.SetHatch(p.Close))Notice("Stop the extension first");
     }
 }

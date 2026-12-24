@@ -820,5 +820,47 @@ Test("closed shutter hides the far side from either direction and preserves near
         Require(!DockClearance.CrossesShutter(0,0,1,1,0,1,plane,wide));
     }
 });
+Test("both manual and automatic locks reserve a connector even above terrain",()=>{
+    foreach(var mode in Enum.GetValues<LandingMode>()){
+        foreach(var contact in new[]{false,true}){
+            Require(LandingRule.Decide(mode,false,false,true,false,true,true,true,false,contact)==LandingDecision.Connector);
+            Require(LandingRule.Decide(mode,true,false,true,false,true,true,true,false,contact)==LandingDecision.Hold);
+            Require(LandingRule.Decide(mode,true,true,true,false,true,true,true,false,contact)==LandingDecision.Release);
+            Require(LandingRule.Decide(mode,false,false,true,true,false,true,true,false,contact)==LandingDecision.Hold);
+        }
+    }
+});
+Test("landing requires opt-in, a shut stopped dock and three unobstructed slow rim contacts",()=>{
+    Require(LandingRule.Contact(3,false,1.5,.25));
+    Require(!LandingRule.Contact(2,false,0,0));
+    Require(!LandingRule.Contact(4,true,0,0));
+    Require(!LandingRule.Contact(4,false,1.51,0));
+    Require(!LandingRule.Contact(4,false,0,.26));
+    Require(!LandingRule.Contact(4,false,double.NaN,0));
+    for(int bits=0;bits<64;bits++){
+        bool Bit(int n)=>(bits&(1<<n))!=0;
+        foreach(var mode in Enum.GetValues<LandingMode>()){
+            var choice=LandingRule.Decide(mode,false,false,Bit(0),false,Bit(1),Bit(2),Bit(3),Bit(4),Bit(5));
+            bool expected=mode!=0 && !Bit(1) && Bit(2) && Bit(3) && Bit(5) && (Bit(0) || mode==LandingMode.Automatic&&!Bit(4));
+            Require((choice==LandingDecision.Anchor)==expected);
+        }
+    }
+});
+Test("terrain settings, held state and departure inhibit survive a dock save",()=>{
+    for(int i=0;i<4;i++){
+        var motion=new DockMotion(i%2==1);
+        motion.SetHatch(true);
+        for(int n=0;n<300;n++)motion.Advance(1.0/60,false);
+        var original=DockSave.Capture(motion,i%2==1?2:0,false);
+        foreach(var state in new[]{original,original with{Landing=LandingMode.Automatic,Inhibit=true},
+            original with{Landing=LandingMode.Manual,Anchored=true,Site=(1e7,-360.25,777)}}){
+            var text=state.Write("pad",i);
+            Require(DockSave.TryRead(text,i,out var saved) && saved==state);
+            Require(state.Write(text,i)==text && DockSave.Strip(text)=="pad");
+            if(state.Anchored)Require(!DockSave.TryRead(text.Replace("|HaxSite1:","|Missing:"),i,out _));
+        }
+        Require(!(original with{Landing=LandingMode.Manual,Anchored=true,Closed=.9}).Valid(i%2==1));
+    }
+});
 Console.WriteLine($"{passed}/{total} docking checks passed.");
 return passed == total ? 0 : 1;

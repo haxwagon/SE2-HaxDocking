@@ -83,6 +83,7 @@ internal sealed partial class Instruments
         foreach(var dock in docks)
         {
             if(dock.Retiring){
+                dock.Landing.Client(Session,dock);
                 dock.ClientShape?.Detach();
                 dock.ClientShape=null;
                 continue;
@@ -90,6 +91,7 @@ internal sealed partial class Instruments
             if(!Valid(dock.Block))continue;
             var drive=dock.Drive;
             try{
+                dock.Landing.Client(Session,dock);
                 if((dock.SecureId==null || dock.SecureMiss) && dock.ServerEntity==null){
                     var pairs=Session.SessionComponents.Components.OfType<IInProcessReplicationPairingProvider>().FirstOrDefault();
                     if(pairs!=null)dock.ServerEntity=pairs.GetPairedObject(dock.ClientEntity);
@@ -131,6 +133,7 @@ internal sealed partial class Instruments
         lastStep=clock.FrameTime.Ticks;
         var ids=server.SessionComponents.Components.OfType<SinglePlayerSecureEntityIdsSessionComponent>().SingleOrDefault();
         if(ids==null)return;
+        BlockSection.RunNative(server);
         RestoreServer(server);
         ApplyPiston(server);
         if(docks.Count==0)return;
@@ -147,6 +150,13 @@ internal sealed partial class Instruments
                 if(dock.ServerEntity is {} candidate && candidate.Scene==server.Scene &&
                     server.Scene.IsEntityAlive(candidate.DEntity)){
                     if(restoring.Contains(candidate))continue;
+                    if(dock.Index<4 && dock.Landing.Active && candidate.TryGet<CubeBlockComponent>() is {} foot &&
+                        DockVisual.Identify(foot)==dock.Index){
+                        dock.Landing.Step(server,foot,dock,!dock.Retiring && Valid(server,foot) && Authorized(server,foot));
+                        if(dock.Landing.Held && (drive.Moving || drive.Cycling)){
+                            Fault(dock,"Release terrain lock first");continue;
+                        }
+                    }
                     if(dock.Retiring){
                         if(candidate.TryGet<CubeBlockComponent>() is { BuildProgress:<1 })
                             DockPersistence.ResetIncomplete(candidate,dock.Index);

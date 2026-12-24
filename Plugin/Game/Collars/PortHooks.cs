@@ -64,6 +64,7 @@ internal static class PortHooks
         if(!active.ContainsKey(b.Entity))Added(b);
         if(!active.TryGetValue(b.Entity,out var p)||!feature.On)return open?"Transfer controller unavailable.":null;
         if(action==MotorAction.Close)p.Close();
+        if(action is MotorAction.CloseFront or MotorAction.CloseRear)p.CloseSide(action==MotorAction.CloseFront);
         if(open){
             p.Expiry=0;
             var result=p.Open(action==MotorAction.Front?-1:1);
@@ -183,6 +184,9 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
     public bool Busy=>front.Active||rear.Active||Fraction!=TransferPose.Shut;
     public string Status=>front.Active&&rear.Active?front.Message+" · "+rear.Message:
         front.Active?front.Message:rear.Active?rear.Message:"Gates closed";
+    internal bool FrontRequested=>front.Requested;
+    internal bool RearRequested=>rear.Requested;
+    internal void CloseSide(bool first){(first?front:rear).Requested=false;}
     public void Close(){front.Requested=rear.Requested=false;}
     public void Remove(){
         front.Reset();rear.Reset();

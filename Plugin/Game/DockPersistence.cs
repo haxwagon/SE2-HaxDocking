@@ -79,7 +79,7 @@ internal static class DockPersistence
 
     internal static void Publish(Entity serverBlock,DockVisual dock)
     {
-        var state=DockSave.Capture(dock.Drive,dock.Setpoint,dock.ReturnHome);
+        var state=dock.Landing.Save(DockSave.Capture(dock.Drive,dock.Setpoint,dock.ReturnHome));
         if(snapshots.TryGetValue(serverBlock,out var last) && last.State==state)return;
         if(state.Valid(dock.Drive.Telescoping))snapshots.AddOrUpdate(serverBlock,new(dock.Index,state));
     }
@@ -184,6 +184,7 @@ internal sealed partial class Instruments
             if(dock==null)docks.Add(dock=new DockVisual(block,item.Copy.Variant));
             var state=item.Copy.State;
             dock.Drive.Restore(state);
+            dock.Landing.Restore(state);
             dock.Setpoint=state.Setpoint;
             dock.ReturnHome=state.ReturnHome;
             dock.ServerEntity=item.Server;

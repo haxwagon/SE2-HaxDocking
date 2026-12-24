@@ -83,6 +83,7 @@ internal static class Hooks
             f.Postfix(typeof(Scene),"Tick",typeof(Hooks),nameof(PhysicsStep),args:[typeof(bool)]);
         },display);
         Feature.Define("Dock world persistence",DockPersistence.Define,collision);
+        Feature.Define("Dock terrain parking",TerrainLatch.Define,collision);
         Feature.Define("Dock interaction occlusion",DockCollider.DefineOcclusion,display);
         Feature.Define("Server conveyor inspection",f=>
             f.Postfix(typeof(Scene),"Tick",typeof(ConveyorSurvey),nameof(ConveyorSurvey.Tick),args:[typeof(bool)]),display);
