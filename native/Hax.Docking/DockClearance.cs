@@ -4,6 +4,21 @@ public static class DockClearance
 {
     public static bool HasLeaf(ulong key) => (key & uint.MaxValue)!=uint.MaxValue;
 
+    // HaxBayDoors uses 25 cm cells. Only waive cells within a known clear
+    // volume. Each side rail occupies one cell and the end posts take two.
+    public static bool OpenBayCell(int width,int height,int length,int x,int y,int z,float fraction)
+    {
+        if(fraction!=1 || x<1 || x>=width-1 || y<0 || y>=height || z<0 || z>=length)return false;
+        bool known=width switch {
+            10=>height is 2 or 12 && length is 20 or 30,
+            14=>height is 2 or 14 && length is 26 or 40,
+            _=>false
+        };
+        if(!known)return false;
+        if(z>=2 && z<length-2)return true;
+        return y<height-2 && x>=2 && x<width-2;
+    }
+
     // Both distances refer to the same body and sub-collider. Negative values
     // mean overlap. Reject new or deepening contact, allow sliding and withdrawal.
     public static bool Blocks(double next,double? before)

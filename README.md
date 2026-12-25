@@ -12,6 +12,8 @@ The fixed and telescoping connector docks can also park on solid voxel terrain. 
 * **Terrain** allows manual locking. Stop extension, close the iris, bring the yellow rim gently against level rock and press **Lock**. A connector in range gets first priority. If it is misaligned, line it up or move clear.
 * **Auto-lock** attempts the same operation automatically. The dock can stay at any stopped extension. A terrain landing needs at least three of four rim contacts within 10 cm, relative speed at most 1.5 m/s and angular speed at most 0.25 rad/s.
 
+To send a telescoping connector through a HaxBayDoors bay on the same grid, open the doors fully first. Keep the shaft clear of the frame and retract before closing. Without live door data, occupied bay cells still stop the connector.
+
 **Unlock** releases the dock. Move clear to rearm automatic capture or deliberately press **Lock** again. A terrain lock keeps the iris shut. You can move a telescoping dock while anchored. Terrain does not carry cargo. Armor and station decks require a compatible connector. Connected ships can still transfer cargo with hatches open or closed.
 
 The save records the mode, release inhibit and anchored position. Reloading checks local support before recreating a joint. Removing the supporting terrain releases the foot. Test landing and save recovery on a copy before depending on it.

@@ -814,6 +814,24 @@ Test("section-only contacts from the walk-through grid have no leaf to resolve",
     Require(!DockClearance.HasLeaf(ulong.MaxValue));
     Require(DockClearance.HasLeaf(0x0000000300FFFFFFUL));
 });
+Test("only a fully open bay admits a connector through its clear span",()=>{
+    foreach(var (w,h,l) in new[]{(10,12,20),(10,12,30),(14,14,26),(14,14,40),(10,2,20),(10,2,30),(14,2,26),(14,2,40)}){
+        bool Clear(int x,int y,int z,float f=1)=>DockClearance.OpenBayCell(w,h,l,x,y,z,f);
+        for(int x=w/2-1;x<=w/2;x++)for(int z=l/2-1;z<=l/2;z++){
+            for(int y=0;y<h;y++)Require(Clear(x,y,z));
+            foreach(float f in new[]{0f,.5f,.9999f,float.NaN,1.01f})Require(!Clear(x,h-1,z,f));
+        }
+        foreach(int x in new[]{0,w-1})Require(!Clear(x,h-1,l/2));
+        foreach(int z in new[]{0,1,l-2,l-1}){
+            Require(!Clear(w/2,h-2,z) && !Clear(w/2,h-1,z));
+            Require(!Clear(1,0,z) && !Clear(w-2,0,z));
+            Require(Clear(w/2,0,z)==(h>2));
+        }
+        Require(!Clear(w/2,h,l/2) && !Clear(w/2,-1,l/2));
+        Require(!DockClearance.OpenBayCell(w,h,l+1,w/2,h-1,l/2,1));
+    }
+});
+
 Test("only cells swept in front of the sleeve obstruct travel",()=>{
     foreach(bool wide in new[]{true,false}){
         var sleeves=Sleeve.Build(wide);

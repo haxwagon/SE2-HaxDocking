@@ -4,6 +4,8 @@ using Keen.VRage.DCS.Scenes;
 using Keen.Game2.Simulation.WorldObjects.Characters;
 using Keen.Game2.Simulation.WorldObjects.Shared.Movement;
 using Hax.Docking;
+using System.Runtime.CompilerServices;
+using Keen.VRage.Library.Utils;
 using Keen.Game2.Simulation.GameSystems.EntityDetection;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks.MechanicalBlocks;
@@ -385,6 +387,29 @@ internal sealed class DockCollider
         else offset.Z-=(float)value.Extension*child.Travel;
         return new(child.Shape,offset,rotation);
     }
+    // Placement cells can outlive the leaves that occupied them. Use the same
+    // server-side, post-collision fraction as the leak scanner. No plugin
+    // reference and no exemption for a missing or stale bay.
+    static bool OpenBay(Entity other,Vector3I cell)
+    {
+        const string key="SE2.HaxBayDoors.Server.OpenFraction.v1";
+        if(AppContext.GetData(key) is not ConditionalWeakTable<Entity,StrongBox<float>> values ||
+           !values.TryGetValue(other,out var fraction) || other.TryGet<CubeBlockComponent>() is not {} bay ||
+           bay.IsDestroyed || bay.BuildProgress<1)return false;
+        var lo=bay.AABB.Min;
+        var hi=bay.AABB.Max;
+        (int Index,int Count) Axis(Base6Directions.Direction local){
+            var dir=Base6Directions.GetIntVector(bay.BlockOrientation.TransformDirection(local));
+            if(dir.X!=0)return (dir.X>0?cell.X-lo.X:hi.X-cell.X,hi.X-lo.X+1);
+            if(dir.Y!=0)return (dir.Y>0?cell.Y-lo.Y:hi.Y-cell.Y,hi.Y-lo.Y+1);
+            return (dir.Z>0?cell.Z-lo.Z:hi.Z-cell.Z,hi.Z-lo.Z+1);
+        }
+        var (x,w)=Axis(Base6Directions.Direction.Right);
+        var (y,h)=Axis(Base6Directions.Direction.Up);
+        var (z,l)=Axis(Base6Directions.Direction.Backward);
+        return DockClearance.OpenBayCell(w,h,l,x,y,z,Volatile.Read(ref fraction.Value));
+    }
+
     // Nearest queries can return a grid section with no leaf key. They cannot
     // distinguish our own door leaves from armor on the same grid. Resolve the
     // leading wall against actual cells instead. The closed iris also sweeps the centre.
@@ -401,8 +426,11 @@ internal sealed class DockCollider
             for(int y=-1;y<=0;y++){
                 var centre=(Vector3D)face+new Vector3D(x+.5,y+.5,-z-.5)*.25;
                 var local=WorldTransform.TransformInv(WorldTransform.Transform(centre,parent),gridPose);
-                if(grid.GetBlock(CubeGridCoords.LocalToGrid((Vector3)local)) is {} other && other!=block.Entity){
-                    Blocker="Connector blocked by this grid";return false;
+                var cell=CubeGridCoords.LocalToGrid((Vector3)local);
+                if(grid.GetBlock(cell) is {} other && other!=block.Entity && !OpenBay(other,cell)){
+                    Blocker="Connector blocked by this grid";
+                    Log.Write($"{Blocker} · cell {cell} · block {other.TryGet<CubeBlockComponent>()?.Definition.UIData.Name.TextId} · stroke {pose.Extension:F3}");
+                    return false;
                 }
             }
             return true;
@@ -419,7 +447,7 @@ internal sealed class DockCollider
                 if(u*u+v*v>Math.Pow(variant==1?.48:1.15,2))continue;
                 var centre=(Vector3D)face+new Vector3D(x+.5,y+.5,-z-.5)*.25;
                 var cell=CubeGridCoords.LocalToGrid((Vector3)WorldTransform.TransformInv(WorldTransform.Transform(centre,parent),gridPose));
-                if(grid.GetBlock(cell) is {} obstacle && obstacle!=block.Entity){
+                if(grid.GetBlock(cell) is {} obstacle && obstacle!=block.Entity && !OpenBay(obstacle,cell)){
                     Blocker="Hatch blocked by this grid";return false;
                 }
             }
@@ -434,7 +462,7 @@ internal sealed class DockCollider
                 var centre=(Vector3D)face+new Vector3D(x+.5,y+.5,-z-.5)*.25;
                 var local=WorldTransform.TransformInv(WorldTransform.Transform(centre,parent),gridPose);
                 var cell=CubeGridCoords.LocalToGrid((Vector3)local);
-                if(grid.GetBlock(cell) is not {} obstacle || obstacle==block.Entity)continue;
+                if(grid.GetBlock(cell) is not {} obstacle || obstacle==block.Entity || OpenBay(obstacle,cell))continue;
                 Blocker="Sleeve blocked by this grid";
                 Log.Write($"{Blocker} · cell {cell} · block {obstacle.DEntity} · stroke {pose.Extension:F3}");
                 return false;
