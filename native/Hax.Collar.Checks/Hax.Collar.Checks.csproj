@@ -8,6 +8,7 @@
     <WarningsNotAsErrors>NU1900</WarningsNotAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Plugin/Game/Collars/RotorDynamics.cs" Link="RotorDynamics.cs" />
     <ProjectReference Include="../Hax.Collar/Hax.Collar.csproj" />
   </ItemGroup>
 </Project>

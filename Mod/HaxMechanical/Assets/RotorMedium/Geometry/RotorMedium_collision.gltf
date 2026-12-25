@@ -19,6 +19,28 @@
           "convex": {
             "mesh": 0
           }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 1
+          }
+        },
+        {
+          "collisionSystems": [
+            "System_0"
+          ],
+          "collideWithSystems": [
+            "System_0"
+          ],
+          "convex": {
+            "mesh": 2
+          }
         }
       ]
     },
@@ -36,7 +58,9 @@
   "scenes": [
     {
       "nodes": [
-        0
+        0,
+        1,
+        2
       ]
     }
   ],
@@ -58,6 +82,42 @@
           "physicsMaterial": 0
         }
       }
+    },
+    {
+      "mesh": 1,
+      "name": "Collision_1",
+      "translation": [
+        0.125,
+        0.125,
+        0.125
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 1,
+          "physicsMaterial": 0
+        }
+      }
+    },
+    {
+      "mesh": 2,
+      "name": "Collision_2",
+      "translation": [
+        0.125,
+        0.125,
+        0.125
+      ],
+      "extensions": {
+        "MSFT_rigid_bodies": {
+          "rigidBody": {
+            "inverseMass": 1
+          },
+          "collider": 2,
+          "physicsMaterial": 0
+        }
+      }
     }
   ],
   "meshes": [
@@ -69,6 +129,28 @@
             "POSITION": 0
           },
           "indices": 1
+        }
+      ]
+    },
+    {
+      "name": "Section1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 2
+          },
+          "indices": 3
+        }
+      ]
+    },
+    {
+      "name": "Section2",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4
+          },
+          "indices": 5
         }
       ]
     }
@@ -95,6 +177,50 @@
       "componentType": 5123,
       "count": 228,
       "type": "SCALAR"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -0.75,
+        -0.75,
+        -0.75
+      ],
+      "max": [
+        0.75,
+        -0.66,
+        0.75
+      ]
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -0.75,
+        0.66,
+        -0.75
+      ],
+      "max": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
     }
   ],
   "bufferViews": [
@@ -109,11 +235,35 @@
       "byteOffset": 480,
       "byteLength": 456,
       "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 936,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1032,
+      "byteLength": 72,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1104,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1200,
+      "byteLength": 72,
+      "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 936,
+      "byteLength": 1272,
       "uri": "RotorMedium_collision.bin"
     }
   ]

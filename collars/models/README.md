@@ -11,8 +11,12 @@ The stator and rotating ring share the same local +Y axis and SDK pivot at (0.12
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Small | 1.5 m | 1 m | 0.70 m | 34 mm | 0.797 m |
 | Medium | 3 m | 1.5 m | 1.10 m | 44 mm | 1.524 m |
-| Walk-through | 6 m | 2.5 m | 2.5 m | 64 mm | 3.474 m |
-| Fly-through | 6 m | 2 m | 2 m | 64 mm | 3.355 m |
+| Walk-through | 6 m | 3 m | 2.5 m | 64 mm | 3.474 m |
+| Fly-through | 6 m | 2 m | 1.95 m | 64 mm | 3.355 m |
+
+The walk-through core extends 250 mm past the ring on both ends. Adjacent collars leave 500 mm between centered 2.5 m attachments. The fly-through ring retains 25 mm of clearance at each end.
+
+The medium end plates project beyond the shaft radius on both ends. Their inner faces are 110 mm beyond the rotating band's axial envelope. The walk-through core uses a pair of continuous cheeks and four end lintels. The rectangular opening stays clear through the fixed face.
 
 Sweep radii round **up** to the next millimetre and include the projecting corners of the four radial port mounts. Allow extra clearance for blocks mounted to them. These are measurements from the exported convex hulls. Test actual placements and rotation in-game, since the engine can introduce its own tolerances.
 
@@ -23,6 +27,7 @@ The solid collars have one conveyor at each end and four on the ring. Each crew 
 Run from the HaxCollars directory in PowerShell with Blender 5 on PATH.
 
 ```powershell
+blender -b --threads 4 --factory-startup --python-exit-code 1 --python models/keys.py
 blender -b --threads 4 --factory-startup --python-exit-code 1 --python models/gates.py
 blender -b --threads 4 --factory-startup --python-exit-code 1 --python models/collars.py -- --geometry
 blender -b --threads 4 --factory-startup --python-exit-code 1 --python models/collars.py -- --icons

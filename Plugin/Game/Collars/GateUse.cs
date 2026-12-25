@@ -25,7 +25,8 @@ internal static class GateUse
     }
     internal static void Refresh()=>focus?.RefreshHint();
     internal static Press? Pending;
-    internal static int Sign(string? name)=>name switch{"TransferFront"=>-1,"TransferRear"=>1,"ParkLockA"=>-2,"ParkLockB"=>2,"ResumeSpinA"=>-3,"ResumeSpinB"=>3,_=>0};
+    internal static int Sign(string? name)=>name switch{"TransferFront"=>-1,"TransferRear"=>1,"ParkLockA"=>-2,"ParkLockB"=>2,"ResumeSpinA"=>-3,"ResumeSpinB"=>3,
+        _=>0};
     public static void Declare()=>use=Feature.Define("Collar door interaction",f=>{
         PortCollider.DefinePicking(f);
         f.Postfix(typeof(InteractorEntityComponent),"TryCreateUseAction",typeof(GateUse),nameof(Replace));
@@ -42,9 +43,15 @@ internal static class GateUse
     {
         internal int Side=>Sign(ModelDummy.Name);
         Press? last;
-        string Prompt=>Math.Abs(Side)==3?"F · Resume spin":Math.Abs(Side)==2?(port.Ready?"Parked and locked":"F · Park and lock at 0°"):
-            port.Fraction.At(Side)!=0?"F · Close gates":!port.Walk&&port.Fraction!=TransferPose.Shut?"Close opposite gates first":
-            port.Ready?"F · Open gates":"Check power and 0° lock";
+        string Title=>Math.Abs(Side) switch {
+            2=>"Lock",3=>"Spin",_=>Side<0?"Front transfer":"Rear transfer"
+        };
+        string Prompt=>Math.Abs(Side) switch {
+            2=>port.Ready?"Aligned and locked at 0°":"F · Align and lock at 0°",
+            3=>port.Fraction!=TransferPose.Shut?"Close the collar gates first":port.Ready?"F · Resume spin":"Align and lock first",
+            _=>port.Fraction.At(Side)!=0?"F · Close gates":!port.Walk&&port.Fraction!=TransferPose.Shut?"Close opposite gates first":
+                port.Ready?"F · Open gates":"Use LOCK to align and lock"
+        };
         public override IDisposable OnHover(){
             var hint=Entity.GetSession<InGameUI>().CreateInteractionHint("",out _hint);
             SetHintTarget(_hint);
@@ -54,7 +61,7 @@ internal static class GateUse
         }
         protected override void PopulateHint(InteractionHintScreenViewModel hint){
             base.PopulateHint(hint);
-            hint.Title=Math.Abs(Side)>1?"Spin collar":Side<0?"Front transfer":"Rear transfer";
+            hint.Title=Title;
             hint.Text=Prompt;
         }
         internal void RefreshHint(){

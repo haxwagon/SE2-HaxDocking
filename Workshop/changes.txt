@@ -1,1 +1,1 @@
-Adds two extendable passages with flush paintable irises, moves telescoping dock hatches to the moving end and adds interior travel controls. Update the HaxDocking plugin before testing on a copy of your save.
+Adds two telescoping passages with flush paintable irises, moves telescoping dock hatches to the moving end and adds interior travel controls. Update the HaxMechanical plugin before testing on a copy of your save.

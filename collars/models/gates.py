@@ -22,6 +22,27 @@ def geometry(w,h,t,door,lod,lit=False):
         for i in range(k):
             j=(i+1)%k
             tri(i,j,j+k);tri(i,j+k,i+k)
+    if not door:
+        # One watertight skin. Change material along shared edges instead
+        # of stacking thin boxes on top of the sleeve walls.
+        bands=[(0,D),(.030,C),(.044,Y),(.061,D),(.103,G),(.118,D),
+               (.186,G),(.201,D),(.269,G),(.284,D)]
+        if lod:bands=[(0,D)]
+        stops=[(u,mat) for u,mat in bands]+[(t-u,bands[i-1][1]) for i,(u,_) in reversed(list(enumerate(bands))) if i]+[(t,D)]
+        for j,(u,mat) in enumerate(stops):
+            n=len(v)
+            v.extend((a*w/2,t/2-u,b*h/2) for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)])
+            if j==0:
+                f.extend([(0,2,1),(0,3,2)])
+                m.extend([mat]*2)
+            else:
+                for i in range(4):
+                    a=n+i;b=n+(i+1)%4
+                    f.extend([(a-4,b-4,b),(a-4,b,a)])
+                    m.extend([stops[j-1][1]]*2)
+        f.extend([(n,n+1,n+2),(n,n+2,n+3)])
+        m.extend([D]*2)
+        return v,f,m
     box(D,0,0,0,w,h,t-.012 if door and lod<2 else t)
     if lod<2:
         for s in [-1,1]:
@@ -35,12 +56,6 @@ def geometry(w,h,t,door,lod,lit=False):
                         box(L if lit else D,0,d*(h/2-.121),s*(t/2-.0005),w*.52,.032,.001,.008)
                         for j in range(3):
                             box(L,(j-1)*.052,d*(h/2-.168 if h==.5 else .04),s*(t/2-.0006),.033,.019,.001,.003)
-            else:
-                box(C,0,0,s*(t/2-.014),w+.001,h+.001,.027)
-                if not lod:
-                    box(Y,0,0,s*(t/2-.037),w+.002,h+.002,.014)
-                    for j in range(3):
-                        box(G,0,0,s*(.083*j+.03),w+.001,h+.001,.015)
     return v,f,m
 if __name__=='__main__':
     folder.mkdir(exist_ok=True)

@@ -113,8 +113,14 @@ def frame_port(x,v,d):
         plate(dark,x,v,374,374,d-6,d-.3)
         return
     # Recessed two-piece hatch under a machined return and a chamfered safety lip.
-    plate(dark,x,v,488,488,d-35,d-16,58)
-    ring(trim,x,v,[(d-21,492,492),(d-9,492,492),(d-5,474,474),(d-5,452,452),(d-21,452,452)],56)
+    # Keep the port on its original grid centre while narrowing the
+    # backplate on the two axial edges. The yellow socket is unchanged.
+    if side in ('F','B') and v and ring_inset:
+        plate(dark,x,v,488,448,d-35,d-16,58)
+        ring(trim,x,v,[(d-21,492,450),(d-9,492,450),(d-5,474,448),(d-5,452,442),(d-21,452,442)],56)
+    else:
+        plate(dark,x,v,488,488,d-35,d-16,58)
+        ring(trim,x,v,[(d-21,492,492),(d-9,492,492),(d-5,474,474),(d-5,452,452),(d-21,452,452)],56)
     ring(gold,x,v,[(d-18,447,447),(d-5,447,447),(d-.5,438,438),(d-.5,396,396),(d-6,386,386),(d-18,386,386)],44)
     for j in (-1,1):
         plate(grey,x,v+j*94,372,181,d-18,d-11,34)
@@ -135,7 +141,7 @@ def shoulder(sign,reach,outer,detail):
         u=start+(end-start)*t
         z=2979+(finish-2979)*t*t*(3-2*t)-(end-start)*end/finish*(t-1)*t*t
         back=(outer**2-u*u)**.5-215
-        lip=half-2
+        lip=half-ring_inset-2
         for p,h in [(back,-lip),(z,-lip),(z,lip),(back,lip)]:
             pts.append(pos(sign*u,h,p))
     faces=[(0,3,2,1),tuple(range(count*4,count*4+4))]
@@ -171,7 +177,7 @@ def port(center,edge,x=0):
 sizes={'RotorSmall':(750,1000,390,0,430,350,302),
        'RotorMedium':(1500,1500,769,0,819,550,510),
        'RotorFly':(3000,2000,2100,1360,2170,1000,1750),
-       'RotorLarge':(3000,2500,2100,1510,2170,1250,1810)}
+       'RotorLarge':(3000,3000,2100,1510,2170,1250,1810)}
 
 def annulus(m,r,R,a,b,n):
     if r:profile(m,0,0,[(z,circle(rad,n)) for z,rad in [(a,R),(b,R),(b,r),(a,r)]],True)
@@ -203,7 +209,8 @@ def transfer_shell(head,stage,inner,outer,a):
     side='T'
     detail=lod==0 and stage==0
     n=[19,7,5,2,1][lod]
-    w=a-500
+    w=half-500
+    if head:a-=ring_inset
     fly=size=='RotorFly'
     h=500 if fly else 1250
     jamb=1100 if fly else 1350
@@ -229,15 +236,16 @@ def transfer_shell(head,stage,inner,outer,a):
         annulus(white,inner,outer,w,a,16)
         return
     for c in (0,pi):
-        cheek(grey,inner,outer,-a+20,-w-10,jamb,c,n if lod==0 else 3)
-        cheek(dark if not stage else grey,inner,outer-10,-w-23,w+23,jamb,c,n)
+        if lod>=2:cheek(grey,inner,outer,-a+20,-w-10,jamb,c,n if lod==0 else 3)
+        cheek(dark if not stage else grey,inner,outer-10,-w-8,w+8,jamb,c,n)
         if lod<2:
             cheek(white,inner+15,outer,25-w,w-25,jamb+25,c,n)
             cheek(trim,inner-4,inner+30,45-w,w-45,jamb+10,c,n)
-    # Continuous inboard race seals the back edge of both gate pockets.
-    if lod<2:annulus(grey,inner,outer,-a+31,-w,2*n)
+    # Recess both bearing races behind the jamb faces. If a race ends
+    # at +/-w it competes with the socket lining when the doors open.
+    if lod<2:annulus(grey,inner,outer,-a+31,-w-8,2*n)
     for side in ('T',):
-        annulus(grey,inner,outer,w,a-29,2*n)
+        annulus(grey,inner,outer,w+8,a-29,2*n)
         if lod<2:
             if head:annulus(trim,inner+14,inner+62,a-32,a-9,2*n)
             annulus(white,outer-124,outer-12,a-37,a-13,2*n)
@@ -254,7 +262,7 @@ def transfer_shell(head,stage,inner,outer,a):
     # Leave a real bearing clearance between the stationary and moving floors.
     side='L'
     for center,length in ([(2446,1098),(-2446,1098)] if head else [(0,3540 if fly else 3240)]):
-        plate(grey,center,0,length,2*a-70,-floor-66,-floor,9,3)
+        plate(grey,center,0,length,2*a-70+(2*ring_inset if head else 0),-floor-66,-floor,9,3)
         if lod<2:
             for v in (65-w,w-65):
                 plate(gold,center,v,length-32,44,-floor-2,-floor+4,4)
@@ -270,14 +278,14 @@ def transfer_shell(head,stage,inner,outer,a):
             reach=h+500
             for sig in (-1,1):
                 if head:
-                    plate(grey,sig*(reach+h)/2,0,reach-h,2*a,2470,2980,7,4)
-                    plate(grey,0,sig*(w+250),2*h+4,500,2640,2981,4,3)
+                    plate(grey,sig*(reach+h+12)/2,0,reach-h-12,2*a,2470,2980,7,4)
+                    plate(grey,0,sig*(w+256-ring_inset/2),2*h+26,488-ring_inset,2640,2981,4,3)
                     # Fixed socket surrounding the moving sleeve. The returns
                     # continue to the outer gate with a flat bearing seat.
                     plate(trim,sig*(h+78),0,46,2*w+160,2170,2872)
                     plate(grey,0,sig*(w+78),2*h+110,50,2171,2873)
-                    plate(dark,sig*(h+26),0,52,2*w+60,2776,2872)
-                    plate(dark,0,sig*(w+26),2*h,52,2776,2872)
+                    plate(dark,sig*(h+26),0,52,2*w+60,2776,2890)
+                    plate(dark,0,sig*(w+26),2*h,52,2776,2890)
                     shoulder(sig,reach,outer,detail)
                     # Independent elastomer lip, shallow recessed backing.
                     if detail:
@@ -285,8 +293,8 @@ def transfer_shell(head,stage,inner,outer,a):
                         plate(dark,0,sig*(a-18),2*reach-70,34,2977,3000,6)
                         plate(gold,sig*(h+21),0,36,2*w-47,2978,2995,5)
                 else:
-                    plate(trim,sig*(jamb+h)/2,0,jamb-h,2*w+120,1285,1589)
-                    plate(grey,0,sig*(w+55),2*h+2,110,1290,1589)
+                    plate(trim,sig*(jamb+h)/2,0,jamb-h,2*w,1285,1589)
+                    plate(grey,0,sig*(w+55),2*h+2,110,1290,1586)
                 if detail:
                     edge=2760 if head else 1380
                     plate(grey,sig*(h+30),0,65,2*w+60,edge-45,edge,5)
@@ -300,8 +308,8 @@ def transfer_shell(head,stage,inner,outer,a):
         elif lod==0 and stage==0:
             # Recessed two-key motor station. The plugin draws each active key
             # on its own face so only the targeted control lights up.
-            plate(dark,0,w+145,566,235,1281,1372,12)
-            plate(trim,0,w+145,546,212,1276,1285,12)
+            plate(dark,0,w+145,354,252,1281,1372,12)
+            plate(trim,0,w+145,336,242,1279,1285,12)
         if lod<2:
             # Rectangular edges give crew a level deck between the curved races.
             for sign in (-1,1):
@@ -316,7 +324,7 @@ def transfer_shell(head,stage,inner,outer,a):
     side='T'
 
 def end_return(h,a):
-    w=a-500
+    w=half-500
     # Fill the circular bore right up to the four straight aperture edges.
     # Preserve each corner exactly and stay behind the recessed port faces.
     angles=[2*pi*i/(36 if lod==0 else 16) for i in range(36 if lod==0 else 16)]
@@ -330,6 +338,43 @@ def end_return(h,a):
         outer.append(((bore+90)*x,(bore+90)*z))
     profile(grey,0,0,[(a-224,outer),(a-24,outer),(a-24,opening),(a-224,opening)],True,'Bore return')
 
+def crop_disc(left,right,bottom,top,n=40):
+    # Clip the fixed 4.2 m face to each panel or convex bearing segment.
+    loop=circle(2100,n)
+    for axis,value,sign in ((0,left,1),(0,right,-1),(1,bottom,1),(1,top,-1)):
+        old,loop=loop,[]
+        for p,q in zip(old,old[1:]+old[:1]):
+            a=(p[axis]-value)*sign
+            b=(q[axis]-value)*sign
+            if a>=0:loop.append(p)
+            if a*b<0:loop.append(tuple(u+(v-u)*a/(a-b) for u,v in zip(p,q)))
+    return loop
+
+def fixed_face(a):
+    # Continuous load-bearing skin, recessed terminals and conveyor sockets.
+    # All outward polygons land exactly on the mounting plane.
+    def land(x1,x2,z1,z2):
+        p=crop_disc(x1,x2,z1,z2,40 if not lod else 20)
+        if len(p)<3:return
+        if lod:
+            part('Mount',white,[pos(x,z,a) for x,z in p],[tuple(range(len(p)))])
+        else:
+            profile(white,0,0,[(a-25,p),(a,p)],name='Mount')
+    for k in (-1,1):
+        lo,hi=sorted((k*1250,k*1750))
+        land(lo,hi,-2100,-250)
+        land(lo,hi,250,2100)
+        land(*sorted((k*1750,k*2100)),-2100,2100)
+        lo,hi=sorted((k*750,k*1250))
+        land(-1250,-250,lo,hi)
+        land(250,1250,lo,hi)
+        if k==-1 and side=='T':
+            land(-1250,-220,-2100,-1250)
+            land(220,1250,-2100,-1250)
+            land(-220,220,-2100,-terminal-105)
+            land(-220,220,-terminal+105,-1250)
+        else:land(-1250,1250,*sorted((k*1250,k*2100)))
+
 def draw(head,stage):
     global side
     side='T'
@@ -339,6 +384,7 @@ def draw(head,stage):
     inner=hole if head else bore
     if bore:
         transfer_shell(head,stage,inner,outer,a)
+        if head:a-=ring_inset
         if lod>=3 or (stage==1 and lod>=1):return
     elif lod==levels-1:
         if inner:
@@ -415,33 +461,39 @@ def draw(head,stage):
                         arc(glow,bore+29,bore+52,a-18,a-10,t+.031,t+.361,3)
             if not head and bore:
                 side='T'
+                jamb_limit=1100 if size=="RotorFly" else 1350
                 for i in range(12):
                     t=i*pi/6
+                    if min(abs(cos(t)),abs(cos(t+pi/6)))*(bore-12)<jamb_limit:continue
                     arc(white,bore-7,bore+38,-a+78,a-78,t+.009,t+.51,4)
                     arc(trim,bore-12,bore+6,-a+132,a-132,t+.02,t+.073,1)
     if head:
+        # The 2.5 m walk ring takes a centred port. Keep the 2 m fly
+        # ring on its original half-cell pitch.
+        pad=250 if size=='RotorFly' else 0
         for side in (('L','R') if bore else ('L','R','F','B')):
-            plate(grey,250 if bore else 0,0,540,2*a-29,R-156,R-43,38,7)
+            plate(grey,pad,0,540,2*a-29,R-156,R-43,38,7)
             if not frame:
-                if lod==2:plate(gold,250 if bore else 0,250 if bore else 0,400,400,R-67,R-2)
-                else:port(250,R,250) if bore else port(0,R)
+                if lod==2:plate(gold,pad,pad,400,400,R-67,R-2)
+                else:port(pad,R,pad)
             if detail:
                 for s in (-1,1):
                     z=s*(a+244)*.5
-                    plate(white,250 if bore else 0,z,494,a-273,R-64,R-12,16,5)
+                    plate(white,pad,z,494,a-273,R-64,R-12,16,5)
                     for j in range(-4,5):
-                        stripe(dark,(250 if bore else 0)+j*40,z,21,min(97,a-308),R-11,7)
+                        stripe(dark,pad+j*40,z,21,min(97,a-308),R-11,7)
     else:
         if not frame:
             for side in ends:
                 if bore:
                     h=500 if size=='RotorFly' else 1250
-                    w=a-500
+                    w=half-500
                     if lod<2:end_return(h,a)
+                    if lod<2 and size=='RotorLarge':fixed_face(a)
                     for j in (-1,1):
-                        plate(grey,j*(h+250),0,500,2*a,a-225,a-19,5)
-                        plate(grey,0,j*(w+250),2*h+4,500,a-225,a-20,4)
-                        if lod==0:
+                        plate(grey,j*(h+254),0,492,2*half,a-225,a-19,5)
+                        plate(grey,0,j*(w+254),2*h+16,492,a-225,a-20,4)
+                        if lod==0 and size!='RotorLarge':
                             # Flush mounting lands around the recessed 0.5 m sockets.
                             for k in (-1,1):
                                 plate(white,j*(h+250),k*(a+250)/2,498,a-252,a-23,a,3)
@@ -452,10 +504,15 @@ def draw(head,stage):
                             plate(gold,j*(h+21),0,28,2*w-20,a-21,a-8)
                 elif lod==2:plate(gold,0,0,410,410,a-64,a-1)
                 else:
-                    if lod==0 and size=='RotorMedium':
+                    if size=='RotorMedium':
+                        # Square end plates sit wholly outside the rotating band's axial extent.
                         for j in (-1,1):
-                            plate(white,j*490,0,478,480,a-39,a,14)
-                            plate(white,0,j*490,480,478,a-39,a,14)
+                            plate(white,j*500,0,500,1500,a-90,a)
+                            if side=='T' and j==-1:
+                                for k in (-1,1):plate(white,k*235,-500,30,500,a-90,a)
+                                plate(white,0,-682.5,440,135,a-90,a)
+                                plate(white,0,-327.5,440,155,a-90,a)
+                            else:plate(white,0,j*500,500,500,a-90,a)
                     port(0,a)
         side='T'
         if lod<2:
@@ -494,6 +551,9 @@ def colliders(head):
     a=half if head else H/2
     if not inner:
         extrusion(circle(outer,20),a)
+        if size=='RotorMedium':
+            for k in (-1,1):
+                parts.append(([.125]*3,[(-x*.001,y*.001,z*.001) for y in sorted([k*660,k*750]) for x,z in outline(1500,1500,0)]))
         return parts
     if bore and head:
         # Two broad cheeks on either side of each 0.5 m mounting rim.
@@ -504,22 +564,22 @@ def colliders(head):
             for v in (-1,1):
                 xy=[(2164/cos(t),0),(3000,0),(3000,267),(2800,1070),(max(1500,low+500),3000),
                     (low,3000),(low,(2164-low*cos(t))/sin(t))]
-                extrusion([(u*x,v*y) for x,y in xy[::u*v]],a)
+                extrusion([(u*x,v*y) for x,y in xy[::u*v]],a-ring_inset)
                 # Inboard halves ride in PortSpec's live compound with the gates.
                 # Keep this static model below the SDK's seven-hull ceiling.
                 if u<0:continue
                 crown=[(-low,2170),(low,2170),(low,3000),(-low,3000)]
                 parts.append(([.125,.125,.125],[(-x*.001,z*.001,y*.001*v)
-                    for z in sorted([(a-500)*u,a*u]) for x,y in crown[::v]]))
+                    for z in sorted([(a-500)*u,(a-ring_inset)*u]) for x,y in crown[::v]]))
         return parts
     if size=='RotorLarge':
-        # Two cheeks, one on each side of the axial passage, and split
-        # lintels above the radial routes. The other end is in PortSpec.
+        # Two continuous cheeks plus both lintels at BOTH ends. Leave the
+        # radial transfer path open between the two axial bearing plates.
         for sign in (-1,1):
-            xy=[(1350,-1580),(1690,-1220),(1970,-690),(2100,0),(1970,690),(1690,1220),(1350,1580)]
-            extrusion([(sign*x,sign*z) for x,z in xy],a)
-            crown=[(-1350,1510),(1350,1510),(1350,1580),(860,1900),(0,2090),(-860,1900),(-1350,1580)]
-            parts.append(([.125]*3,[(-x*.001*sign,z*.001,y*.001*sign) for z in (750,1250) for x,y in crown]))
+            extrusion(crop_disc(*sorted((1350*sign,2100*sign)),-2100,2100),a)
+            crown=crop_disc(-1350,1350,*sorted((750*sign,2100*sign)))
+            for end in (-1,1):
+                parts.append(([.125]*3,[(-x*.001,y*.001,z*.001) for y in sorted([(a-225)*end,a*end]) for x,z in crown]))
         return parts
     if bore:
         # Two cheeks per side and one bridge per outlet. The sloping inner
@@ -644,6 +704,8 @@ def preview(head):
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 for size in [s for s in args if not s.startswith('-')] or sizes:
     R,H,trunk,bore,hole,half,terminal=sizes[size]
+    # Only the fly-through has a ring nominally as wide as its core.
+    ring_inset=25 if size=='RotorFly' else 0
     for head in (False,True):
         if head and '--core-only' in args:continue
         key=size+('Head' if head else '')

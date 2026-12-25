@@ -216,5 +216,103 @@ Test("large collar extension reserves both deck and ring clearance", () =>
     Require(!SweepClear(sweep, [new(new(1.1, 0, 0.7), new(0.10, 0.10, 0.10))]));
     Require(!SweepClear(sweep, [new(new(0, Walk.FloorY, 0.7), new(0.10, 0.10, 0.10))]));
 });
+Test("walkway carries idle riders without adding a second radial force", () =>
+{
+    foreach(double radius in new[]{3.1,5,8,12,30})
+    foreach(double target in new[]{-12d,-5d,-2d,2d,5d,12d}){
+        double dt=1d/60,body=0;
+        for(int tick=0;tick<900;tick++){
+            double omega=Math.CopySign(Math.Min(Math.Abs(target),tick*dt),target)*Math.PI/30;
+            double deck=radius*omega;
+            var change=HaxCollars.RotorDynamics.RiderDelta(deck-body,dt,false,false);
+            Require(Math.Abs(change)<=6*dt);
+            body+=change;
+            Require(Math.Abs(body-deck)<=.002);
+        }
+        Near(body*body/radius,9.80665*HaxCollars.RotorDynamics.GravityG(radius,target));
+    }
+    Near(HaxCollars.RotorDynamics.RiderDelta(0,.016,false,false),0);
+    Near(HaxCollars.RotorDynamics.RiderDelta(8,.016,true,false),0);
+    Near(HaxCollars.RotorDynamics.RiderDelta(-8,.016,false,true),0);
+    Near(HaxCollars.RotorDynamics.RiderDelta(double.NaN,.016,false,false),0);
+});
+Test("spin uses actual distance from the axle independent of deck shape, direction and axial offset", () =>
+{
+    double w=HaxCollars.RotorDynamics.RpmForGravity(5,1)*Math.PI/30;
+    var a=HaxCollars.RotorDynamics.SpinPull(3,17,4,0,1,0,w);
+    Near(a.X,9.80665*.6); Near(a.Y,0); Near(a.Z,9.80665*.8);
+    var b=HaxCollars.RotorDynamics.SpinPull(3,-41,4,0,-1,0,-2*w);
+    Near(b.X,4*a.X);Near(b.Y,0);Near(b.Z,4*a.Z);
+    var c=HaxCollars.RotorDynamics.SpinPull(2,4,0,1,1,0,1);
+    Near(c.X,-1);Near(c.Y,1);Near(c.Z,0);
+    Require(HaxCollars.RotorDynamics.SpinPull(0,42,0,0,1,0,w)==default);
+    Require(HaxCollars.RotorDynamics.SpinPull(3,42,4,0,1,0,0)==default);
+    Require(HaxCollars.RotorDynamics.SpinPull(3,42,4,0,1,0,double.NaN)==default);
+});
+Test("ordinary open decks, cabins, free space and stationary neighbours", () =>
+{
+    double sky=double.PositiveInfinity;
+    Require(HaxCollars.RotorDynamics.InRoom(.95,sky,sky,sky,sky,sky));
+    Require(HaxCollars.RotorDynamics.InRoom(3,4,7,7,sky,sky));
+    Require(HaxCollars.RotorDynamics.InRoom(sky,sky,2,2,1,1));
+    Require(!HaxCollars.RotorDynamics.InRoom(sky,sky,sky,sky,sky,sky));
+    Require(!HaxCollars.RotorDynamics.InRoom(6,sky,sky,sky,sky,sky));
+    Require(HaxCollars.RotorDynamics.CoRotating(-.4,-.401));
+    Require(!HaxCollars.RotorDynamics.CoRotating(-.4,.4));
+    Require(!HaxCollars.RotorDynamics.CoRotating(.4,0));
+});
+Test("live rpm retarget brakes to zero and accelerates in reverse", () =>
+{
+    double rpm=2;bool stopped=false;
+    for(int i=0;i<80;i++){
+        var next=HaxCollars.RotorDynamics.Next(rpm,-2,60,.08,1);
+        Require(next<=rpm&&rpm-next<=.083334);
+        if(next==0)stopped=true;
+        if(next<0)Require(stopped);
+        rpm=next;
+    }
+    Near(rpm,-2);
+    Require(HaxCollars.RotorDynamics.Next(.0005,-2,60,.08,1)<0);
+});
+Test("small overshoot trims locally after braking in either direction", () =>
+{
+    foreach(int sign in new[]{-1,1}){
+        var park=new HaxCollars.RotorDynamics.Parking();
+        park.Next(-sign*.5,sign*.1,0,.1,1);
+        double angle=sign*.25,rpm=sign*.08;
+        bool locked=false;
+        for(int i=0;i<80;i++){
+            var step=park.Next(angle,rpm,0,.1,1);
+            Require(Math.Abs(angle)<=.3&&Math.Abs(step.Rpm)<=.12);
+            if(step.Lock){locked=true;break;}
+            rpm=step.Rpm;angle+=rpm*.6;
+        }
+        Require(locked&&Math.Abs(angle)<=.1);
+    }
+});
+Test("park in the original direction across zero, braking passes and multiple turns", () =>
+{
+    foreach(double initial in new[]{-30d,-6d,-2d,-.25d,0,.25d,2d,6d,30d})
+    foreach(double start in new[]{0d,.2,10,177,182,355,359.95})
+    foreach(double index in new[]{0d,90d,270d})
+    {
+        var approach=new HaxCollars.RotorDynamics.Parking();
+        double angle=start,rpm=initial;
+        for(int i=0;;i++){
+            if(i>8000)throw new Exception($"Failed to park from {start} at {initial} rpm to {index}°");
+            double dt=i%2==0?.1:.083333;
+            var next=approach.Next(angle,rpm,index,dt,1);
+            Require(next.Rpm*initial>=0);
+            Require(Math.Abs(next.Rpm-rpm)<=dt+1e-6);
+            if(initial!=0)Require(Math.Abs(next.Rpm)<=Math.Abs(initial)+1e-6);
+            if(next.Lock){
+                Require(Math.Abs(Math.IEEERemainder(index-angle,360))<=.1);
+                break;
+            }
+            angle=(angle+6*dt*next.Rpm+360)%360;
+            rpm=next.Rpm;
+        }
+    }
+});
 Console.WriteLine($"{passed}/{total} collar checks passed.");
 return passed == total ? 0 : 1;

@@ -52,13 +52,12 @@ internal static class PortHooks
         f.Prefix(typeof(BlockRenderComponent),"Destroy",typeof(PortHooks),nameof(ReleaseBlock),args:[]);
         f.Postfix(typeof(Scene),"Tick",typeof(PortHooks),nameof(Step),args:[typeof(bool)]);
         f.Prefix(typeof(HingeComponent),"SetLocked",typeof(PortHooks),nameof(KeepLocked),args:[typeof(bool)]);
-        f.Prefix(typeof(PistonComponent),"SetLocked",typeof(PortHooks),nameof(KeepPassageLocked),args:[typeof(bool)]);
     });
     static bool KeepLocked(HingeComponent __instance,bool __0)=>
         __0||!active.TryGetValue(__instance.Entity,out var p)||!p.Busy;
-    static bool KeepPassageLocked(PistonComponent __instance,bool __0)=>
-        __0||!guarded.ContainsKey(__instance.Entity);
-    internal static readonly ConcurrentDictionary<Entity,Port> guarded=new();
+    // A sleeve may serve one transfer at a time. This reservation never
+    // changes the passage motor, its velocity or the player's piston lock.
+    internal static readonly ConcurrentDictionary<Entity,Port> reservations=new();
     internal static string? Request(PowerableBlockComponent b,MotorAction? action){
         bool open=action is MotorAction.Front or MotorAction.Back;
         if(!active.ContainsKey(b.Entity))Added(b);
@@ -74,17 +73,18 @@ internal static class PortHooks
         if(action!=null)p.Expiry=0;
         if(Environment.TickCount64<p.Expiry&&b.Entity.TryGet<HingeComponent>() is {Locked:true})return p.Reason;
         if(!p.Busy)return null;
-        return action!=null?"Close the gates and wait for all sleeves.":p.Status;
+        return action!=null?"Close the collar gates and wait for the sleeves.":p.Status;
     }
     internal static void Added(CubeBlockComponent __instance){
         try{
+            if(Drive.IsCollar(__instance.Definition.Guid))Rider.Bearings.TryAdd(__instance.Entity,0);
             if(__instance is CubeBlockComponent b&&PortSpec.Find(b.Definition.Guid) is {} spec)
                 if(!active.ContainsKey(b.Entity)&&active.TryAdd(b.Entity,new Port(b,spec)))
                     Log.Write($"Collar registered {b.Definition.Guid} · {(b.Entity.Scene==Sessions.Server?.Scene?"server":"client")}");
         }catch(Exception ex){Feature.HookFailed(typeof(PortHooks),nameof(Added),ex);}
     }
     static void Removed(CubeBlockComponent __instance){
-        try{if(active.TryRemove(__instance.Entity,out var drive))drive.Remove();}
+        try{Rider.Bearings.TryRemove(__instance.Entity,out _);if(active.TryRemove(__instance.Entity,out var drive))drive.Remove();}
         catch(Exception ex){Feature.HookFailed(typeof(PortHooks),nameof(Removed),ex);}
     }
     static void ReleaseGrid(GridRenderComponent __instance){
@@ -155,16 +155,17 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
             p.Block.Entity.TryGet<HingeComponent>()?.ConnectedEntity==block.Entity);
     }
     internal string Toggle(int sign){
+        if(Math.Abs(sign) is <1 or >PortSpec.LastKey)return "Unknown collar control.";
         if(Math.Abs(sign)==3){
-            if(Busy)return "Close both gates and wait for the sleeves.";
+            if(Busy)return "Close the collar gates and wait for the sleeves.";
             if(!Locked(out _))return "Park and lock the collar first.";
-            return block is PowerableBlockComponent motor && Drive.FromInside(motor,true)
+            return block is PowerableBlockComponent motor && Drive.FromInside(motor,MotorAction.Spin)
                 ?"Resuming spin…":"Motor unavailable.";
         }
         if(Math.Abs(sign)==2){
-            if(Busy)return "Close both gates before parking.";
+            if(Busy)return "Close the collar gates before parking.";
             if(Locked(out _))return "Parked and locked.";
-            return block is PowerableBlockComponent b&&Drive.FromInside(b,false)?"Parking at 0°…":"Motor unavailable.";
+            return block is PowerableBlockComponent b&&Drive.FromInside(b,MotorAction.Park)?"Parking at 0°…":"Motor unavailable.";
         }
         var route=RouteFor(sign);
         if(!route.Active)return Open(sign);
@@ -181,7 +182,7 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
         internal long Deadline;
         internal string Message="Closed";
         internal void Reset(){
-            if(Entity!=null)PortHooks.guarded.TryRemove(Entity,out _);
+            if(Entity!=null)PortHooks.reservations.TryRemove(Entity,out _);
             Passage=null;Entity=null;Active=Requested=false;Deadline=0;Message="Closed";
         }
     }
@@ -215,9 +216,9 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
             if(!RotorDynamics.DecksAligned(Vector3D.Dot(WorldTransform.TransformDirection(axis,a),WorldTransform.TransformDirection(axis,b))))return false;
         return true;
     }
-    PortSpec Spec=>spec;
-    CubeBlockComponent Block=>block;
-    bool Fits(CubeBlockComponent candidate,int sign){
+    internal PortSpec Spec=>spec;
+    internal CubeBlockComponent Block=>block;
+    internal bool Fits(CubeBlockComponent candidate,int sign){
         if(candidate.IsDestroyed||candidate.Definition.Guid!=spec.Passage||candidate.BuildProgress<1||candidate.Grid!=block.Grid)return false;
         var frame=block.Data.GetWorldTransform();
         var target=candidate.Data.GetWorldTransform();
@@ -227,7 +228,7 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
         var piston=WorldTransform.TransformDirection(new Vector3D(0,1,0),target);
         return (face-baseCentre).Length()<.005&&Vector3D.Dot(axial,piston)>.999999;
     }
-    static bool Complete(PistonComponent p)=>p.IsConnected&&p.Locked&&
+    static bool Complete(PistonComponent p)=>p.IsConnected&&
         p.ConnectedEntity?.TryGet<CubeBlockComponent>() is {IsDestroyed:false,BuildProgress:>=1};
     public string Open(int sign){
         var route=RouteFor(sign);
@@ -253,17 +254,8 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
                 WorldTransform.TransformDirection(new Vector3D(1,0,0),ring.Block.Data.GetWorldTransform()),
                 WorldTransform.TransformDirection(new Vector3D(0,0,1),c.Data.GetWorldTransform())))<.9999)
                 return "Rotate the passage a quarter turn so the tall edges line up.";
-            if(!p.Locked&&p.IsConnected){
-                var server=Sessions.Server;
-                var owner=server?.SessionComponents.Components.OfType<IdentitiesSessionComponent>().FirstOrDefault();
-                var permissions=server?.SessionComponents.Components.OfType<PermissionsSessionComponent>().FirstOrDefault();
-                if(owner==null||permissions==null||!permissions.IsOwner(c.Grid.Entity,owner.LocalIdentity))
-                    return "Lock the passage piston before boarding.";
-                p.SetVelocity(0);
-                p.SetLocked(true);
-            }
-            if(!Complete(p))return "Complete and lock the passage head before boarding.";
-            if(!PortHooks.guarded.TryAdd(p.Entity,this))return "Passage already in use.";
+            if(!Complete(p))return "Connect and finish building the passage head before boarding.";
+            if(!PortHooks.reservations.TryAdd(p.Entity,this))return "Passage already in use.";
             route.Passage=p;route.Entity=c.Entity;
             break;
         }
@@ -319,7 +311,7 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
     }
     const RenderFlags Flags=RenderFlags.Visible|RenderFlags.IsBlockGrid|RenderFlags.ThirdPersonCharacter;
     RootEntity root;
-    readonly List<ModelEntity> parts=new();
+    readonly Dictionary<int,ModelEntity> parts=new();
     RelativeTransform previous;
     TransferPose? drawn;
     public bool Prepare(Session session){
@@ -338,20 +330,30 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
         if(drawn==fraction&&previous.Equals(in pose)&&Nullable.Equals(paint,block.Color)){Glow();return;}
         root=render.RenderRootEntity;
         var contracts=RenderEngineComponent.Instance.RenderContracts;
-        int index=0;
         for(int i=0;i<spec.Count;i++){
-            var model=spec.Parts[i].Model;
+            var piece=spec.Parts[i];
+            // At the end stop the leaf is inside the pocket. Its inner edge
+            // is coplanar with the jamb. Retire only that leaf's renderer.
+            if(piece.Gate&&Transfer.Gates(fraction.At(piece.Side))>=1){
+                if(parts.Remove(i,out var hidden))hidden.Dispose();
+                continue;
+            }
+            var model=piece.Model;
             if(model==Guid.Empty)continue;
-            var offset=spec.Offset(i,fraction);
+            var offset=spec.VisualOffset(i,fraction);
             var transform=pose*new RelativeTransform(offset,Quaternion.Identity);
-            if(index==parts.Count)parts.Add(contracts.CreateModelEntity("Collar gate",new ResourceHandle<ModelAsset>(model),transform,root,Flags));
-            else parts[index].UpdateTransform(transform);
-            index++;
+            if(parts.TryGetValue(i,out var existing))existing.UpdateTransform(transform);
+            else {
+                if(piece.Gate&&piece.Side==lit)model=spec.Lit(piece);
+                var added=contracts.CreateModelEntity("Collar gate",new ResourceHandle<ModelAsset>(model),transform,root,Flags);
+                parts.Add(i,added);
+                if(paint is {} tint)added.SetEntityCustomData(new ColoringCustomData{PrimaryColoringHSV=tint});
+            }
         }
         if(!Nullable.Equals(paint,block.Color)){
             paint=block.Color;
             ColoringCustomData? color=paint is {} hsv?new ColoringCustomData{PrimaryColoringHSV=hsv}:null;
-            foreach(var leaf in parts)leaf.SetEntityCustomData(color);
+            foreach(var leaf in parts.Values)leaf.SetEntityCustomData(color);
         }
         previous=pose;drawn=fraction;Glow();
     }
@@ -359,21 +361,20 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
     void Glow(){
         int side=GateUse.Highlight(block.Entity);
         if(side==lit)return;
-        int index=0;
-        foreach(var p in spec.Parts){
-            if(p.Model==Guid.Empty)continue;
-            if((p.Gate||PortSpec.IsKey(p))&&(p.Side==side||p.Side==lit)){
-                parts[index].UpdateModel(new ResourceHandle<ModelAsset>(p.Side==side?spec.Lit(p):p.Model));
+        static bool Focus(PortSpec.Piece p,int target)=>p.Side==target;
+        foreach(var (index,entity) in parts){
+            var p=spec.Parts[index];
+            if((p.Gate||PortSpec.IsKey(p))&&Focus(p,side)!=Focus(p,lit)){
+                entity.UpdateModel(new ResourceHandle<ModelAsset>(Focus(p,side)?spec.Lit(p):p.Model));
                 ColoringCustomData? data=paint is {} hsv?new ColoringCustomData{PrimaryColoringHSV=hsv}:null;
-                parts[index].SetEntityCustomData(data);
+                entity.SetEntityCustomData(data);
             }
-            index++;
         }
         lit=side;
     }
     public void Release(){
         lit=0;
-        foreach(var p in parts)p.Dispose();
+        foreach(var p in parts.Values)p.Dispose();
         parts.Clear();paint=null;root=default;drawn=null;
     }
 }

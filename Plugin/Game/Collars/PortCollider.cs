@@ -76,13 +76,13 @@ internal sealed class PortCollider
                 var transform=port.block.Data.GetWorldTransform();
                 var segment=new LineD(worldRay.Position,worldRay.Position+worldRay.Direction);
                 var ray=WorldTransform.TransformInv(in segment,in transform);
-                for(int sign=-3;sign<=3;sign++){
+                for(int sign=-PortSpec.LastKey;sign<=PortSpec.LastKey;sign++){
                     if(sign==0)continue;
                     bool key=Math.Abs(sign)>1;
                     double t=key?port.spec.KeyHit(ray.From,ray.To,sign):port.spec.Hit(ray.From,ray.To,sign,port.Fraction.At(sign));
                     if(t>=nearest)continue;
                     // Do not let a ray through the back of the housing select a key.
-                    if(key&&!hits.IsEmpty && hits[0].Fraction<t-.002/Math.Max(.001,worldRay.Direction.Length()))continue;
+                    if((key||port.Fraction.At(sign)*sign>=2)&&!hits.IsEmpty && hits[0].Fraction<t-.002/Math.Max(.001,worldRay.Direction.Length()))continue;
                     // A closer ship, wall or piece of equipment always wins.
                     if(!hits.IsEmpty&&hits[0].Fraction<t&&
                         (hits[0].Body!=grid.Entity.DEntity||

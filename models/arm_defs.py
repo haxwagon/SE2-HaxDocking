@@ -78,9 +78,9 @@ def generate(game):
     vanilla=game/'Vanilla/Assets'
     sdk=vanilla/'Blocks/Pistons/150'
     texts=read(assets/'HaxDocking.loc-texts')
-    texts['HaxDocking_Arms']='HaxMechanical Â· Extendable Passages'
+    texts['HaxDocking_Arms']='HaxMechanical · Telescoping Passages'
     group='CompactArm/CompactArm_Group.def'
-    for base,r,title in [('CompactArm',1,'Fly-through Extendable Passage'),('WalkthroughArm',1.75,'Walk-through Extendable Passage')]:
+    for base,r,title in [('CompactArm',1,'Fly-through Telescoping Passage'),('WalkthroughArm',1.75,'Walk-through Telescoping Passage')]:
         remap={}
         docs={}
         for head in [False,True]:
@@ -98,7 +98,7 @@ def generate(game):
             name='HaxDocking_'+key
             texts[name+'Name']=title+(' Head' if head else '')
             texts[name+'Description']=('Paint the head to match the hull. Press F at the rim or on the iris to open or close it.' if head else
-                'Hollow powered piston with a buildable moving head. 5 m stroke. Stop rotation before transferring crew.')
+                'Telescoping passage with a buildable head and 5 m of travel. Its end hatch operates independently of the paired collar doors.')
             kind=f'{key}/{key}_Kind.def'
             asset(kind,doc('Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder',
                 dict(Guid=uid(kind),Name=name+'Name',Description=name+'Description',OrderingPriority=(1 if r==1 else 2)+2*int(head),

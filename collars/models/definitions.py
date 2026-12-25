@@ -20,7 +20,7 @@ def asset(rel,data=None,items=None):
         {'AssetID':uid(rel or 'Assets'),'InternalItems':items or []}))
 
 sizes={'Small':(1.5,1,.302,'Small Spin Collar'),'Medium':(3,1.5,.51,'Medium Spin Collar'),
-       'Large':(6,2.5,1.81,'Walk-through Spin Collar'),'Fly':(6,2,1.75,'Fly-through Spin Collar')}
+       'Large':(6,3,1.81,'Walk-through Spin Collar'),'Fly':(6,2,1.75,'Fly-through Spin Collar')}
 angles={'Top':(90,0,.70710677,0,.70710677),'Bottom':(-90,0,-.70710677,0,.70710677),
         'Left':(0,90,0,.70710677,.70710677),'Right':(0,-90,0,-.70710677,.70710677),
         'Front':(0,0,0,0,1),'Back':(0,180,0,1,0)}
@@ -38,24 +38,28 @@ def dummies(key,width,height,t,head):
         add('Conveyor'+face+suffix,face,x,y,z,'29d45e5b-2ddf-4ba5-9031-885260550947',(.5,.5,.05))
     if head:
         r=width/2
-        port('Left',-r,.25 if width==6 else 0,.25 if width==6 else 0)
-        port('Right',r,.25 if width==6 else 0,-.25 if width==6 else 0)
+        pad=.25 if key=='RotorFlyHead' else 0
+        port('Left',-r,pad,pad)
+        port('Right',r,pad,-pad)
         if width!=6:
             port('Front',0,0,-r)
             port('Back',0,0,r)
     if width==6:
         # Both pairs use the same cross-shaped port layout.
         half=1.5 if 'Large' in key else .75
-        rim=height/2-.25
+        # Keep the doorway and the ring on the original 2.5 m pitch.
+        # Only the axial mount faces move out on the walk-through core.
+        rim=1.0 if 'Large' in key else .75
         for sign in (-1,1):
             face=('Front' if sign<0 else 'Back') if head else ('Bottom' if sign<0 else 'Top')
             for n,(x,v) in enumerate([(half,0),(-half,0),(0,rim),(0,-rim)]):
                 port(face,x,v if head else sign*height/2,3*sign if head else v,str(n))
         if not head:
             for sign in (-1,1):
-                for name,x in [('ParkLock',-.14),('ResumeSpin',.14)]:
+                for i,name in enumerate(('ParkLock','ResumeSpin')):
+                    x=(.5-i)*.168
                     add(name+('A' if sign<0 else 'B'),'Front' if sign>0 else 'Back',x,rim-.105,sign*1.259,
-                        'b15d441f-88d0-4722-a377-7adfd75579e7',(.234,.196,.042))
+                        'b15d441f-88d0-4722-a377-7adfd75579e7',(.134,.226,.042))
     if not head:
         if width!=6:
             port('Top',0,height/2,0)
@@ -66,7 +70,7 @@ def dummies(key,width,height,t,head):
         for sign,label in [(-1,'Front'),(1,'Rear')]:
             # A fixed jamb target remains operable after the moving leaves clear.
             # The client also uses this terminal type for a live shutter hit.
-            add('Transfer'+label,'Front' if sign<0 else 'Back',0,.41-height/2,sign*(2.995 if head else 1.385),
+            add('Transfer'+label,'Front' if sign<0 else 'Back',0,.41-(rim+.25),sign*(2.995 if head else 1.385),
                 'b15d441f-88d0-4722-a377-7adfd75579e7',(.84,.16,.09))
     return {'$DeltaEncoded':True,'Keys':[uid(key+'/'+d['Name']) for d in a],
         'Changed':[{'Kind':'Insert','Index':i,'Value':d} for i,d in enumerate(a)],'Removed':[]}
@@ -74,7 +78,7 @@ def dummies(key,width,height,t,head):
 def generate(sdk):
     catalog=sdk/'Vanilla/Assets/Blocks/Rotor/250'
     group='RotorSmall/RotorSmall_Group.def'
-    texts={'HaxCollarsGroup':'HaxMechanical Â· Spin Collars'}
+    texts={'HaxCollarsGroup':'HaxMechanical · Spin Collars'}
     for number,(size,(w,h,t,title)) in enumerate(sizes.items()):
         base='Rotor'+size
         defs={}
@@ -96,7 +100,7 @@ def generate(sdk):
             texts[name+'Name']=title+(' Ring' if head else '')
             texts[name+'Description']=('Rotating outer ring. Mount pods on the four radial small ports.' if head else
                 'Build along the fixed axle. The concentric ring drives attached pods. '+(
-                'Fit a matching extendable passage flush to the ring. Align and lock at zero degrees before opening the two gates.' if w==6 else 'Use the axial conveyor for cargo.'))
+                'Fit a matching telescoping passage flush to the ring. Align and lock at zero degrees before opening the two gates.' if w==6 else 'Use the axial conveyor for cargo.'))
             kind=key+'/'+key+'_Kind.def'
             asset(kind,doc('Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder',
                 {'Guid':uid(kind),'Name':name+'Name','Description':name+'Description',

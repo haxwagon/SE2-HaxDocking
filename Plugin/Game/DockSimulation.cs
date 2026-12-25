@@ -71,7 +71,7 @@ internal sealed partial class Instruments
         if(piston.Locked){
             piston.SetVelocity(0);
             piston.SetLocked(false);
-            if(piston.Locked)return; // collar transfer interlock
+            if(piston.Locked)return;
         }
         piston.SetVelocity(cmd.Sign*(speed>.001f?speed:2f));
     }

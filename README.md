@@ -19,17 +19,17 @@ To send a telescoping connector through a HaxBayDoors bay on the same grid, open
 The save records the mode, release inhibit and anchored position. Reloading checks local support before recreating a joint. Removing the supporting terrain releases the foot. Test landing and save recovery on a copy before depending on it.
 
 
-**Space Engineers 2 Â· Single-player preview** Â· [Contribute](CONTRIBUTING.md) Â· [Report a problem](https://github.com/haxwagon/SE2-HaxMechanical/issues) Â· [MIT license](LICENSE)
+**Space Engineers 2 · Single-player preview** · [Contribute](CONTRIBUTING.md) · [Report a problem](https://github.com/haxwagon/SE2-HaxMechanical/issues) · [MIT license](LICENSE)
 
-[Player guide](Workshop/PlayerGuide.md) Â· [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832) Â· [Release checklist](Workshop/Checklist.md)
+[Player guide](Workshop/PlayerGuide.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832) · [Release checklist](Workshop/Checklist.md)
 
 [Feature roadmap and in-game acceptance checks](ROADMAP.md)
 
 Compact and walk-through docks come in fixed and telescoping versions. Compact models accept the standard 1.5 m connector. Walk-through models share a separate connector size. The clear bore is 0.96 m for compact and 2.30 m for walk-through.
 
-[SDK project](Mod/HaxMechanical/HaxMechanical.vrgproj) Â· [Local design gallery](preview.html)
+[SDK project](Mod/HaxMechanical/HaxMechanical.vrgproj) · [Local design gallery](preview.html)
 
-![Compact Â· retracted](models/Hax-DockStowed.png)
+![Compact · retracted](models/Hax-DockStowed.png)
 
 ## Telescoping small connector
 
@@ -53,11 +53,11 @@ The earlier experimental conveyor piston and its separate head have been retired
 
 To regenerate, run `blender -b --factory-startup --python-exit-code 1 --python models/conveyor.py -- "<SDK>/GameData" --preview`, then `node tests/conveyor.cjs` and `./Build-Mod.ps1`.
 
-## Extendable passages
+## Telescoping passages
 
-Choose **HaxMechanical · Extendable Passages** in the G menu. The fly-through frame is 2 m square with a 1 m square opening. The walk-through frame is 2.5 m wide by 3.5 m tall with a 1.5 m by 2.5 m opening. Allow 0.25 m more clearance on every edge when updating an older walk-through build. Back up the world before upgrading. The base and moving head have a 0.5 m mounting rim on all four edges. Each has one port centred on each side wall and one small end port centred on each of the four edges. Both have a 1.5 m barrel, a 0.5 m moving frame and four sleeves for up to 5 m of extension. Use the native piston controls for speed, limits and direction.
+Choose **HaxMechanical · Telescoping Passages** in the G menu. The fly-through frame is 2 m square with a 1 m square opening. The walk-through frame is 2.5 m wide by 3.5 m tall with a 1.5 m by 2.5 m opening. Allow 0.25 m more clearance on every edge when updating an older walk-through build. Back up the world before upgrading. The base and moving head have a 0.5 m mounting rim on all four edges. Each has one port centred on each side wall and one small end port centred on each of the four edges. Both have a 1.5 m barrel, a 0.5 m moving frame and four sleeves for up to 5 m of extension. Use the native piston controls for speed, limits and direction.
 
-Aim at an inside wall panel and press **F** on the upper chevron to extend or the lower chevron to retract. These controls are on both sides of the base and moving head. Each telescoping dock with a hatch has a single horizontal panel. Press **F** on the centre split-door symbol to toggle the iris, on the arrow toward the mating end to extend, or on the arrow toward the ship to retract. Fixed docks have no travel buttons. Passage controls follow the pistonâ€™s travel limits and release its lock unless a collar transfer is in progress. Clear the crossing before moving.
+Aim at an inside wall panel and press **F** on the upper chevron to extend or the lower chevron to retract. These controls are on both sides of the base and moving head. Each telescoping dock with a hatch has a single horizontal panel. Press **F** on the centre split-door symbol to toggle the iris, on the arrow toward the mating end to extend, or on the arrow toward the ship to retract. Fixed docks have no travel buttons. The passage travel buttons follow the piston’s limits and release its lock when you command motion. Collar controls and transfer doors leave the piston lock and speed alone. Clear the crossing before moving.
 
 Build a cabin on the outer face of the moving head, keeping the centre clear. The passage has its own end iris and accepts building blocks. Use a dock for a connector latch. Power and conveyor continuity use the native mechanical connection. Verify both in a test world before loading the passage.
 
@@ -65,7 +65,7 @@ For rotating habitats mount the stationary end flush and centred on a matching c
 
 ## Use the moving end as a lift
 
-Point a telescoping dock or an extendable passage down from the ship. Keep the entire shaft and landing clear. Extend first, stop, then close the iris while the opening is empty. Stand on the inside face and retract slowly. For a first test, use 0.25 m/s in gravity with the jetpack off. Step onto a fixed floor before opening the iris. Check overhead clearance yourself. The drive cannot guarantee protection against crushing.
+Point a telescoping dock or a telescoping passage down from the ship. Keep the entire shaft and landing clear. Extend first, stop, then close the iris while the opening is empty. Stand on the inside face and retract slowly. For a first test, use 0.25 m/s in gravity with the jetpack off. Step onto a fixed floor before opening the iris. Check overhead clearance yourself. The drive cannot guarantee protection against crushing.
 
 The fixed compact dock and its telescoping counterpart both carry their round iris 45.5 mm behind the yellow mating face, measured at the center of the blade stack. Both rectangular passages have a four-leaf iris flush with the moving frame. Paint the passage head to match the hull. Press **F** at the rim or on the closed leaves. The passage requires a working powered base. Its native piston controls travel. The iris has separate controls on the head. These doors do not provide a pressure seal.
 
@@ -73,7 +73,7 @@ The fixed compact dock and its telescoping counterpart both carry their round ir
 
 1. Subscribe to the [HaxMechanical blocks on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859905832). Wait for Steam to finish downloading them.
 2. Enable **HaxMechanical** in Pulsar Modern once [the catalog submission](https://github.com/StarCpt/PluginHub-SE2/pull/65) is merged. Until then the Workshop download supplies the blocks alone. Developers can use the local build instructions in the README.
-3. Launch through Pulsar and activate the Workshop item under **Edit Settings â†’ Mods** on a copy of your world. Leave any local copy of the same block project disabled. Pulsar supplies the plugin code, so leave off the `-plugins:` argument.
+3. Launch through Pulsar and activate the Workshop item under **Edit Settings → Mods** on a copy of your world. Leave any local copy of the same block project disabled. Pulsar supplies the plugin code, so leave off the `-plugins:` argument.
 
 If the plugin reports missing or incomplete blocks, check that Steam finished updating and the item is active in this world, then reload. No placed block is required for this check.
 
@@ -101,7 +101,7 @@ Run `./Test.ps1` for the offline checks. The optional `-Plugin` switch builds th
 
 Extend a powered telescoping dock, stop it partway, then extend fully. Test the outside wall and clear bore separately. During travel and after stopping, both scenes cast a ray across the outer sleeve to check that the physics world can detect it. Look for `Client sleeve contact verified` and `Server sleeve contact verified` in the HaxMechanical log. A missing contact triggers a second check on the next physics step. The dock keeps its collider mounted between operations. Confirm character collision in game as well.
 
-In **G â†’ Movement â†’ Parking**, drag the **Hax Docking** group tile onto one toolbar slot. Select the slot and use **Ctrl+Shift+mouse wheel** to cycle its variants. Individual tiles select a single variant.
+In **G → Movement → Parking**, drag the **Hax Docking** group tile onto one toolbar slot. Select the slot and use **Ctrl+Shift+mouse wheel** to cycle its variants. Individual tiles select a single variant.
 
 Close the game first. Run `./Start-Mod.ps1` for the latest local content build, or `./Start-Mod.ps1 -WithPlugin` to include the prototype. The check-only command above checks local files without launching. Use a disposable creative world. Search the build menu for **Hax** and verify placement, collision, rotation and reload before relying on a block. In-game loading of this separate package is unverified.
 
@@ -113,7 +113,7 @@ Press **Left Alt+C** while aiming at a connector to inspect the conveyor network
 
 Run with `-WithPlugin` or the Hax launcher. Aim at the stationary rim on either face of a fully built dock. **F** operates the hatch and **K** opens the terminal with default bindings. A ray through the open center can miss the frame.
 
-In **Grid â†’ Control Panel**, select one fully built, powered dock on a grid you own. All four variants use the functional block list. Opening the terminal directly on the rim also exposes **Grid â†’ Docking**.
+In **Grid → Control Panel**, select one fully built, powered dock on a grid you own. All four variants use the functional block list. Opening the terminal directly on the rim also exposes **Grid → Docking**.
 
 Select several docks in the Control Panel to use shared controls. Select only telescoping variants to extend or retract them together. Each dock still checks its own locks and limits.
 
@@ -130,11 +130,11 @@ Aim at the frame of a fully built dock within 12 m and press **Left Alt+Insert**
 | Backspace | Stop travel and hatch motion immediately | `stop` |
 | E | Open, close or reverse the hatch | `hatch` |
 
-Fixed docks offer Hatch and Reset. Compact and walk-through telescoping docks allow 0â€“2 m of travel at 0.01â€“2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the blockâ€™s Control Panel, positive velocity extends, negative retracts, and zero stops. Changing a limit past the current extension drives the dock toward the nearest allowed position at the selected speed. Stop or a blockage holds the actual position. Clear the obstruction and command travel again. The motor limits locked travel to 1 m/s. Stop the extension before operating the hatch. Hiding the readout leaves the operation running. Travel can continue in the background while the simulation runs. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
+Fixed docks offer Hatch and Reset. Compact and walk-through telescoping docks allow 0–2 m of travel at 0.01–2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the block’s Control Panel, positive velocity extends, negative retracts, and zero stops. Changing a limit past the current extension drives the dock toward the nearest allowed position at the selected speed. Stop or a blockage holds the actual position. Clear the obstruction and command travel again. The motor limits locked travel to 1 m/s. Stop the extension before operating the hatch. Hiding the readout leaves the operation running. Travel can continue in the background while the simulation runs. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
 
 ## Event controllers
 
-Choose **Block Piston Distance** to monitor extension in metres. For an extendable passage, select the piston base. For a telescoping dock, select the connector itself. The measurement follows actual extension, including a stop partway through travel.
+Choose **Block Piston Distance** to monitor extension in metres. For a telescoping passage, select the piston base. For a telescoping dock, select the connector itself. The measurement follows actual extension, including a stop partway through travel.
 
 The stock passage piston uses **Min Distance** and **Max Distance**. It corrects its position when powered, attached and unlocked. For telescoping docks, set **Minimum length** and **Maximum length** in the Control Panel. Use **Forward** to extend to the maximum, **Backward** to retract to the minimum, or **Stop** to hold. These actions also work on the toolbar. A cycling hatch prevents travel.
 
@@ -159,7 +159,7 @@ Run inspection first. The exporter writes 12 assemblies, four separate closed sh
 
 A retracted dock keeps its original housing and inventory ports throughout the hatch cycle. The iris uses individual blades during motion and a separate shutter model when closed. The telescoping sleeves move independently between end stops. Fully extended poses use an assembled model. The first swap to an uncached model may briefly leave the dock invisible while the game loads it.
 
-For flicker testing, temporary models use SE2â€™s third-person render flag. This removes them from the ray-tracing scene and normal directional shadow cascades, which may change their shadows. The housing keeps its normal flags. The plugin logs housing changes and counts of moving parts under HaxMechanical in the SE2 profile.
+For flicker testing, temporary models use SE2’s third-person render flag. This removes them from the ray-tracing scene and normal directional shadow cascades, which may change their shadows. The housing keeps its normal flags. The plugin logs housing changes and counts of moving parts under HaxMechanical in the SE2 profile.
 
 Keep project and asset IDs stable. Commit the source assets and their metadata together. Generated SDK references, packages and plugin binaries are ignored. The bundled prototype helper code is covered by [Keen's license](licenses/Keen-prototype.txt).
 

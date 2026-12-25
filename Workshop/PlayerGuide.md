@@ -2,7 +2,7 @@
 
 Choose a compact cargo connection or give the crew a wider passage.
 
-**This item includes four docks and two extendable passages with moving heads. Powered hatch movement, telescoping travel and their controls require the separate HaxMechanical plugin. The hatches do not seal atmosphere.**
+**This item includes four docks and two telescoping passages with moving heads. Powered hatch movement, telescoping travel and their controls require the separate HaxMechanical plugin. The hatches do not seal atmosphere.**
 
 ## Install with Pulsar
 
@@ -33,7 +33,7 @@ Close the last two metres between a ship and a berth with the companion plugin. 
 
 ## Use the moving end as a lift
 
-Point a telescoping dock or an extendable passage down from the ship. Keep the entire shaft and landing clear. Extend first, stop, then close the iris while the opening is empty. Stand on the inside face and retract slowly. For a first test, use 0.25 m/s in gravity with the jetpack off. Step onto a fixed floor before opening the iris. Check overhead clearance yourself. The drive cannot guarantee protection against crushing.
+Point a telescoping dock or a telescoping passage down from the ship. Keep the entire shaft and landing clear. Extend first, stop, then close the iris while the opening is empty. Stand on the inside face and retract slowly. For a first test, use 0.25 m/s in gravity with the jetpack off. Step onto a fixed floor before opening the iris. Check overhead clearance yourself. The drive cannot guarantee protection against crushing.
 
 Inside a telescoping dock, face the three-button panel. Press **F** on the middle door symbol to toggle the iris. The arrow toward the ship retracts the dock. The opposite arrow extends it.
 

@@ -21,8 +21,42 @@ def distance(points):
         d=min(d,(a+(b-a)*t).length)
     return d
 
+def check_open_walls(name,points,mesh):
+    # Look from the aisle down both open routes. For each wall sample,
+    # only the nearest visible face should occupy that depth.
+    from mathutils import geometry
+    fly='Fly' in name
+    for axis,extent,other in [(0,.5 if fly else 1.25,.5 if fly else .75),
+                              (1,.5 if fly else .75,.5 if fly else 1.25)]:
+        for sign in (-1,1):
+            direction=Vector((sign,0,0) if axis==0 else (0,sign,0))
+            walls=[]
+            for tri in mesh.loop_triangles:
+                pts=[points[j] for j in tri.vertices]
+                if (pts[1]-pts[0]).cross(pts[2]-pts[0]).dot(direction)>=0:continue
+                if min(p[axis]*sign for p in pts)>extent+.15:continue
+                if max(p[axis]*sign for p in pts)<extent-.15:continue
+                walls.append((pts,min(p.z for p in pts),max(p.z for p in pts)))
+            for end in (-1,1):
+                for i in range(65):
+                    z=end*(1.24+i*.027)
+                    for j in range(9):
+                        origin=Vector((0,0,z))
+                        origin[1-axis]=other*(j-4.027)/4.5
+                        depths=[]
+                        for pts,lo,hi in walls:
+                            if not lo<z<hi:continue
+                            hit=geometry.intersect_ray_tri(*pts,direction,origin,True)
+                            if hit is not None:depths.append(hit.dot(direction))
+                        depths.sort()
+                        if len(depths)>1:
+                            assert depths[1]-depths[0]>.0001,(name,axis,sign,origin,depths)
+    print("PASS open doorway surface depths",name,flush=True)
+
 def validate(name,width,height,head):
     path=sdk.assets/name
+    door_half=.75 if "Large" in name else .5
+    clearance=.25 if "Large" in name else .025
     folder=path/'Geometry'
     bound=read(path/(name+'_Model.partialdef'))['$Value']['Manipulator']
     ports={}
@@ -56,14 +90,34 @@ def validate(name,width,height,head):
             # Both diametric routes remain open through the full depth of the
             # bearing. Allow 10 mm margin per jamb for final motor tolerance.
             edge=(.5 if "Fly" in name else 1.25) if head else (1.1 if "Fly" in name else 1.35)
-            assert min(v.y for v in p)>=height/2-.5001 or max(v.y for v in p)<=.5001-height/2 or min(v.x for v in p)>=edge-.0001 or max(v.x for v in p)<=-edge+.0001,(name,i)
+            assert min(v.y for v in p)>=door_half-.0001 or max(v.y for v in p)<=.0001-door_half or min(v.x for v in p)>=edge-.0001 or max(v.x for v in p)<=-edge+.0001,(name,i)
         clear=min(clear,distance(p[:len(p)//2]))
-        maxradius=max(maxradius,max(math.hypot(v.x,v.z) for v in p))
+        # The medium end plates overhang the ring radially. They sit 110 mm
+        # past its ends, so check the axial gap before excluding them.
+        if name=='RotorMedium' and i>0:
+            assert min(abs(v.y) for v in p)>=.65999 and min(v.y for v in p)*max(v.y for v in p)>0
+            assert all(abs(abs(v.x)-.75)<1e-5 and abs(abs(v.z)-.75)<1e-5 for v in p)
+        else:maxradius=max(maxradius,max(math.hypot(v.x,v.z) for v in p))
         for v in p:
             assert abs(v.x)<width/2+1e-5 and abs(v.y)<height/2+1e-5 and abs(v.z)<width/2+1e-5
-    if not head and width==6:assert clear>=1.099
+        if head:
+            # Rotation about Y leaves this bound invariant for all angles.
+            assert max(abs(v.y) for v in p)<=height/2-clearance+.00001,(name,i,"ring touches next collar")
+        if name=='RotorLarge':
+            # Rectangular axial opening. The 0.75 m half-width only applies
+            # at the ends, while the radial aisle retains its full height.
+            assert (min(v.x for v in p)>=1.34999 or max(v.x for v in p)<=-1.34999 or
+                    ((min(v.y for v in p)>=1.27499 or max(v.y for v in p)<=-1.27499) and
+                     (min(v.z for v in p)>=.74999 or max(v.z for v in p)<=-.74999)))
+    if name=='RotorFly':assert clear>=1.099
+    if name=='RotorLarge':assert abs(clear-.75)<.00001
+    if name=='RotorLargeHead':
+        assert abs(height-2*1.25-.5)<.00001
+        print('PASS 3 m core pitch, 0.5 m clear between centered 2.5 m attachments')
     if not head and width<6:clear=0
     print('Collision',name,len(doc['nodes']),clear,maxradius,flush=True)
+    if name=='RotorMedium':assert len(doc['nodes'])==3
+    if name=='RotorLarge':assert len(doc['nodes'])==6
     for stage,suffix in enumerate(('_Foundation','_Assembly','')):
         model=folder/(name+suffix+'.model')
         assert bound['BuildProgressModels'][stage]['Value']['Model']==asset(model)
@@ -84,8 +138,32 @@ def validate(name,width,height,head):
                 x,y,z=ob.matrix_world@v.co
                 pt=Vector((x,z,-y))-pivot
                 assert all(math.isfinite(q) and abs(q)<n/2+1e-5 for q,n in zip(pt,(width,height,width))),(name,pt)
-                if width==6 and lod<=1:assert abs(pt.x)>=(.495 if "Fly" in name else 1.245) or abs(pt.y)>=height/2-.5201,(name,pt)
+                if width==6 and lod<=1:assert abs(pt.x)>=(.495 if "Fly" in name else 1.245) or abs(pt.y)>=door_half-.0201,(name,pt)
+                if head and width==6:
+                    assert abs(pt.y)<=height/2-clearance+.00001,(name,stage,lod,pt)
                 pts.append(pt)
+            if stage==2 and lod==0 and width==6:check_open_walls(name,pts,mesh)
+            if stage==2 and lod==0 and name in ('RotorMedium','RotorLarge'):
+                # Require a flush mounting surface at each 25 cm grid sample
+                # inside the stationary perimeter except sockets and terminal.
+                from mathutils.bvhtree import BVHTree
+                for sign in (-1,1):
+                    surfaces=[tuple(t.vertices) for t in mesh.polygons if all(abs(pts[i].y-sign*height/2)<.00001 for i in t.vertices)]
+                    tree=BVHTree.FromPolygons(pts,surfaces,all_triangles=True)
+                    count=0
+                    for ix in range(-8,8):
+                        for iz in range(-8,8):
+                            x,z=(ix+.5)*.25,(iz+.5)*.25
+                            if name=='RotorMedium':
+                                if max(abs(x),abs(z))>.75:continue
+                            else:
+                                if math.hypot(x,z)>2.09 or (abs(x)<1.25 and abs(z)<.75):continue
+                            if any(abs(p.x-x)<.25 and abs(p.z-z)<.25 and p.y*sign>0 for p in ports.values()):continue
+                            if sign==1 and abs(x)<.22 and abs(z+(.51 if name=='RotorMedium' else 1.81))<.105:continue
+                            hit=tree.ray_cast(Vector((x,sign*(height/2+.1),z)),Vector((0,-sign,0)))
+                            assert hit[0] is not None,(name,sign,x,z)
+                            count+=1
+                    print('PASS flush mounting samples',name,sign,count)
             uv=mesh.uv_layers.active.data
             for tri in mesh.polygons:
                 assert tri.area>1e-10
@@ -108,7 +186,7 @@ def validate(name,width,height,head):
         print('PASS',name+suffix,numbers,flush=True)
     return clear if head else maxradius
 
-for size,w,h in [('Small',1.5,1),('Medium',3,1.5),('Large',6,2.5),('Fly',6,2)]:
+for size,w,h in [('Small',1.5,1),('Medium',3,1.5),('Large',6,3),('Fly',6,2)]:
     outer=validate('Rotor'+size,w,h,False)
     inner=validate('Rotor'+size+'Head',w,h,True)
     assert inner-outer>.025,(size,outer,inner)

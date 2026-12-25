@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Input;
 using Keen.VRage.Multiplayer.SecureIds;
 
 namespace HaxCollars.Game;
@@ -46,6 +47,8 @@ internal sealed partial class BlockSection
             TerminalRow.Add(panel,caption,box);return box;
         }
         var target=Number("Speed  ·  −60 to +60 rpm","2");
+        bool initialized=false;
+        string? committed=target.Text;
         var drive=new StackPanel();
         panel.Children.Add(drive);
         var park=Number("Park angle  ·  0 to 360°","0");
@@ -56,7 +59,7 @@ internal sealed partial class BlockSection
         var parking=new StackPanel();
         panel.Children.Add(parking);
         var radius=Number("Deck radius  ·  metres","10");
-        panel.Children.Add(Label("Measure from the rotation axis to the floor. Choose a gravity preset to fill in the speed, then select Spin up.",14));
+        panel.Children.Add(Label("Measure from the spin axis to the floor. Gravity presets fill in the speed.",14));
         var gravities=new WrapPanel();
         TerminalRow.Add(panel,"Target gravity",gravities);
         var g=Label("",15);
@@ -64,7 +67,7 @@ internal sealed partial class BlockSection
         var warning=Label("",14);
         warning.Foreground=Brushes.Gold;
         panel.Children.Add(warning);
-        panel.Children.Add(Label("Spin up unlocks the collar. Stop brakes without locking. Park brakes to the chosen angle before locking. Keep native angle limits off.",14));
+        panel.Children.Add(Label("Running motors accept a new speed on Enter or when you leave the field. Negative RPM reverses direction. Spin up starts stopped motors. Park aligns and locks.",14));
         static bool Parse(TextBox box,out double value)=>double.TryParse(box.Text,System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.CurrentCulture,out value)&&double.IsFinite(value);
         void Send(MotorAction op,TextBox? box=null,double min=0,double max=0){
@@ -74,9 +77,24 @@ internal sealed partial class BlockSection
                 warning.Text=$"Enter a number from {min} to {max}.";return;
             }
             warning.Text="";
-            foreach(var member in items)if(member.View.Ready)
-                Interlocked.CompareExchange(ref member.Pending,new Request(op,n,Environment.TickCount64),null);
+            if(box==target)committed=target.Text;
+            foreach(var member in items)if(member.View.Ready){
+                var next=new Request(op,n,Environment.TickCount64);
+                if(op==MotorAction.Retarget){
+                    if(member.View.Driving)Interlocked.CompareExchange(ref member.Pending,next,null);
+                }else Interlocked.Exchange(ref member.Pending,next);
+            }
         }
+        void CommitSpeed(){
+            if(target.Text==committed||!items.Any(x=>x.View.Driving))return;
+            Send(MotorAction.Retarget,target,-60,60);
+        }
+        target.KeyDown+=(_,e)=>{
+            if(e.Key!=Key.Enter)return;
+            Guard(CommitSpeed);
+            e.Handled=true;
+        };
+        target.LostFocus+=(_,_)=>Guard(CommitSpeed);
         Choice? front=null,rear=null;
         Button? board=null;
         if(selected!.All(b=>Drive.Walkthrough(b.VisualsDetailModel!.BlockDefinition!.Guid))){
@@ -86,9 +104,9 @@ internal sealed partial class BlockSection
             var transfer=new StackPanel{Spacing=4};
             front=new Choice(transfer,"Front gates",["Open","Close"],i=>Send(i==0?MotorAction.Front:MotorAction.CloseFront));
             rear=new Choice(transfer,"Rear gates",["Open","Close"],i=>Send(i==0?MotorAction.Back:MotorAction.CloseRear));
-            transfer.Children.Add(Command("Close all gates",()=>Send(MotorAction.Close)));
+            transfer.Children.Add(Command("Close collar gates",()=>Send(MotorAction.Close)));
             panel.Children.Insert(4,transfer);
-            panel.Children.Insert(5,Label(PortSpec.Find(definition)?.Walk==true?"Lock at 0°. Use F on either side independently. Both sides can stay open. Close all gates before spinning.":"Lock at 0°. Open one side at a time. Without a matching piston, the doors close after 15 seconds.",15));
+            panel.Children.Insert(5,Label(PortSpec.Find(definition)?.Walk==true?"Lock at 0°. Use F on either side independently. Both sides can stay open. Close collar gates to spin. The passage iris is independent.":"Lock at 0°. Open one side at a time. Without a matching piston, the doors close after 15 seconds.",15));
         }
         foreach(var desired in new[]{.16,.38,.5,1.0})
             gravities.Children.Add(Command($"{desired:0.##} g",()=>{
@@ -98,6 +116,7 @@ internal sealed partial class BlockSection
                 if(Parse(target,out double old)&&old<0)rpm=-rpm;
                 target.Text=rpm.ToString("0.####",System.Globalization.CultureInfo.CurrentCulture);
                 warning.Text="";
+                CommitSpeed();
             }));
         var motor=new Choice(drive,"Motor",["Spin up","Stop"],i=>{
             if(i==0)Send(MotorAction.Spin,target,-60,60);else Send(MotorAction.Stop);
@@ -107,6 +126,14 @@ internal sealed partial class BlockSection
         });
         update=()=>{
             var v=item.View;
+            if(!initialized&&items.All(m=>m.View.Ready)){
+                initialized=true;
+                if(!target.IsFocused&&target.Text==committed){
+                    var shared=items.All(m=>m.View.SetRpm==v.SetRpm);
+                    target.Watermark=shared?"RPM":"Mixed";
+                    committed=target.Text=shared?v.SetRpm.ToString("0.####",System.Globalization.CultureInfo.CurrentCulture):"";
+                }
+            }
             motor.Show(Common(items,x=>x.View.Driving?0:1));
             parkMode.Show(Common(items,x=>x.View.Locked?0:1));
             front?.Show(Common(items,x=>x.View.Front?0:1));

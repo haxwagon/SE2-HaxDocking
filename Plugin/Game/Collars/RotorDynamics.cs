@@ -41,21 +41,88 @@ internal static class RotorDynamics
         double limit=Math.Sqrt(2*(budget*1000*deltaSeconds*Efficiency+previous)/inertiaKgM2)/RadPerRpm;
         return Math.CopySign(Math.Min(Math.Abs(requestedRpm),limit),requestedRpm);
     }
-    internal static (double Rpm,bool Lock) Next(double currentAngleDeg,double currentRpm,double targetRpm,
-        double? parkAngleDeg,double maxRpm,double deltaSeconds,double maxRpmPerSecond=1)
+    // Project the engineer's displacement onto the plane normal to the
+    // bearing. Travel along the axle contributes no centrifugal acceleration.
+    internal static (double X,double Y,double Z) SpinPull(double x,double y,double z,
+        double ax,double ay,double az,double omega){
+        double norm=ax*ax+ay*ay+az*az;
+        if(!double.IsFinite(x+y+z+norm+omega)||norm<1e-12||Math.Abs(omega)<.002)return default;
+        double along=(x*ax+y*ay+z*az)/norm, k=omega*omega;
+        return ((x-ax*along)*k,(y-ay*along)*k,(z-az*along)*k);
+    }
+
+    internal static bool CoRotating(double motor,double grid)=>
+        double.IsFinite(motor+grid)&&Math.Abs(motor)>=.002&&Math.Abs(grid-motor)<=.15*Math.Abs(motor);
+    internal static bool InRoom(double floor,double ceiling,double left,double right,double front,double back){
+        static int Hits(double a,double b)=>(double.IsFinite(a)?1:0)+(double.IsFinite(b)?1:0);
+        int x=Hits(left,right),y=Hits(front,back),z=Hits(floor,ceiling);
+        return floor<=1.35||x+y+z>=4||(double.IsFinite(floor)&&(x==2||y==2));
+    }
+
+    internal static double RiderDelta(double slip,double seconds,bool walking,bool jumping){
+        if(walking||jumping||!double.IsFinite(slip+seconds)||seconds<=0||Math.Abs(slip)<.002)return 0;
+        return Math.Clamp(slip,-6*seconds,6*seconds);
+    }
+
+    // Commit to one direction and an unwrapped target for the whole park.
+    // Recomputing the shortest angle every tick can reverse the joint at 180°.
+    internal sealed class Parking
     {
-        if(!double.IsFinite(currentAngleDeg+currentRpm+targetRpm+(parkAngleDeg??0)+maxRpm+deltaSeconds+maxRpmPerSecond)
-            ||maxRpm<=0||deltaSeconds<=0||maxRpmPerSecond<=0)return (0,false);
-        double step=maxRpmPerSecond*deltaSeconds;
-        if(parkAngleDeg is double park){
-            double error=Math.IEEERemainder(park-currentAngleDeg,360);
-            if(Math.Abs(error)<=.1&&Math.Abs(currentRpm)<=.01)return (0,true);
-            // One RPM is six degrees per second. Start braking before reaching
-            // the index, leaving one sampling interval for the final stop.
-            double speed=Math.Sqrt(step*step+maxRpmPerSecond*Math.Abs(error)/3)-step;
-            targetRpm=Math.Abs(error)<=.1?0:Math.CopySign(Math.Min(speed,Math.Abs(error)/(6*deltaSeconds)),error);
+        int direction;
+        double lastAngle, remaining, ceiling, rate;
+        bool settling;
+        internal (double Rpm,bool Lock) Next(double angle,double rpm,double index,double dt,double acceleration){
+            if(!double.IsFinite(angle+rpm+index+dt+acceleration)||dt<=0||acceleration<=0)return (0,false);
+            double error=Math.IEEERemainder(index-angle,360);
+            if(Math.Abs(error)<=.1&&Math.Abs(rpm)<=.01)return (0,true);
+            double v=Math.Abs(rpm);
+            if(direction==0){
+                bool moving=v>.01;
+                direction=Math.Sign(moving?rpm:error);
+                ceiling=moving?v:2;
+                remaining=direction*error;
+                // A request just past the mark at creep speed is a local correction.
+                settling=remaining<0&&remaining>=-1&&v<=.15;
+                if(!settling&&remaining<0)remaining+=360;
+                // 6 degrees/s per rpm. Reserve two control samples for latency.
+                double stopping=3*v*v/acceleration+12*v*dt;
+                if(!settling&&remaining<stopping){
+                    if(stopping-remaining<=1&&v<=.15)settling=true;
+                    else remaining+=360*Math.Ceiling((stopping-remaining)/360);
+                }
+                rate=moving?Math.Min(acceleration,3*v*v/Math.Max(.01,remaining-12*v*dt)):acceleration;
+            }else{
+                remaining-=direction*Math.IEEERemainder(angle-lastAngle,360);
+                if(remaining<-.1)settling=true;
+            }
+            lastAngle=angle;
+            if(settling){
+                // Stop before trimming a missed index. Do not choose another lap
+                // or reverse the motor while it is still carrying momentum.
+                if(direction*rpm>.01)return (RotorDynamics.Next(rpm,0,60,dt,acceleration),false);
+                double trim=Math.Sign(error)*Math.Min(.12,Math.Abs(error)/Math.Max(1.8,12*dt));
+                if(Math.Abs(error)<=.075)trim=0;
+                if(Math.Abs(rpm)>.01&&rpm*trim<0)trim=0;
+                return (RotorDynamics.Next(rpm,trim,60,dt,acceleration),false);
+            }
+            // Coast at most at entry speed. Brake to a near stop on the
+            // approach side, then take up the last fraction at creep speed.
+            double braking=Math.Min(acceleration,Math.Max(.01,rate));
+            double step=braking*dt;
+            double limit=Math.Sqrt(step*step+braking*Math.Max(0,remaining-.04)/3)-step;
+            double goal=remaining<=.08?0:Math.Min(ceiling,limit);
+            double along=direction*rpm;
+            return (direction*Math.Max(0,along+Math.Clamp(goal-along,-acceleration*dt,acceleration*dt)),false);
         }
+    }
+    internal static double Next(double currentRpm,double targetRpm,double maxRpm,double deltaSeconds,double maxRpmPerSecond)
+    {
+        if(!double.IsFinite(currentRpm+targetRpm+maxRpm+deltaSeconds+maxRpmPerSecond)
+            ||maxRpm<=0||deltaSeconds<=0||maxRpmPerSecond<=0)return 0;
+        double step=maxRpmPerSecond*deltaSeconds;
         double desired=Math.Clamp(targetRpm,-maxRpm,maxRpm);
-        return (currentRpm+Math.Clamp(desired-currentRpm,-step,step),false);
+        // Treat residual hinge jitter after a zero command as rest.
+        if(currentRpm*desired<0&&Math.Abs(currentRpm)>.001)desired=0;
+        return currentRpm+Math.Clamp(desired-currentRpm,-step,step);
     }
 }

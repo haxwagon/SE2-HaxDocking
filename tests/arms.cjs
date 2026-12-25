@@ -1,7 +1,49 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const collarSources=path.join(__dirname,'../Plugin/Game/Collars');
+for(const file of fs.readdirSync(collarSources).filter(f=>f.endsWith('.cs'))){
+    const source=fs.readFileSync(path.join(collarSources,file),'utf8');
+    assert.doesNotMatch(source,/[\u00c2\u00c3\ufffd]|\u00e2[\u20ac\u2020\u02c6]/u,file+' contains corrupted UTF-8');
+}
+// A transfer holds the hinge, never the independent passage piston.
+const gates=fs.readFileSync(path.join(collarSources,'PortHooks.cs'),'utf8');
+assert.match(gates,/typeof\(HingeComponent\),\s*"SetLocked"/);
+assert.doesNotMatch(gates,/typeof\(PistonComponent\),\s*"SetLocked"|\.(?:SetLocked|SetVelocity)\s*\(|\b(?:p|piston)\.Locked\b/);
+assert.match(gates,/Complete\(PistonComponent p\)=>p\.IsConnected&&\s*p\.ConnectedEntity/);
+for(const file of ['PortHooks.cs','Hooks.cs','GateUse.cs','Controls.cs']){
+    const collar=fs.readFileSync(path.join(collarSources,file),'utf8');
+    assert.doesNotMatch(collar,/\b(?:DockAction|DockMotion|DockPersistence|DockVisual|SetHatch|ToggleHatch)\b/,
+        file+' must not control the separate passage iris');
+}
+console.log('PASS collar gates independent of passage iris and piston lock');
 const root=process.argv[2]||path.join(__dirname,'../Mod/HaxMechanical/Assets');
 const read=name=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8').replace(/^\uFEFF/,''));
 const def=(key,part)=>read(key+'/'+key+'_'+part+'.partialdef').$Value.Manipulator;
+function collisionBoxes(k,part=k){
+    const shape=read(k+'/Geometry/'+part+'_collision.gltf');
+    const buffer=fs.readFileSync(path.join(root,k,'Geometry',shape.buffers[0].uri));
+    return shape.nodes.map(node=>{
+        const a=shape.accessors[shape.meshes[node.mesh].primitives[0].attributes.POSITION];
+        const view=shape.bufferViews[a.bufferView];
+        const corners=Array.from({length:a.count},(_,i)=>[0,1,2].map(d=>buffer.readFloatLE(view.byteOffset+12*i+4*d)));
+        return [0,1,2].map(d=>[Math.min(...corners.map(v=>v[d])),Math.max(...corners.map(v=>v[d]))]);
+    });
+}
+// Collar Y and passage X share the bearing axis. Neither ring rotation
+// nor extension along passage Y changes these projections.
+function span(k,axis,part=k){
+    const ranges=collisionBoxes(k,part).map(box=>box[axis]);
+    return [Math.min(...ranges.map(r=>r[0])),Math.max(...ranges.map(r=>r[1]))];
+}
+const core=span('RotorLarge',1),ring=span('RotorLargeHead',1);
+assert.deepEqual(core,[-1.5,1.5]);
+assert.deepEqual(ring,[-1.25,1.25]);
+const pitch=core[1]-core[0];
+for(const part of ['WalkthroughArm','WalkthroughArmHead','WalkthroughArmS1','WalkthroughArmS2','WalkthroughArmS3','WalkthroughArmS4']){
+    const [left,right]=span(part.endsWith('Head')?part:'WalkthroughArm',0,part);
+    assert.ok(left>=ring[0]&&right<=ring[1],part);
+    assert.ok(pitch+left-right>=.5,part+' lacks axial clearance');
+}
+console.log('PASS 3 m core, 2.5 m ring and adjacent passage clearance at every stroke');
 for(const base of ['CompactArm','WalkthroughArm']){
     const head=base+'Head',stroke=def(base,'Piston'),walls=def(base,'Collider').SubParts.Changed;
     assert.equal(stroke.TopPrefab,def(head,'Server').Guid);
@@ -45,14 +87,7 @@ for(const base of ['CompactArm','WalkthroughArm']){
         }
         const mount=k===head?'Up':'Down';
         assert.ok(def(k,'Block').MountPointGeneratorSettings.Directions.split(', ').includes(mount));
-        const shape=read(k+'/Geometry/'+k+'_collision.gltf');
-        const buffer=fs.readFileSync(path.join(root,k,'Geometry',shape.buffers[0].uri));
-        const walls=shape.nodes.map(node=>{
-            const a=shape.accessors[shape.meshes[node.mesh].primitives[0].attributes.POSITION];
-            const view=shape.bufferViews[a.bufferView];
-            const corners=Array.from({length:a.count},(_,i)=>[0,1,2].map(d=>buffer.readFloatLE(view.byteOffset+12*i+4*d)));
-            return [0,1,2].map(d=>[Math.min(...corners.map(v=>v[d])),Math.max(...corners.map(v=>v[d]))]);
-        });
+        const walls=collisionBoxes(k);
         for(let x=.125-width/2;x<width/2;x+=.25)for(let z=-height/2+.125;z<height/2;z+=.25){
             const expected=Math.abs(x)>width/2-.5||Math.abs(z)>height/2-.5;
             for(const y of [0,length]){
@@ -102,6 +137,13 @@ for(const [crew,passage] of [['RotorFly','CompactArm'],['RotorLarge','Walkthroug
     const points=(k,prefix)=>def(k,'Model').Dummies.Changed.map(d=>d.Value)
         .filter(d=>d.Name.startsWith(prefix)).map(d=>d.Transform.Transform.Position);
     const layout=coords=>coords.map(p=>p.map(v=>v-.125).join(',')).sort();
+    if(crew==='RotorLarge'){
+        for(const [face,sign] of [['Left',-1],['Right',1]]){
+            const p=points(crew+'Head','Conveyor'+face);
+            assert.deepEqual(p,[{X:.125+sign*3,Y:.125,Z:.125}]);
+        }
+        console.log('PASS walk-through ring top and bottom sockets centered in both orientations');
+    }
     const rim=layout(points(passage,'ConveyorEnd').map(p=>[p.Z,p.X]));
     assert.equal(rim.length,4);
     assert.deepEqual(layout(points(passage+'Head','ConveyorEnd').map(p=>[p.Z,p.X])),rim);
@@ -109,11 +151,15 @@ for(const [crew,passage] of [['RotorFly','CompactArm'],['RotorLarge','Walkthroug
         assert.deepEqual(layout(points(crew+'Head','Conveyor'+side).map(p=>[p.X,p.Y])),rim);
     }
     for(const side of ['Top','Bottom']){
+        const face=(side==='Top'?1:-1)*(crew==='RotorLarge'?1.5:1);
+        assert.ok(points(crew,'Conveyor'+side).every(p=>Math.abs(p.Y-.125-face)<1e-6));
         assert.deepEqual(layout(points(crew,'Conveyor'+side).map(p=>[p.X,p.Z])),rim);
     }
+    for(const removed of ['MotorStop','KeyFront','KeyRear','KeyClose'])assert.equal(points(crew,removed).length,0);
     for(const action of ['ParkLock','ResumeSpin']){
         const keys=points(crew,action);
         assert.equal(keys.length,2);
+        assert.ok(keys.every(p=>Math.abs(p.X-.125-(action==='ParkLock'?.084:-.084))<.00001));
         assert.ok(keys.every(p=>Math.abs(Math.abs(p.Z-.125)-1.259)<.00001));
     }
     console.log('PASS',crew,'paired controls and four matching conveyor centres on each outlet');

@@ -32,9 +32,9 @@ using System.Runtime.CompilerServices;
 
 namespace HaxCollars.Game;
 
-internal enum MotorAction {Spin, Park, Stop, Release, Front, Back, Close, CloseFront, CloseRear}
+internal enum MotorAction {Spin, Park, Stop, Release, Front, Back, Close, CloseFront, CloseRear, Retarget}
 internal sealed record Request(MotorAction Operation,double Value,long Sent);
-internal sealed record Reading(string Status, double Angle=0,double Rpm=0,double Goal=0,double Power=0,double Inertia=0,bool Ready=false,double? AxialRpm=null,bool Locked=false,bool Front=false,bool Rear=false,bool Driving=false);
+internal sealed record Reading(string Status, double Angle=0,double Rpm=0,double Goal=0,double Power=0,double Inertia=0,bool Ready=false,double? AxialRpm=null,bool Locked=false,bool Front=false,bool Rear=false,bool Driving=false,double SetRpm=2);
 internal sealed class Selection(EntityId id)
 {
     internal Selection[] Members=[];
@@ -93,13 +93,14 @@ internal sealed class Drive
     ];
     internal static bool IsCollar(Guid id)=>Bases.Contains(id);
     internal static bool Walkthrough(Guid id)=>id==PortSpec.FlyBase||id==new Guid("f63956fb-5cd4-5638-9268-d5075c011478");
-    static Guid MatchingHead(Guid motor)=>motor==PortSpec.FlyBase?PortSpec.FlyHead:motor==new Guid("78349e5e-d3fe-5877-b423-b0b32c8824a9")?
+    internal static Guid MatchingHead(Guid motor)=>motor==PortSpec.FlyBase?PortSpec.FlyHead:motor==new Guid("78349e5e-d3fe-5877-b423-b0b32c8824a9")?
         new("fa913d78-e526-5825-9984-38420436dc65"):motor==new Guid("76770efc-c665-5f2b-b329-4b04b53a9b98")?
         new("b551d1bd-2583-5153-a877-307637cd4f4d"):new("e7e6e166-f390-5565-bc80-6f97e38259cd");
     internal double ExtraKw;
     const double Rad=Math.PI/30;
     double lastAngle, goal;
     double? parking;
+    RotorDynamics.Parking? approach;
     long lastSample;
     float? command;
     bool driving;
@@ -108,13 +109,12 @@ internal sealed class Drive
     // Keep the signed set point when parking. A newly placed collar uses
     // the same initial target as the control panel.
     double spinTarget=2;
-    internal static bool FromInside(PowerableBlockComponent block,bool spin){
+    internal static bool FromInside(PowerableBlockComponent block,MotorAction action){
         if(Hooks.Current is not {} link||block.Entity.Scene!=link.Server.Scene||
            link.Running.Count>=32&&!link.Running.ContainsKey(block))return false;
         var drive=Tracked.GetOrCreateValue(block);
         link.Running[block]=drive;
-        drive.button=spin?new(MotorAction.Spin,drive.spinTarget,Environment.TickCount64):
-            new(MotorAction.Park,0,Environment.TickCount64);
+        drive.button=new(action,action==MotorAction.Spin?drive.spinTarget:0,Environment.TickCount64);
         return true;
     }
     int wait;
@@ -194,7 +194,7 @@ internal sealed class Drive
                         // Sample twice before issuing the first acceleration command.
                         if(drive.lastSample==0){drive.Step(block,hinge,frame,null);continue;}
                         if(resume.Goal!=0)drive.spinTarget=resume.Goal;
-                        drive.goal=resume.Goal;drive.parking=resume.Index;drive.driving=true;
+                        drive.goal=resume.Goal;drive.parking=resume.Index;drive.approach=null;drive.driving=true;
                     }
                     drive.Resume=null;
                 }
@@ -204,7 +204,7 @@ internal sealed class Drive
                 if(show!=null){
                     PortHooks.active.TryGetValue(block.Entity,out var port);
                     show.View=status with{Locked=hinge.Locked,Front=port?.FrontRequested==true,
-                        Rear=port?.RearRequested==true,Driving=drive.driving&&drive.goal!=0};
+                        Rear=port?.RearRequested==true,Driving=drive.driving&&drive.goal!=0,SetRpm=drive.spinTarget};
                 }
             }
             if(!drive.driving&&show==null)link.Running.Remove(block);
@@ -218,7 +218,7 @@ internal sealed class Drive
         block.UpdateConsumedResource();
     }
     void Reset(PowerableBlockComponent block){
-        driving=false;parking=null;command=null;Power(block,0);
+        driving=false;parking=null;approach=null;command=null;Power(block,0);
     }
     // A telescoping habitat is a separate grid. Track each piston branch once,
     // then re-evaluate its moment arm as the cabin moves.
@@ -278,6 +278,11 @@ internal sealed class Drive
             Reset(b);return new("Power offline",angle,speed);
         }
         if(command is {} prior&&(prior!=h.Velocity||h.Locked||h.EnableLocalLimits))Reset(b);
+        // A delayed text edit cannot restart a parked, stopped or disabled motor.
+        if(action is {Operation:MotorAction.Retarget} edit){
+            action=driving&&goal!=0&&!parking.HasValue&&!h.Locked&&!h.EnableLocalLimits
+                ?edit with{Operation=MotorAction.Spin}:null;
+        }
         if(action is {} a&&double.IsFinite(a.Value)){
             if(a.Operation==MotorAction.Release){
                 Reset(b);h.SetVelocity(0);
@@ -287,6 +292,7 @@ internal sealed class Drive
                 if(h.Locked){h.SetVelocity(0);h.SetLocked(false);}
                 goal=a.Operation==MotorAction.Spin?Math.Clamp(a.Value,-60,60):0;
                 if(goal!=0)spinTarget=goal;
+                approach=null;
                 parking=a.Operation==MotorAction.Park?(a.Value%360+360)%360:null;
                 driving=true;command=null;
             }
@@ -309,7 +315,10 @@ internal sealed class Drive
                 Power(b,0);
                 return new("Waiting for moving head physics",angle,speed,Ready:true);
             }
-            var step=RotorDynamics.Next(angle,speed,goal,parking,60,seconds,Math.Min(1,h.Force/inertia/Rad));
+            double acceleration=Math.Min(1,h.Force/inertia/Rad);
+            (double Rpm,bool Lock) step=parking is double index
+                ?(approach??=new()).Next(angle,speed,index,seconds,acceleration)
+                :(RotorDynamics.Next(speed,goal,60,seconds,acceleration),false);
             if(step.Lock){
                 h.SetVelocity(0);h.SetLocked(true);Reset(b);
                 return new("Checking lock…",angle,Ready:true);
