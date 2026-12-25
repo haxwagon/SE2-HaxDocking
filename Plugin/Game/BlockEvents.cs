@@ -28,8 +28,8 @@ internal static class BlockEvents
 {
     static bool Supports(Guid id,Type? type){
         int index=DockVisual.Identify(id);
-        return type==typeof(DoorOpenedParameter)?index>=0||DockUse.Bases.Contains(id):
-            type==typeof(PistonDistanceParameter)&&index is 1 or 3;
+        return type==typeof(DoorOpenedParameter)?index is >=0 and <DockVisual.Small||DockUse.Bases.Contains(id):
+            type==typeof(PistonDistanceParameter)&&DockVisual.HasTravel(index);
     }
     static float Sample(CubeBlockComponent block,Type type){
         var entity=block.Entity;

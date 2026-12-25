@@ -1,10 +1,13 @@
-"""Generate the sealed receiver, nested conveyor tubes and recessed head in Blender."""
+"""Generate the five-port housing, nested sleeves and small connector flange in Blender."""
 import bpy, sys
 from pathlib import Path
 from mathutils import Vector
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import arm_sdk as sdk
-from conveyor_defs import BASE,HEAD,COUNT,offset,generate,assets
+from small_dock import BASE,generate,assets
+COUNT=9
+def offset(i):return .040+.001875*(i-1)
+def width(i):return .438-.036*min(2,i-1)-.028*max(0,i-3)
 P,G,D,Y='PaintedMetalColorable','PaintedMetalGrey','PaintedMetalDarker','PaintedMetalYellow'
 
 # A face frame maps horizontal, vertical, depth to game XYZ. Blender uses Z up.
@@ -16,7 +19,15 @@ def bevel(a,b,c):
     assert 0<c<min(a,b)
     return [(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]
 
+class Section(str):
+    def __new__(cls,material,name):
+        tag=super().__new__(cls,material)
+        tag.section='SmallConveyor_'+name+'_01'
+        return tag
+
 class Mesh:
+    def mark(self,start,name):
+        self.m[start:]=[Section(mat,name) for mat in self.m[start:]]
     def __init__(self):
         self.v,self.f,self.m=[],[],[]
     def data(self):return self.v,self.f,self.m
@@ -92,11 +103,15 @@ def receiver(lod):
         return m.data()
     # A continuous fixed bulkhead behind the retracted shaft.
     m.plate(4,D,0,0,.472,.472,0,.012,.032)
+    start=len(m.f)
     port(m,5,0,0,lod)
+    m.mark(start,'Back')
     for s in range(4):
         w=.462 if s%2==0 else .476
         m.plate(s,D,0,.25,w,.5,0,.231,.238)
+        start=len(m.f)
         port(m,s,.25,.25,lod)
+        m.mark(start,('Top','Left','Bottom','Right')[s])
         for sign in [-1,1]:
             m.plate(s,P,sign*.226,.25,.020,.356,.006,.2385,.249)
             if lod==0:
@@ -113,30 +128,34 @@ def receiver(lod):
 
 def nose(lod):
     m=Mesh()
-    if lod>=2:
-        m.plate(4,P,0,0,.206,.206,0,0,.171)
-        m.plate(4,P,0,0,.438,.438,0,.166,.248)
-        if lod==2:
-            m.ring(4,P,0,[(.247,.376,0),(.25,.376,0),(.25,.33,0),(.247,.33,0)])
-        return m.data()
-    m.plate(4,D,0,0,.178,.178,.021,0,.18)
-    m.plate(4,P,0,0,.206,.206,.026,.14,.172)
+    m.plate(4,D,0,0,.158,.158,.024,0,.18)
     m.layer(4,P,0,0,[(.166,.322,.322,.042),(.184,.434,.434,.059),
-                     (.235,.434,.434,.059),(.239,.425,.425,.057)])
-    port(m,4,0,.25,lod,.892)
+                     (.225,.434,.434,.059),(.232,.415,.415,.057)])
+    # Yellow capture flange with grooved gasket, inner throat and four jaw pads.
+    m.ring(4,Y,0,[(.229,.41,.055),(.245,.41,.055),(.25,.398,.053),
+                  (.25,.342,.072),(.246,.33,.07),(.229,.33,.07)])
+    m.plate(4,D,0,0,.334,.334,.071,.231,.234)
     if lod<2:
-        for s in range(4):
-            m.plate(s,D,0,.21,.266,.032,.008,.216,.218)
+        m.ring(4,G,0,[(.233,.318,.069),(.244,.318,.069),(.244,.257,.066),(.233,.257,.066)])
+        m.ring(4,P,0,[(.233,.249,.073),(.239,.249,.073),(.239,.218,.068),(.233,.218,.068)])
+        for i in (-1,1):
+            for x,y in [(i*.146,0),(0,i*.146)]:
+                m.plate(4,Y,x,y,.03 if x else .084,.084 if x else .03,.005,.241,.248)
+            m.plate(4,G,0,i*.046,.141,.084,.013,.233,.236)
             if not lod:
-                for x in (-.10,.10):
-                    m.plate(s,P,x,.21,.043,.011,.003,.217,.219)
-            m.plate(s,Y,0,.21,.116,.011,.003,.217,.219)
+                for j in (-1,1):
+                    m.plate(4,D,i*.145,j*.145,.021,.021,.005,.241,.249)
+                    m.plate(4,P,i*.145,j*.145,.012,.012,.003,.248,.2495)
+        for side in range(4):
+            m.plate(side,D,0,.205,.266,.032,.008,.216,.218)
+            m.plate(side,Y,0,.205,.116,.011,.003,.217,.219)
+    m.mark(0,'Front')
     return m.data()
 
 def sleeve(i,lod):
     m=Mesh()
-    r=.219-.018*(i-1)
-    w=2*r
+    w=width(i)
+    r=w/2
     if lod:
         m.plate(4,P,0,0,w-.006,w-.006,.034 if lod==1 else 0,0,.359)
         if lod==1:
@@ -146,7 +165,7 @@ def sleeve(i,lod):
             m.plate(4,P,0,0,w,w,0,.30,.323)
         return m.data()
     m.ring(4,G,0,[(0,w-.006,.033),(.34,w-.006,.033),(.356,w,.034),
-                   (.359,w-.006,.033),(.359,w-.028,.029),(0,w-.028,.029)])
+                   (.359,w-.006,.033),(.359,w-.020,.030),(0,w-.020,.030)])
     if lod<2:
         m.ring(4,D,0,[(.307,w-.007,.033),(.311,w+.002,.036),(.337,w+.002,.036),(.337,w-.007,.033)])
         m.ring(4,Y,0,[(.321,w+.001,.036),(.321,w+.004,.037),(.328,w+.004,.037),(.328,w+.001,.036)])
@@ -159,10 +178,6 @@ def sleeve(i,lod):
                     m.plate(side,G,0,.256-j*.022,.035 if j%3 else .059,.005,.001,r-.002,r+.0004)
     return m.data()
 
-# Solid rear slab and four housing walls. Moving grid clears the static rim.
-receiver_boxes=[(0,0,.5,.5,0,.032),(-.2405,0,.019,.5,.032,.5),(.2405,0,.019,.5,.032,.5),
-                (0,-.2405,.462,.019,.032,.5),(0,.2405,.462,.019,.032,.5)]
-head_boxes=[(0,0,.438,.438,.166,.25),(0,0,.206,.206,0,.166)]
 def hulls(boxes):
     return [([.125,.125,.125],[(x-u,y,z+v) for y in (lo,hi) for u,v in bevel(w/2,h/2,0)]) for x,z,w,h,lo,hi in boxes]
 def fractured(boxes,far):
@@ -214,28 +229,91 @@ def render(data,path,res,view=(3,-4,2.7)):
     scene.render.filepath=str(path)
     bpy.ops.render.render(write_still=True)
 
-def assembly(travel):
+def stage(i,lod):
     m=Mesh()
-    m.add(receiver(0),0)
-    for i in range(1,COUNT+1):m.add(sleeve(i,0),offset(i)+min(travel,2*i/COUNT))
-    m.add(nose(0),.25+travel)
+    m.add(sleeve(i,lod),offset(i))
+    if i==COUNT:m.add(nose(lod),.25)
+    if lod==1:m.m=[D if mat==G else mat for mat in m.m]
+    if lod>=2:m.m=[P]*len(m.m)
     return m.data()
 
-generate()
-for key,func,boxes in [(BASE,receiver,receiver_boxes),(HEAD,nose,head_boxes)]:
-    folder=assets/key/'Geometry'
+def assembly(travel,lod=0):
+    m=Mesh()
+    m.add(receiver(lod),0)
+    if travel:
+        for i in range(1,COUNT+1):m.add(stage(i,lod),travel*i/COUNT)
+    elif lod<2:
+        # The retracted flange hides the nested stages in the placement mesh.
+        m.plate(4,D,0,0,.464,.464,.018,.392,.402)
+        m.add(nose(2 if lod else 0),.25)
+    return m.data()
+
+def forward(data,moving=False):
+    # Rotate the receiver from the piston +Y axis to the connector -Z axis.
+    # Runtime stages are relative to the centre of the mating face.
+    v,f,m=data
+    return ([(x-.125,y-.625,-z-.125) if moving else (x,y-.5,-z) for x,z,y in v],f,m)
+
+def build_lights(folder):
+    # A separate emissive lens layer follows the connector lip independently of paint.
+    # Four radial lights remain visible from the side even with the face covered.
+    for key,radius,length,depth,base in [('SmallLamp',.218,.108,.045,.25),('CompactLamp',.646,.232,.034,.75),('WalkLamp',1.184,.32,.032,1.25)]:
+        # Separate housing lights remain visible when the faces are mated.
+        for fixed in (False,True):
+            levels=[]
+            flatOnly=fixed and key=='WalkLamp'
+            for lod in range(1 if flatOnly else 2):
+                m=Mesh()
+                def window(side,x,y,w,h,d0,d1):
+                    if lod or flatOnly:
+                        # Distant lenses only need the outward plane.
+                        i=len(m.v)
+                        for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]:
+                            m.v.append(point(*frame(side,x+u*w/2,y+v*h/2,d1)))
+                        m.f.extend([(i,i+1,i+2),(i,i+2,i+3)])
+                        m.m.extend(['EmissiveOff']*2)
+                    else:m.plate(side,'EmissiveOff',x,y,w,h,.004,d0,d1)
+                for s in range(4):
+                    r=base if fixed else radius
+                    window(s,0,.5-(.011 if fixed else depth),length,.013,r-.011,r+.003)
+                    if not fixed:
+                        inset=.033 if key!='WalkLamp' else .018
+                        x,y=[(0,r-inset),(r-inset,0),(0,inset-r),(inset-r,0)][s]
+                        w,h=(length,.012) if s%2==0 else (.012,length)
+                        window(4,x,y,w,h,.488,.501)
+                levels.append(forward(m.data(),True))
+            sdk.build(folder,key+('Base' if fixed else ''),levels,[],shared_collider=folder/'Stage9_collision.gltf')
+
+if __name__=='__main__':
+    generate(sys.argv[sys.argv.index('--')+1])
+    folder=assets/BASE/'Geometry'
     folder.mkdir(exist_ok=True)
     sdk.metadata(folder)
-    sdk.build(folder,key,[func(i) for i in range(4)],hulls(boxes))
-    sdk.build(folder,key+'Fractured',[fractured(boxes,j) for j in range(2 if key==BASE else 1)],hulls(boxes))
-    icon=assets/key/(key+'_Icon.png')
-    render(assembly(.71) if key==BASE else nose(0),icon,256)
+    cube=hulls([(0,0,.5,.5,-.25,.25)])
+    for key,func in [(BASE,lambda j:assembly(0,j)),('Housing',receiver)]:
+        levels=[]
+        for lod in range(4):
+            v,f,m=forward(func(lod))
+            if lod>=2:m=[P]*len(m)
+            if lod==1:m=[D if mat==G else mat for mat in m]
+            levels.append((v,f,m))
+        sdk.build(folder,key,levels,cube)
+    halves=[(x,0,.25,.5,0,.5) for x in (-.125,.125)]
+    sdk.build(folder,BASE+'Fractured',[forward(fractured(halves,0))],hulls([(x,0,.25,.5,-.25,.25) for x in (-.125,.125)]))
+    for i in range(1,COUNT+1):
+        w=width(i)
+        levels=[forward(stage(i,j),True) for j in range(4 if i in (3,COUNT) else 3)]
+        if i==COUNT:
+            mesh=Mesh()
+            mesh.plate(4,P,0,0,w,w,0,offset(i),.5)
+            levels[-1]=forward(mesh.data(),True)
+        sdk.build(folder,'Stage'+str(i),levels,
+            [([0,0,0],[(x,y,z) for y in (-w/2,w/2) for x,z in [(-w/2,.5-offset(i)),(w/2,.5-offset(i)),(w/2,.141-offset(i)),(-w/2,.141-offset(i))]])])
+    build_lights(folder)
+    icon=assets/BASE/(BASE+'_Icon.png')
+    render(assembly(.71),icon,256)
     sdk.metadata(icon)
-for i in range(1,COUNT+1):
-    w=.438-.036*(i-1)
-    sdk.build(assets/BASE/'Geometry',BASE+'S'+str(i),[sleeve(i,j) for j in range(4 if i==3 else 3)],
-              hulls([(0,0,w,w,0,.359)]))
-if '--preview' in sys.argv:
-    folder=assets.parents[2]/'docs'
-    render(assembly(0),folder/'conveyor-closed.png',640)
-    render(assembly(1.18),folder/'conveyor-extended.png',800,(3,-4,3.3))
+    if '--preview' in sys.argv:
+        folder=assets.parents[2]/'docs'
+        render(assembly(0),folder/'conveyor-closed.png',640)
+        render(assembly(3.0),folder/'conveyor-extended.png',800,(3,-4,3.3))

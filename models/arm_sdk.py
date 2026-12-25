@@ -7,6 +7,7 @@ project=root/'Mod/HaxMechanical/HaxMechanical.vrgproj'
 assets=project.parent/'Assets'
 namespace=uuid.UUID(json.loads(project.read_text(encoding='utf-8-sig'))['$Value']['ProjectID']['Guid'])
 materials={
+ 'EmissiveOff':'d2648963-ef2b-442d-af7b-ee3d79dad677',
  'ClearGlass':'30072ea8-c740-4a4c-8c5c-1276d102d939',
  'EmissiveWhite':'8ffced10-c911-4a5a-921f-075ee31ca2cc',
  'PaintedMetalColorable':'be89c5c3-25ce-42e9-93f9-72ba32c3d8a7',
@@ -66,6 +67,8 @@ def geometry(folder,key,vertices,faces,slots,fractures=4):
     mesh.update()
     obj=bpy.data.objects.new('Fracture_01',mesh)
     bpy.context.collection.objects.link(obj)
+    sections=[getattr(m,'section',None) for m in slots]
+    slots=list(map(str,slots))
     used=sorted(set(slots))
     for name in used:mesh.materials.append(bpy.data.materials.new(name))
     uv=mesh.uv_layers.new(name='UVMap')
@@ -112,6 +115,29 @@ def geometry(folder,key,vertices,faces,slots,fractures=4):
             uv=mesh.uv_layers.new(name='UVMap')
             for face,name in zip(mesh.polygons,(slots[index] for index in indices)):
                 face.material_index=used.index(name)
+                axis=max(range(3),key=lambda i:abs(face.normal[i]))
+                for k in face.loop_indices:
+                    pos=mesh.vertices[mesh.loops[k].vertex_index].co
+                    uv.data[k].uv=(pos[(axis+1)%3],pos[(axis+2)%3])
+    elif any(sections):
+        # Partition existing triangles. Never overlay a second mesh on a port.
+        bpy.data.objects.remove(obj,do_unlink=True)
+        bpy.data.meshes.remove(mesh)
+        for section in dict.fromkeys(sections):
+            indices=[i for i,s in enumerate(sections) if s==section]
+            remap={v:j for j,v in enumerate(sorted({v for i in indices for v in faces[i]}))}
+            tris=[tuple(remap[v] for v in faces[i]) for i in indices]
+            mesh=bpy.data.meshes.new(section or 'Fracture_01')
+            mesh.from_pydata([vertices[v] for v in remap],[],tris)
+            mesh.update()
+            obj=bpy.data.objects.new(mesh.name,mesh)
+            if section:obj['section']=section
+            bpy.context.collection.objects.link(obj)
+            names=sorted({slots[i] for i in indices})
+            for name in names:mesh.materials.append(bpy.data.materials[name])
+            uv=mesh.uv_layers.new(name='UVMap')
+            for face,index in zip(mesh.polygons,indices):
+                face.material_index=names.index(slots[index])
                 axis=max(range(3),key=lambda i:abs(face.normal[i]))
                 for k in face.loop_indices:
                     pos=mesh.vertices[mesh.loops[k].vertex_index].co

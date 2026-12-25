@@ -6,13 +6,13 @@ See the [spin collar guide](collars/README.md) for bearings and transfer gates.
 
 ## Landing on terrain
 
-The four fixed and telescoping connector docks can also park on solid voxel terrain. Use matching local blocks and plugin builds. Select the dock in the Control Panel and look for **Landing lock**. A standard passage or collar has no landing lock.
+The fixed and telescoping connector docks can also park on solid voxel terrain. Use matching local blocks and plugin builds. Select the dock in the Control Panel and look for **Landing lock**. A standard passage or collar has no landing lock.
 
 * **Connector only** is the default. Existing ships keep their original behavior.
 * **Terrain** allows manual locking. Stop extension, close the iris, bring the yellow rim gently against level rock and press **Lock**. A connector in range gets first priority. If it is misaligned, line it up or move clear.
 * **Auto-lock** attempts the same operation automatically. The dock can stay at any stopped extension. A terrain landing needs at least three of four rim contacts within 10 cm, relative speed at most 1.5 m/s and angular speed at most 0.25 rad/s.
 
-**Unlock** releases the dock. Move clear to rearm automatic capture or deliberately press **Lock** again. A terrain lock holds both the iris and extension, with no cargo link. Armor and station decks require a compatible connector. Connected ships can still transfer cargo with hatches open or closed.
+**Unlock** releases the dock. Move clear to rearm automatic capture or deliberately press **Lock** again. A terrain lock keeps the iris shut. You can move a telescoping dock while anchored. Terrain does not carry cargo. Armor and station decks require a compatible connector. Connected ships can still transfer cargo with hatches open or closed.
 
 The save records the mode, release inhibit and anchored position. Reloading checks local support before recreating a joint. Removing the supporting terrain releases the foot. Test landing and save recovery on a copy before depending on it.
 
@@ -29,25 +29,33 @@ Compact and walk-through docks come in fixed and telescoping versions. Compact m
 
 ![Compact Â· retracted](models/Hax-DockStowed.png)
 
-## Extendable Small Conveyor
+## Telescoping small connector
 
-Search for **Extendable Small Conveyor** in G. Place the receiver using one of its five fixed small conveyor faces. The recessed outlet points along the direction of travel. Build a small conveyor, tool or other load onto that outlet. The head moves on its own grid and uses the game's mechanical conveyor link. It has no hatch, crew passage or docking latch.
+In **G**, choose **HaxMechanical Docks** and select **Hax Compact Dock (Telescoping)**. Press **R** to switch to **Hax Small Connector (Telescoping)**. The small size fits a 0.5 m cube when retracted. Its four side faces and rear face each carry a small conveyor port. Point the yellow ring toward the mating connector.
 
-The assembly fits in a **0.5 m cube when retracted**. In the piston Control Panel set the speed and travel limits, then extend up to **2 m** for an overall length of 2.5 m. Leave the swept space clear, including room for anything mounted on the moving head. Six nested sleeves follow the piston. The housing has a fixed rear bulkhead so there is no open path through the cube, even with the head extended or removed. Only the fixed housing is intended to seal a hull.
+Set the speed, travel limits and target in the Control Panel. Extend up to **3 m** (3.5 m overall) and stop before locking. Use a stock 0.5 m connector or another small telescoping connector for inventory transfer. The fixed rear wall stays in place. This size has no hatch or buildable head.
+
+The **Terrain** and **Auto-lock** landing options also work on the small size. A matching connector takes priority over terrain. Ground contact cannot transfer cargo. Aim at the small connector face or a fixed port and press **F** for inventory or **K** for the Control Panel.
+
+### Pulling while locked
+
+Extend, stop and lock. Use **Retract** to pull your ship up to terrain or a station. Between two free ships, both can move. **Extend** pushes the bodies apart. The connector link stays active. The drive caps locked travel at 1 m/s and stops if the joint falls behind or an obstruction blocks travel. If both grids are fixed, release the lock first. A travel command after disconnect cancels residual magnetic attraction.
+
+The rim and housing use SE2's standard connector lights. Idle is dark, ready to align is cyan, alignment flashes amber, ready to lock is white, and connected is green. A disabled connector shows red. Loss of power gives a dim red pulse. Terrain uses the same white and green lights for ready and anchored. Loading an older small connector at its default limit preserves its extension and raises that limit to 3 m. Set the maximum back to 2 m if you need that stop.
 
 | Retracted | Partly extended |
 | --- | --- |
-| <img src="docs/conveyor-closed.png" width="240" alt="Housing and recessed small conveyor outlet"> | <img src="docs/conveyor-extended.png" width="240" alt="Moving head on nested conveyor sleeves"> |
+| <img src="docs/conveyor-closed.png" width="240" alt="Small connector with yellow mating rim"> | <img src="docs/conveyor-extended.png" width="240" alt="Connector on nested sleeves"> |
 
-For a local check, put storage on each grid. Transfer an item at zero, one and two metres, then save at half travel and reload. Check the fixed housing from a closed room with Ship Info at both travel limits. In-game cargo transfer and room sealing still need live verification.
+The earlier experimental conveyor piston and its separate head have been retired. Use a backup if your save contains either block.
 
-To regenerate the models, run `blender -b --factory-startup --python-exit-code 1 --python models/conveyor.py -- --preview`, then `node tests/conveyor.cjs` and `./Build-Mod.ps1`.
+To regenerate, run `blender -b --factory-startup --python-exit-code 1 --python models/conveyor.py -- "<SDK>/GameData" --preview`, then `node tests/conveyor.cjs` and `./Build-Mod.ps1`.
 
 ## Extendable passages
 
 Choose **HaxMechanical Â· Extendable Passages** in the G menu. The fly-through frame is 2 m square with a 1 m square opening. The walk-through frame is 2 m wide by 3 m tall with a 1 m by 2 m opening. The base and moving head have a 0.5 m mounting rim on all four edges. Each has one port centred on each side wall and one small end port centred on each of the four edges. Both have a 1.5 m barrel, a 0.5 m moving frame and four sleeves for up to 5 m of extension. Use the native piston controls for speed, limits and direction.
 
-Aim at an inside wall panel and press **F** on the upper chevron to extend or the lower chevron to retract. These controls are on both sides of the base and moving head. Each telescoping dock has a single horizontal panel. Press **F** on the centre split-door symbol to toggle the iris, on the arrow toward the mating end to extend, or on the arrow toward the ship to retract. Fixed docks have no travel buttons. Passage controls follow the pistonâ€™s travel limits and release its lock unless a collar transfer is in progress. Clear the crossing before moving.
+Aim at an inside wall panel and press **F** on the upper chevron to extend or the lower chevron to retract. These controls are on both sides of the base and moving head. Each telescoping dock with a hatch has a single horizontal panel. Press **F** on the centre split-door symbol to toggle the iris, on the arrow toward the mating end to extend, or on the arrow toward the ship to retract. Fixed docks have no travel buttons. Passage controls follow the pistonâ€™s travel limits and release its lock unless a collar transfer is in progress. Clear the crossing before moving.
 
 Build a cabin on the outer face of the moving head, keeping the centre clear. The passage has its own end iris and accepts building blocks. Use a dock for a connector latch. Power and conveyor continuity use the native mechanical connection. Verify both in a test world before loading the passage.
 
@@ -120,13 +128,13 @@ Aim at the frame of a fully built dock within 12 m and press **Left Alt+Insert**
 | Backspace | Stop travel and hatch motion immediately | `stop` |
 | E | Open, close or reverse the hatch | `hatch` |
 
-Fixed docks offer Hatch and Reset. Telescoping docks allow 0â€“2 m of travel at 0.01â€“2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the blockâ€™s Control Panel, positive velocity extends, negative retracts, and zero stops. Changing a limit past the current extension drives the dock toward the nearest allowed position at the selected speed. Stop or a blockage holds the actual position. Clear the obstruction and command travel again. Alignment and locking hold the extension on either family. Stop the extension before operating the hatch. Hiding the readout leaves the operation running. Travel can continue in the background while the simulation runs. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
+Fixed docks offer Hatch and Reset. Compact and walk-through telescoping docks allow 0â€“2 m of travel at 0.01â€“2.00 m/s. At the default 2 m/s the full stroke takes one second in either direction. In the blockâ€™s Control Panel, positive velocity extends, negative retracts, and zero stops. Changing a limit past the current extension drives the dock toward the nearest allowed position at the selected speed. Stop or a blockage holds the actual position. Clear the obstruction and command travel again. The motor limits locked travel to 1 m/s. Stop the extension before operating the hatch. Hiding the readout leaves the operation running. Travel can continue in the background while the simulation runs. Reset opens and retracts the dock through the normal obstruction checks. The four-dock limit has been removed.
 
 ## Event controllers
 
 Choose **Block Piston Distance** to monitor extension in metres. For an extendable passage, select the piston base. For a telescoping dock, select the connector itself. The measurement follows actual extension, including a stop partway through travel.
 
-The stock passage piston uses **Min Distance** and **Max Distance**. It corrects its position when powered, attached and unlocked. For telescoping docks, set **Minimum length** and **Maximum length** in the Control Panel. Use **Forward** to extend to the maximum, **Backward** to retract to the minimum, or **Stop** to hold. These actions also work on the toolbar. A lock or hatch in motion prevents travel.
+The stock passage piston uses **Min Distance** and **Max Distance**. It corrects its position when powered, attached and unlocked. For telescoping docks, set **Minimum length** and **Maximum length** in the Control Panel. Use **Forward** to extend to the maximum, **Backward** to retract to the minimum, or **Stop** to hold. These actions also work on the toolbar. A cycling hatch prevents travel.
 
 ## Save and reload
 

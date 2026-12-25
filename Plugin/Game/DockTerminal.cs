@@ -100,12 +100,13 @@ internal sealed class DockTerminal(CubeBlockComponent block)
         var driveButtons=new StackPanel{Spacing=5};
         settings.Children.Add(driveButtons);
         var speed=new Adjuster("Velocity",.01,TelescopingArm.MaxSpeed,.01,"m/s");
-        var target=new Adjuster("Target extension",0,2,.05,"m");
-        var lower=new Adjuster("Minimum length",0,2,.05,"m");
-        var upper=new Adjuster("Maximum length",0,2,.05,"m");
+        double stroke=DockVisual.Identify(Block)==DockVisual.Small?SmallDock.MaxStroke:TelescopingArm.MaxStroke;
+        var target=new Adjuster("Target extension",0,stroke,.05,"m");
+        var lower=new Adjuster("Minimum length",0,stroke,.05,"m");
+        var upper=new Adjuster("Maximum length",0,stroke,.05,"m");
         foreach(var range in new[]{target,speed,lower,upper}) settings.Children.Add(range.View);
         body.Children.Add(actions);
-        body.Children.Add(Label("Alignment and lock hold the extension. A closed hatch does not seal the room.",15));
+        body.Children.Add(Label("Travel while locked moves the attached grids.",15));
         bool loaded=false;
         void Button(Panel host,string caption,DockAction action)=>
             host.Children.Add(BlockSection.Command(caption,()=>terminal.Run(()=>Send(action))));
@@ -117,14 +118,14 @@ internal sealed class DockTerminal(CubeBlockComponent block)
         var travel=new BlockSection.Choice(driveButtons,"Travel",["Extend","Stop","Retract"],
             i=>Send(i==0?DockAction.Extend:i==1?DockAction.Stop:DockAction.Retract));
         Button(driveButtons,"Move to target",DockAction.Apply);
-        var hatch=new BlockSection.Choice(body,"Hatch",["Open","Hold","Close"],
+        var hatch=DockVisual.Identify(Block)==DockVisual.Small?null:new BlockSection.Choice(body,"Hatch",["Open","Hold","Close"],
             i=>Send(i==0?DockAction.Open:i==1?DockAction.Stop:DockAction.Close));
         Button(actions,"Reset",DockAction.Reset);
         settings.IsVisible=false;
         var timer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(125)};
         timer.Tick+=(_,_)=>terminal.Run(()=>{
             var snapshot=Status;
-            live.Text=snapshot.Text;travel.Show(snapshot.TravelMode);hatch.Show(snapshot.HatchMode);
+            live.Text=snapshot.Text;travel.Show(snapshot.TravelMode);hatch?.Show(snapshot.HatchMode);
             if(loaded || snapshot.Settings is not {} s || Volatile.Read(ref Request)!=null)return;
             loaded=true;
             settings.IsVisible=s.Max>0 || s.Speed>0;
@@ -203,20 +204,20 @@ internal sealed partial class Instruments
             }
             dock.ReturnHome=false;
             if(request.Action is DockAction.Lock or DockAction.Unlock or DockAction.ConnectorOnly or DockAction.Manual or DockAction.Automatic){
-                if(dock.Index<4)dock.Landing.Send(request.Action);
+                if(DockVisual.IsConnector(dock.Index))dock.Landing.Send(request.Action);
             }
             else if(request.Action==DockAction.Stop)rig.Stop();
             else if(request.Action is DockAction.Hatch or DockAction.Open or DockAction.Close)
             {
                 if(dock.Landing.Held){Alert("Release terrain lock first.");return;}
+                if(!dock.HasHatch)return;
                 if(!rig.SetHatch(request.Action==DockAction.Hatch?!rig.Closing:request.Action==DockAction.Close))
                 {Alert("Stop the extension before operating the hatch.");return;}
             }
             else if(rig.Telescoping)
             {
-                if(locked){Alert("Unlock the connector before moving the passage.");return;}
-                if(rig.Cycling){Alert("Stop the hatch before moving the passage.");return;}
-                if(!(request.Min>=0 && request.Min<=request.Max && request.Max<=TelescopingArm.MaxStroke))
+                if(rig.Cycling){Alert("Stop the hatch before moving the dock.");return;}
+                if(!(request.Min>=0 && request.Min<=request.Max && request.Max<=rig.Stroke))
                 {Alert("Minimum length must be at or below maximum length.");return;}
                 if(request.Min!=rig.Minimum||request.Max!=rig.Maximum)
                     rig.SetLimits(request.Min,request.Max);
@@ -225,13 +226,14 @@ internal sealed partial class Instruments
                 if(request.Action!=DockAction.Configure)
                     rig.Go(request.Action switch { DockAction.Extend=>rig.Maximum,DockAction.Retract=>rig.Minimum,
                         DockAction.Reverse=>rig.Velocity>0 || (!rig.Moving && rig.Position>rig.Minimum) ? rig.Minimum:rig.Maximum,
-                        _=>dock.Setpoint },locked);
+                        _=>dock.Setpoint },false);
             }
         }
-        var travel=rig.Telescoping?$"{rig.Position:F2} m   {rig.Velocity:+0.00;-0.00;0.00} m/s":"Fixed";
-        string text=$"{dock.Family}    {travel}    Hatch {1-rig.Closed:P0} open"+(locked?"    Locked":"");
+        var velocity=locked?Math.Clamp(rig.Velocity,-DockMotion.LockedSpeed,DockMotion.LockedSpeed):rig.Velocity;
+        var travel=rig.Telescoping?$"{rig.Position:F2} m   {velocity:+0.00;-0.00;0.00} m/s":"Fixed";
+        string text=$"{dock.Family}    {travel}"+(dock.HasHatch?$"    Hatch {1-rig.Closed:P0} open":"")+(locked?"    Locked":"");
         if(dock.Fault!="")text+="    "+dock.Fault;
         link.Status=new(text,new(DockAction.Apply,dock.Setpoint,rig.Telescoping?rig.Speed:0,rig.Minimum,rig.Maximum),
-            rig.Position,rig.Velocity,rig.Closing,locked,rig.Closed,dock.Landing.Mode,dock.Landing.Held,dock.Landing.Message,rig.Cycling);
+            rig.Position,velocity,rig.Closing,locked,rig.Closed,dock.Landing.Mode,dock.Landing.Held,dock.Landing.Message,rig.Cycling);
     }
 }

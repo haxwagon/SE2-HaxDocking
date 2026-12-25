@@ -1,0 +1,92 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "883135b2-6270-41c1-a656-f0fd35276470",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "00402a24-d32f-5433-b40b-b9eaa69cd4d0",
+      "Components": {
+        "$DeltaEncoded": true,
+        "Keys": [
+          "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+          "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+          "a1687822-b4c2-4bcb-961e-3e44fae3221d",
+          "d358358e-30b3-484a-b8b8-2e5568c7298b",
+          "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
+          "72e2ef60-d699-48a2-9959-4e246eecdacc",
+          "24f8dfe2-6b3f-4764-a9db-6e4383dcae5d",
+          "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+          "a5c6ffb9-0fd1-446f-9cca-55be35350dbc",
+          "7cc3fa45-bb6b-4257-ac47-39c67aad958d",
+          "2f0bdcd9-210a-466c-b820-f92b542a205d",
+          "cc675a8c-a563-4188-821a-21f267a0ff91",
+          "2ad131ce-3177-4617-9531-b746c2e7c32e",
+          "32744f09-a9e8-5bd0-97bd-4581735dfb5f"
+        ],
+        "Changed": [
+          {
+            "Kind": "Update",
+            "Index": 3,
+            "Value": {
+              "Definition": "5c2a3679-9210-5467-9dec-591086f1a144"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 4,
+            "Value": {
+              "Definition": "d7f0dd33-dead-5f56-bcbe-4c1fa28926a0"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 5,
+            "Value": {
+              "Definition": "8f9b413a-c6f8-4253-b884-54deedb8cfbc"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 7,
+            "Value": {
+              "Definition": "ded1ac78-c9e2-596a-8001-9cfac9264f14"
+            }
+          },
+          {
+            "Kind": "Update",
+            "Index": 9,
+            "Value": {
+              "Definition": "cea9e94c-d3f5-473e-9371-8f6f0614113b"
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 12,
+            "Value": {
+              "Definition": "45a7c174-6713-4804-8d79-96d87b3d89be",
+              "Type": "Game2:Keen.Game2.Client.WorldObjects.CubeBlocks.MechanicalBlocks.MechanicalBlockIndicatorComponent"
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 13,
+            "Value": {
+              "Definition": null,
+              "Type": "VRage:Keen.VRage.Physics.Components.SharedMotionPhysicsConstraintComponent"
+            }
+          }
+        ],
+        "Removed": [
+          "2ad131ce-3177-4617-9531-b746c2e7c32e"
+        ]
+      }
+    },
+    "DefinitionType": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinition",
+    "PriorityOverride": false
+  }
+}

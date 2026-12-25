@@ -28,6 +28,8 @@ internal sealed class TerrainLatch
     static readonly ConditionalWeakTable<Entity,TerrainLatch> registered=new();
     internal LandingMode Mode {get;private set;}
     internal bool Held=>ground!=null || restoring;
+    internal bool Attached=>ground!=null;
+    internal bool Ready=>ready;
     internal bool Active=>Mode!=0 || Held || pending!=0 || command!=0;
     internal string Message {get;private set;}="";
     Entity? ground,source,clientGround;
@@ -107,11 +109,11 @@ internal sealed class TerrainLatch
         if(world==null || !world.HasBody(grid.DEntity) || grid.TryGet<GridPhysicsComponent>() is not {} body ||
             ((IPhysicsMotionProvider)body).Motion!=BodyArgs.Motion.Dynamic)return null;
         var pose=block.Data.GetWorldTransform();
-        bool wide=dock.Index>=2;
-        var face=new Vector3D(.125,.125,(wide?-.625:-.375)-dock.Drive.Position);
+        bool wide=dock.Index is 2 or 3;
+        var face=new Vector3D(.125,.125,DockVisual.FaceZ(dock.Index)-dock.Drive.Position);
         var centre=WorldTransform.Transform(face,pose);
         var axis=WorldTransform.Transform(face+Vector3D.Forward,pose)-centre;
-        double radius=wide?1.19:.625;
+        double radius=dock.HasHatch?(wide?1.19:.625):.19;
         Entity? voxel=null;
         int supported=0;
         for(int i=0;i<5;i++){
@@ -157,9 +159,16 @@ internal sealed class TerrainLatch
         Message=message;
     }
 
+    static bool TryAttach(SharedMotionPhysicsConstraintComponent slot,Entity entity,Entity rock){
+        if(!slot.TryAddConstraint(rock.DEntity))return false;
+        if(entity.TryGet<CubeBlockComponent>() is {} block && DockVisual.HasTravel(DockVisual.Identify(block)) &&
+            !DockJoint.Find(entity,out _)){slot.ClearConstraints();return false;}
+        return true;
+    }
+
     internal void Client(Session session,DockVisual dock)
     {
-        if(dock.Index>=4 || !Instruments.Valid(session,dock.Block))return;
+        if(!DockVisual.IsConnector(dock.Index) || !Instruments.Valid(session,dock.Block))return;
         var entity=dock.Block.Entity;
         if(clientGround==null && ground==null)return;
         var slot=entity.TryGet<SharedMotionPhysicsConstraintComponent>();
@@ -174,7 +183,7 @@ internal sealed class TerrainLatch
         clientGround=null;
         if(slot.Count!=0)return;
         var local=Probe(session,dock.Block,dock,true,out _,out _);
-        if(local!=null && slot.TryAddConstraint(local.DEntity)){
+        if(local!=null && TryAttach(slot,entity,local)){
             clientGround=local;
             registered.AddOrUpdate(entity,this);
         }
@@ -199,7 +208,7 @@ internal sealed class TerrainLatch
         bool power=block is PowerableBlockComponent {Functional:true,Enabled:true,Supplied:true};
         var drive=dock.Drive;
         bool stopped=!drive.Moving && !drive.Cycling && !dock.ReturnHome;
-        bool shut=drive.Closed==1;
+        bool shut=!dock.HasHatch || drive.Closed==1;
         var slot=entity.TryGet<SharedMotionPhysicsConstraintComponent>();
         if(action==DockAction.ConnectorOnly){
             if(Held){Message="Unlock terrain first";return;}
@@ -228,19 +237,19 @@ internal sealed class TerrainLatch
         if(ground!=null){
             if(linked || source!=block.Grid.Entity || slot?.Count!=1 || !session.Scene.IsEntityAlive(ground.DEntity) ||
                 block is not PowerableBlockComponent {Functional:true}){
-                Release(entity,"Support lost");return;
+                drive.Stop();Release(entity,"Support lost");return;
             }
-            if(!stopped || !shut){drive.Stop();dock.ReturnHome=false;}
+            if(!shut || drive.Cycling){drive.Stop();dock.ReturnHome=false;}
             site=block.Data.GetWorldTransform().Position;
             if(--scan>0)return;
             scan=10;
             if(Probe(session,block,dock,true,out _,out _)==ground)miss=0;
-            else if(++miss>=3)Release(entity,"Terrain contact lost");
+            else if(++miss>=3){drive.Stop();Release(entity,"Terrain contact lost");}
             return;
         }
         bool request=signal>0 || action==DockAction.Lock;
         if(linked){restoring=ready=false;Message="Connector locked";return;}
-        if(!stopped || !power && !restoring){
+        if(!restoring && (!stopped || !power)){
             ready=false;
             Message=!stopped?"Stop travel before locking":"Power the dock";
             return;
@@ -256,13 +265,13 @@ internal sealed class TerrainLatch
         if(inhibit && !candidate && !blocked && !touching)inhibit=false;
         ready=rock!=null && !inhibit && shut;
         if(restoring && rock==null){
-            if(candidate || ++wait>=30)Release(entity,"Saved terrain contact unavailable");
+            if(candidate || ++wait>=30){drive.Stop();Release(entity,"Saved terrain contact unavailable");}
             return;
         }
         if(restoring && (block.Data.GetWorldTransform().Position-site).Length()>.20){
-            Release(entity,"Saved landing position changed");return;
+            drive.Stop();Release(entity,"Saved landing position changed");return;
         }
-        var choice=LandingRule.Decide(Mode,false,false,request||restoring,false,candidate,stopped,shut,inhibit,rock!=null);
+        var choice=LandingRule.Decide(Mode,false,false,request||restoring,false,candidate,stopped||restoring,shut,inhibit,rock!=null);
         if(choice==LandingDecision.Connector){
             ownRequest=true;
             try{connector.RequestConnect();}finally{ownRequest=false;}
@@ -275,7 +284,7 @@ internal sealed class TerrainLatch
                 touching?"Level the rim and slow down":"No terrain contact";
             return;
         }
-        if(slot.Count!=0 || !slot.TryAddConstraint(rock.DEntity)){Message="Terrain lock unavailable";return;}
+        if(slot.Count!=0 || !TryAttach(slot,entity,rock)){Message="Terrain lock unavailable";return;}
         ground=rock;source=block.Grid.Entity;
         site=block.Data.GetWorldTransform().Position;
         restoring=inhibit=ready=false;

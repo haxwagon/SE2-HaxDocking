@@ -1,0 +1,17 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PlacementDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "2298b48a-b1ec-5a47-b04f-100ced27ad55",
+    "BestSnapSize": 2,
+    "SizeGroup": "254cdfd1-5bbb-470c-b240-1810df783408",
+    "AllowSquareSnapping": true,
+    "AlignWithMountPoints": false,
+    "MaxInVoxelRatio": 0.5,
+    "SnapAlignment": 0
+  }
+}

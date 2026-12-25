@@ -61,7 +61,7 @@ internal static class DockToolbar
         try{
             if(feature.On&&Sessions.Server is {} s&&block.Scene==s.Scene&&s.Scene.IsCurrentThreadDCS()&&
                 s.Scene.IsEntityAlive(block.DEntity)&&block.TryGet<CubeBlockComponent>() is {BuildProgress:>=1} b&&
-                DockVisual.Identify(b) is 1 or 3&&Instruments.Valid(s,b)&&Instruments.Authorized(s,b)&&
+                DockVisual.HasTravel(DockVisual.Identify(b))&&Instruments.Valid(s,b)&&Instruments.Authorized(s,b)&&
                 __instance.MethodName is "Extend" or "Retract" or "Stop"){
                 int sign=__instance.MethodName switch{"Extend"=>1,"Retract"=>-1,_=>0};
                 Orders.GetOrCreateValue(s.Scene)[block]=new(sign,Environment.TickCount64+5000);
@@ -84,7 +84,7 @@ internal sealed partial class Instruments
             var entity=item.Key;
             // Only remove the exact order read. A newer stop supersedes it.
             if(item.Value.Expiry<Environment.TickCount64||!server.Scene.IsEntityAlive(entity.DEntity)||
-                entity.TryGet<CubeBlockComponent>() is not {} b||DockVisual.Identify(b) is not (1 or 3)||
+                entity.TryGet<CubeBlockComponent>() is not {} b||!DockVisual.HasTravel(DockVisual.Identify(b))||
                 !Valid(server,b)||!Authorized(server,b)){
                 orders.TryRemove(item);
                 continue;
@@ -101,14 +101,14 @@ internal sealed partial class Instruments
             if(client.Scene!=Session.Scene||!Session.Scene.IsEntityAlive(client.DEntity)||
                 client.TryGet<CubeBlockComponent>() is not {} b||!Valid(b)||b.BuildProgress<1)continue;
             int index=DockVisual.Identify(b);
-            if(index is not (1 or 3))continue;
+            if(!DockVisual.HasTravel(index))continue;
             var dock=docks.Find(d=>d.Block==b);
             if(dock==null)docks.Add(dock=new DockVisual(b,index){ServerEntity=cmd.Server,Paired=true});
             if(dock.Retiring)continue;
             var rig=dock.Drive;
             dock.ReturnHome=false;
             if(cmd.Order==0)rig.Stop();
-            else rig.Go(cmd.Order>0?rig.Maximum:rig.Minimum,dock.Locked);
+            else rig.Go(cmd.Order>0?rig.Maximum:rig.Minimum,false);
         }
         clientOrders.Clear();
     }

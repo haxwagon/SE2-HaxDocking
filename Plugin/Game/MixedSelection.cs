@@ -52,7 +52,7 @@ internal sealed partial class BlockSection
             var claims=peers.SelectMany(p=>p.Item2).ToHashSet();
             var stock=all.Where(b=>!claims.Contains(b)).ToArray();
             bool first=peers.FirstOrDefault()==contribution;
-            bool doors=stock.All(b=>Has(b,"DoorBlockDetailModel"));
+            bool doors=own.All(b=>DockVisual.Identify(b.VisualsDetailModel!.BlockDefinition!.Guid)!=DockVisual.Small)&&stock.All(b=>Has(b,"DoorBlockDetailModel"));
             bool piston=!doors&&peers.Length==1&&CanReverse()&&stock.All(b=>Has(b,"PistonBlockDetailModel"));
             int next=doors?(stock.Length==0?3:1):piston?2:0;
             if(!first||next==0){slot.IsVisible=false;return;}

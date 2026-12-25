@@ -20,6 +20,31 @@ namespace HaxMechanical.Game;
 internal static class DockUse
 {
     static Feature use=null!;
+    internal const string Front="SmallConveyor_Front_01";
+    static volatile WeakReference<FaceAction>? face;
+    internal static HighlightProperties? FaceHighlight(CubeBlockComponent block)
+    {
+        if(face==null || !face.TryGetTarget(out var action) || action.Entity!=block.Entity || !action.Active)return null;
+        var effect=action.Definition.HighlightEffect;
+        return effect==null ? new HighlightProperties(new ColorSRGB(100,225,255),0)
+            : new HighlightProperties(effect.Color,effect.StrobePeriod);
+    }
+    // Inherit the stock inventory, control panel, deposit and hint behavior.
+    sealed class FaceAction(UseConveyorAction src)
+        :UseConveyorAction(src.ModelDummy,src.Entity,src.Interactor,src.Definition)
+    {
+        internal bool Active=>_hint!=null;
+        public override IDisposable OnHover(){
+            if(ModelDummy.Scale.Z>.2f)return base.OnHover();
+            // The original block now renders the housing. Only highlight the
+            // moving crown, while keeping the stock hint and input context.
+            var lifetime=Entity.GetSession<InGameUI>().CreateInteractionHint("",out _hint);
+            SetHintTarget(_hint);
+            PopulateHint(_hint);
+            face=new(this);
+            return new Disposable(()=>{_hint=null;lifetime?.Dispose();});
+        }
+    }
     static volatile WeakReference<HatchAction>? hover;
     internal static HighlightProperties? Highlight(CubeBlockComponent block)
     {
@@ -40,6 +65,11 @@ internal static class DockUse
 
     static void ReplaceCore(ref UseAction? __result)
     {
+        if(__result is UseConveyorAction pad && pad.ModelDummy.Name==Front &&
+            pad.Entity.TryGet<CubeBlockComponent>() is {} small && DockVisual.Identify(small)==DockVisual.Small){
+            __result=new FaceAction(pad);
+            return;
+        }
         if(__result is UseTerminalAction button&&button.ModelDummy.Name is "HaxExtendLeft" or "HaxExtendRight" or "HaxRetractLeft" or "HaxRetractRight"&&
            button.Entity.TryGet<CubeBlockComponent>() is {} b&&Sessions.Server!=null&&
            (DockVisual.Identify(b) is 1 or 3||Passage(b))){
@@ -124,6 +154,7 @@ internal sealed partial class Instruments
     {
         if(pendingHatch is not {} p)return;
         pendingHatch=null;
+        if(DockVisual.Identify(p.Block)==DockVisual.Small)return;
         if(!focused || now-p.Time>500 || !Valid(p.Block) || p.Block.BuildProgress<1)return;
         var dock=docks.Find(d=>d.Block==p.Block);
         if(dock==null){

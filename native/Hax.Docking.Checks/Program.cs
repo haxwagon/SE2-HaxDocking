@@ -891,5 +891,94 @@ Test("terrain settings, held state and departure inhibit survive a dock save",()
         Require(!(original with{Landing=LandingMode.Manual,Anchored=true,Closed=.9}).Valid(i%2==1));
     }
 });
+Test("Small connector crown, sleeves and lock point stay coupled over the full stroke",()=>{
+    for(int mm=0;mm<=3000;mm++){
+        float travel=mm*.001f;
+        float lip=0;
+        for(int i=1;i<=SmallDock.Stages;i++){
+            float delta=SmallDock.Ratio(i)*travel;
+            Require(SmallDock.Back(i)-delta>=lip-.00001f);
+            lip=SmallDock.Front(i)-delta;
+            Require(lip>=-travel);
+        }
+        Require(Math.Abs(lip-(SmallDock.CrownBack-travel))<.0001f);
+        Require(Math.Abs(SmallDock.FaceZ-travel-(-.125-mm/1000d))<.00001);
+    }
+});
+Test("Small dock stores travel limits and terrain lock without a hatch",()=>{
+    var drive=new DockMotion(true,true);
+    Require(drive.Maximum==3 && !drive.SetHatch(true));
+    drive.SetLimits(.1,2.8);
+    Require(drive.Go(2.5,false));
+    while(drive.Moving)Require(drive.TryAdvance(1d/60,false,_=>true));
+    Require(!drive.Go(0,true));
+    var state=DockSave.Capture(drive,2.5,false) with{Landing=LandingMode.Automatic,Anchored=true,Site=(3,4,5)};
+    var text=state.Write("Small",SmallDock.Variant);
+    Require(DockSave.TryRead(text,SmallDock.Variant,out var saved)&&saved==state);
+    Require(!DockSave.TryRead(text,1,out _));
+    Require(!(state with{Closed=1}).Valid(true,true));
+    var restored=new DockMotion(true,true);
+    restored.Restore(saved);
+    Require(restored.Position==2.5&&restored.Minimum==.1&&restored.Maximum==2.8);
+});
+Test("Upgrade only the old small connector limit without changing its physical position",()=>{
+    var drive=new DockMotion(true);
+    Require(drive.Maximum==2);
+    Require(drive.Go(2,false));
+    for(int i=0;i<120;i++)drive.Advance(1d/60,false);
+    var state=DockSave.Capture(drive,2,false);
+    var text=state.Write("",SmallDock.Variant);
+    Require(DockSave.TryRead(text,SmallDock.Variant,out var limited)&&limited==state);
+    var split=text.LastIndexOf(':')+1;
+    var bytes=Convert.FromBase64String(text[split..]);
+    bytes[1]&=127;
+    var old=text[..split]+Convert.ToBase64String(bytes);
+    Require(DockSave.TryRead(old,SmallDock.Variant,out var upgraded));
+    Require(upgraded.Maximum==3 && upgraded.Setpoint==3 && upgraded.Extension==2 && upgraded.Target==2);
+    var small=new DockMotion(true,true);
+    small.Restore(upgraded);
+    Require(!small.Moving && small.Go(3,false));
+    while(small.Moving)small.TryAdvance(1d/60,false,p=>p.Extension<2.7);
+    Require(small.Position>2 && small.Position<2.7);
+    Require(small.Go(3,false));
+    while(small.Moving)small.Advance(1d/60,false);
+    Require(small.Position==3);
+    Require(!DockSave.Capture(small,3,false).Valid(true));
+});
+Test("Face interaction tracks the small head and rejects the rear, corners and shorter rays",()=>{
+    for(int i=1;i<=3000;i++){
+        double d=i/1000d;
+        double t=SmallDock.FaceHit(.1,0,-4,.1,0,0,d);
+        Require(Math.Abs(-4+4*t-(SmallDock.FaceZ-d))<1e-8);
+        Require(!double.IsFinite(SmallDock.FaceHit(.21,.21,-4,.21,.21,0,d)));
+        Require(!double.IsFinite(SmallDock.FaceHit(0,0,0,0,0,-4,d)));
+        Require(!double.IsFinite(SmallDock.FaceHit(0,0,-4,0,0,-d-.2,d)));
+    }
+});
+Test("Powered locked travel respects stops, motor speed and obstructions",()=>{
+    foreach(bool small in new[]{false,true}){
+        var rig=new DockMotion(true,small);
+        rig.SetSpeed(2);
+        Require(rig.Go(rig.Stroke,false));
+        Require(rig.TryAdvance(.1,false,_=>true,attached:true) && rig.Position==.1);
+        rig.SetLimits(.05,rig.Stroke);
+        Require(rig.Go(0,false));
+        Require(rig.TryAdvance(.1,false,_=>true,attached:true) && rig.Position==.05);
+        Require(rig.Go(rig.Stroke,false));
+        Require(!rig.TryAdvance(.1,false,_=>false,attached:true) && !rig.Moving && rig.Position==.05);
+        Require(rig.Go(.2,false) && rig.TryAdvance(.1,false,_=>true));
+    }
+    Require(DockMotion.Following(-.5,-.49) && !DockMotion.Following(.5,.47));
+    Require(!DockMotion.Following(double.NaN,0));
+});
+Test("Anchored motion can restore without changing the contact pose",()=>{
+    var rig=new DockMotion(true,true);
+    Require(rig.Go(3,false)&&rig.TryAdvance(.1,false,_=>true,true));
+    Require(rig.Go(0,false));
+    var record=DockSave.Capture(rig,3,false) with {Landing=LandingMode.Manual,Anchored=true,Site=(1,2,3)};
+    Require(DockSave.TryRead(record.Write("",6),6,out var saved)&&saved==record);
+    var copy=new DockMotion(true,true);copy.Restore(saved);
+    Require(copy.Position==.1 && copy.Target==0 && copy.Moving);
+});
 Console.WriteLine($"{passed}/{total} docking checks passed.");
 return passed == total ? 0 : 1;

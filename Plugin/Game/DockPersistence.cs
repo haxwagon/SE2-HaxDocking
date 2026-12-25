@@ -22,12 +22,13 @@ internal static class DockPersistence
     static readonly Guid[] Compositions=[
         new("19fc1723-ce6c-8a07-94c7-bae1c3db9c78"),new("4ac36dae-8991-8991-91ee-097a70257fd2"),
         new("a1b22bd9-6b4e-8420-ac13-24c0cece69ed"),new("c1295dac-f18c-82da-9c03-8870220a03f6"),
-        new("9cbe80e0-a8f6-5c04-acf2-7b17bfea05b4"),new("7e23d6bd-ce71-5f29-a3f6-6a35e68736f9")];
+        new("9cbe80e0-a8f6-5c04-acf2-7b17bfea05b4"),new("7e23d6bd-ce71-5f29-a3f6-6a35e68736f9"),
+        new("eee6409e-1aa7-57de-83f9-a3b48b1dbcd9")];
 
     // The serializer can run on workers. Publish immutable snapshots and
     // never acquire the simulation lock or visit scene objects while saving.
     internal sealed record Copy(int Variant,DockSave State);
-    internal static bool HasTravel(Guid composition)=>composition==Compositions[1]||composition==Compositions[3]||
+    internal static bool HasTravel(Guid composition)=>composition==Compositions[1]||composition==Compositions[3]||composition==Compositions[DockVisual.Small]||
         composition==new Guid("ea9af0c2-f6ca-818d-9ce3-a610a3042e05")||
         composition==new Guid("cac5bacd-5fe1-882c-a44a-5f67ce934ea4");
     static readonly ConditionalWeakTable<Entity,Copy> snapshots=new();
@@ -84,13 +85,13 @@ internal static class DockPersistence
     {
         var state=dock.Landing.Save(DockSave.Capture(dock.Drive,dock.Setpoint,dock.ReturnHome));
         if(snapshots.TryGetValue(serverBlock,out var last) && last.State==state)return;
-        if(state.Valid(dock.Drive.Telescoping))snapshots.AddOrUpdate(serverBlock,new(dock.Index,state));
+        if(state.Valid(dock.Drive.Telescoping,!dock.HasHatch))snapshots.AddOrUpdate(serverBlock,new(dock.Index,state));
     }
 
     internal static void ResetIncomplete(Entity entity,int index)
     {
-        var slide=index is 1 or 3;
-        snapshots.AddOrUpdate(entity,new(index,DockSave.Capture(new DockMotion(slide),slide?2:0,false)));
+        var slide=DockVisual.HasTravel(index);
+        snapshots.AddOrUpdate(entity,new(index,DockSave.Capture(new DockMotion(slide,index==DockVisual.Small),DockVisual.TravelLimit(index),false)));
     }
 
     internal static bool Read(Entity entity,out Copy? copy)=>snapshots.TryGetValue(entity,out copy);
@@ -150,7 +151,7 @@ internal sealed partial class Instruments
                 if(pose!=default){
                     if(block.Grid.Entity.TryGet<GridPhysicsComponent>()==null)continue;
                     if(item.Shape is not {Alive:true})
-                        item.Shape=DockCollider.Mount(server,block,item.Copy.Variant,Rig(DockVisual.RigIndex(item.Copy.Variant)));
+                        item.Shape=DockCollider.Mount(server,block,item.Copy.Variant,item.Copy.Variant==DockVisual.Small?null:Rig(DockVisual.RigIndex(item.Copy.Variant)));
                     // Recreate an already accepted pose. Subsequent motion
                     // goes through the normal obstruction and power checks.
                     if(!item.Shape.Move(pose,false))continue;

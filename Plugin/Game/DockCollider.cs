@@ -40,6 +40,7 @@ internal sealed class DockCollider
     static PropertyInfo? pivot;
     internal static void Define(Feature f)
     {
+        DockJoint.Define(f);
         registry=f.NeedField(typeof(GridPhysicsComponent),"_blockToIds");
         gridCollider=f.NeedField(typeof(GridPhysicsComponent),"_sparseCollider");
         invalidate=f.NeedMethod("Keen.VRage.Physics.Havok.Colliders.Large.LargeSimdTreeGridShape","MarkBoundsDirty",args:[]);
@@ -91,6 +92,19 @@ internal sealed class DockCollider
             var segment=new LineD(worldRay.Position,worldRay.Position+worldRay.Direction);
             var local=WorldTransform.TransformInv(in segment,in parent);
             var a=local.From;var b=local.To;
+            if(dock.variant==DockVisual.Small){
+                // A native front interaction is attached to the retracted mesh. Move
+                // only its picking volume. A nearer grid or character still wins.
+                double t=SmallDock.FaceHit(a.X-.125,a.Y-.125,a.Z,b.X-.125,b.Y-.125,b.Z,state.Extension);
+                if(picking && t<nearest && (t<=firstHit ||
+                    hits.Length>0 && hits[0].Body==grid.Entity.DEntity && HasLeaf(hits[0].SubCollider) &&
+                    dock.body.TryGetEntityFromSubCollider(hits[0].SubCollider)==entry.Key &&
+                    dock.body.TryGetBlockSubColliderKey(hits[0].SubCollider) is {} key && HasLeaf(key) &&
+                    dock.compound.GetLocalColliderIndex(key)==dock.ids[^1])){
+                    target=dock;nearest=t;front=true;hits=hits[..0];
+                }
+                continue;
+            }
             bool wide=dock.face.Z<-.5;
             double plane=state.IrisPlane(dock.variant);
             var from=dock.Head?a.Y:a.Z;
@@ -148,6 +162,15 @@ internal sealed class DockCollider
     ModelDummy? frontTarget,backTarget;
     ModelDummy? ShutterTarget(bool front)
     {
+        if(variant==DockVisual.Small){
+            frontTarget??=block.Entity.TryGet<ModelComponent>()?.Definition.Dummies
+                .FirstOrDefault(d=>d.Name==DockUse.Front)?.DeepClone();
+            if(frontTarget==null)return null;
+            frontTarget.Transform=new RelativeTransformWithEulerHint(
+                new Vector3(.125f,.125f,(float)(SmallDock.FaceZ-pose.Extension+.04)),Quaternion.Identity);
+            frontTarget.Scale=new Vector3(.482f,.482f,.10f);
+            return frontTarget;
+        }
         // Keep a stable identity for the interactor's cached action. Never move
         // the shared front/back rim dummies used for closing an open dock.
         ref var cached=ref (front?ref frontTarget:ref backTarget);
@@ -212,7 +235,7 @@ internal sealed class DockCollider
     readonly IPhysics world;
     readonly ConnectorComponent? connector;
     readonly int variant;
-    bool Head=>variant>=4;
+    bool Head=>variant is 4 or 5;
     sealed record OriginalPivot(Matrix Home);
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ConnectorComponent,OriginalPivot> homes=new();
     internal static void PreparePivot(ConnectorComponent connector,double extension)
@@ -243,17 +266,20 @@ internal sealed class DockCollider
     internal string Blocker { get; private set; }="Dock collision unavailable";
     bool direct;
     internal bool Alive=>bound && !disposed;
-    internal bool Captured=>connector!=null && (connector.IsConnected || connector.ConnectedEntity!=null ||
-        block.Entity.TryGet<MechanicalBlockCounterpartAlignmentComponent>() is {} alignment &&
-        ((int)alignment.CurrentStatus & 6)!=0);
+    internal bool Captured=>connector?.IsConnected==true;
+    internal void ReleaseAttraction(){
+        if(connector is {IsConnected:false,ConnectedEntity:null} &&
+            block.Entity.TryGet<MechanicalBlockCounterpartAlignmentComponent>() is {} alignment &&
+            ((int)alignment.CurrentStatus & 2)!=0)alignment.RequestStopAligning();
+    }
 
     bool Registered()=>registry!.GetValue(body) is Dictionary<Entity,uint> entries && entries.ContainsKey(block.Entity);
-    internal static DockCollider Mount(Session session,CubeBlockComponent block,int index,InspectionModel iris)
+    internal static DockCollider Mount(Session session,CubeBlockComponent block,int index,InspectionModel? iris)
     {
         if(mounted.TryGetValue(block.Entity,out var existing))return existing;
         return new DockCollider(session,block,index,iris);
     }
-    DockCollider(Session session,CubeBlockComponent dock,int index,InspectionModel model)
+    DockCollider(Session session,CubeBlockComponent dock,int index,InspectionModel? model)
     {
         block=dock;
         body=block.Grid.Entity.Get<GridPhysicsComponent>();
@@ -263,17 +289,24 @@ internal sealed class DockCollider
             connector=block.Entity.Get<ConnectorComponent>();
             home=homes.TryGetValue(connector,out var originalPivot)?originalPivot.Home:connector.Pivot;
         }
-        face=new(.125f,.125f,index<2?-.375f:-.625f);
+        face=new(.125f,.125f,DockVisual.FaceZ(index));
         sleeves=index is 1 or 3?Sleeve.Build(index>=2):[];
         if(!Registered())throw new PendingMountException();
         var original=BlockPhysicsUtils.TryGetBlockCurrentCollider(block.Entity)
             ?? throw new InvalidOperationException("Missing dock frame collider");
+        var blades=model?.Parts.Where(DockVisual.IsBlade).ToArray()??[];
+        int stages=variant==DockVisual.Small?SmallDock.Stages+1:sleeves.Length;
         compound=(ICompoundCollider)world.Colliders.AllocateCollider<DynamicCompoundColliderArgs>(
-            new DynamicCompoundColliderArgs(1+sleeves.Length+model.Parts.Count(DockVisual.IsBlade),animated:true));
+            new DynamicCompoundColliderArgs(1+stages+blades.Length,animated:true));
         try{
             compound.AddSubCollider(new Instance(original));
             foreach(var sleeve in sleeves)AddSleeve(sleeve);
-            foreach(var blade in model.Parts.Where(DockVisual.IsBlade)){
+            if(variant==DockVisual.Small){
+                for(int i=1;i<=SmallDock.Stages;i++)
+                    AddStage(SmallDock.Width(i),SmallDock.Front(i),SmallDock.Back(i),SmallDock.Ratio(i));
+                AddStage(SmallDock.CrownWidth,0,SmallDock.CrownBack,1);
+            }
+            foreach(var blade in blades){
                 var vertices=blade.Faces.SelectMany(f=>new[]{f.A,f.B,f.C}).Distinct().Select(DockVisual.Convert).ToArray();
                 // The compact vanes are 3 mm thick including raised details.
                 var shape=Hull(vertices,index<2?.0004f:.002f);
@@ -314,6 +347,13 @@ internal sealed class DockCollider
         children.Add(part);
         indices.Add(compound.AddSubCollider(Place(part,default)));
     }
+    void AddStage(float width,float front,float back,float ratio)
+    {
+        var h=width/2;
+        var vertices=Enumerable.Range(0,8).Select(i=>new Vector3(
+            (i&1)==0?-h:h,(i&2)==0?-h:h,(i&4)==0?front:back));
+        Add(new(Hull(vertices,.001f),face,Quaternion.Identity,ratio,null));
+    }
     void AddSleeve(Sleeve sleeve)
     {
         // Open annular prism. The inner edge is tangent to the clear bore.
@@ -352,6 +392,21 @@ internal sealed class DockCollider
     {
         var grid=block.Grid;
         var gridPose=grid.Data.GetWorldTransform();
+        if(variant==DockVisual.Small){
+            // Other grids, terrain and characters are checked by Clear. The
+            // housing grid is excluded there, so inspect its four swept cells.
+            int layers=(int)Math.Ceiling(4*next-1e-6);
+            for(int z=0;z<layers;z++)
+            for(int x=-1;x<=0;x++)
+            for(int y=-1;y<=0;y++){
+                var centre=(Vector3D)face+new Vector3D(x+.5,y+.5,-z-.5)*.25;
+                var local=WorldTransform.TransformInv(WorldTransform.Transform(centre,parent),gridPose);
+                if(grid.GetBlock(CubeGridCoords.LocalToGrid((Vector3)local)) is {} other && other!=block.Entity){
+                    Blocker="Connector blocked by this grid";return false;
+                }
+            }
+            return true;
+        }
         int half=face.Z<-.5?5:3;
         if(pose.Closed>0){
             double inset=face.Z-pose.IrisPlane(variant)-pose.Extension;
@@ -388,7 +443,7 @@ internal sealed class DockCollider
         return true;
     }
 
-    bool Clear(Child child,Instance at,WorldTransform parent)
+    bool Clear(Child child,Instance at,WorldTransform parent,double compensation=0)
     {
         WorldTransform Placement(Instance transform)=>new(
             WorldTransform.Transform((Vector3D)transform.Translation,parent),parent.Orientation*transform.Orientation);
@@ -399,6 +454,9 @@ internal sealed class DockCollider
             args.IgnoredEntities.Add(block.Grid.Entity.DEntity);
             return args;
         }
+        // In the mate's frame the locked crown stays put and the housing
+        // moves backwards as travel increases. Never ignore the partner grid.
+        if(compensation!=0)at=new Instance(child.Shape,at.Translation+Vector3.Backward*(float)compensation,at.Orientation);
         using var query=Probe(at);
         world.QueryCollider(hits,in query,CollisionPreset.Default);
         using var baseline=Keen.VRage.Library.Memory.Buffer.Inline4<NearestQueryHit>("HaxDock previous");
@@ -435,12 +493,12 @@ internal sealed class DockCollider
         return true;
     }
 
-    internal bool Move(DockPose next,bool test)
+    internal bool Move(DockPose next,bool test,bool attached=false)
     {
         if(!Alive || !Registered()){Blocker="Waiting for grid collision";return false;}
         if(pose==next)return true;
         bool arm=pose.Extension!=next.Extension;
-        if(test && arm && Captured){Blocker="Extension held during alignment or lock";return false;}
+        if(test && arm && Captured && !attached){Blocker="Waiting for connector drive";return false;}
         var parent=block.Data.GetWorldTransform();
         if(test && arm && !GridClear(next.Extension,parent))return false;
         int samples=DockClearance.Samples(pose,next);
@@ -453,9 +511,9 @@ internal sealed class DockCollider
             for(int j=1;j<samples;j++){
                 var sample=new DockPose(pose.Extension+(next.Extension-pose.Extension)*j/samples,
                     pose.Closed+(next.Closed-pose.Closed)*j/samples);
-                if(!Clear(child,Place(child,sample),parent))return false;
+                if(!Clear(child,Place(child,sample),parent,attached?sample.Extension-pose.Extension:0))return false;
             }
-            if(!Clear(child,at,parent))return false;
+            if(!Clear(child,at,parent,attached?next.Extension-pose.Extension:0))return false;
         }
         compound.UpdateSubColliderList(ids.AsSpan(first,end-first),updates.AsSpan(first,end-first));
         if(arm){

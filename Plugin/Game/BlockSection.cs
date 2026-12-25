@@ -70,7 +70,7 @@ internal sealed partial class BlockSection
         return shown.DistinctBy(b=>b.Model.EntityId).ToList();
     }
     static bool Accepts(Guid id)=>Supports(id);
-    bool CanReverse()=>own.All(b=>DockVisual.Identify(b.VisualsDetailModel!.BlockDefinition!.Guid) is 1 or 3);
+    bool CanReverse()=>own.All(b=>DockVisual.HasTravel(DockVisual.Identify(b.VisualsDetailModel!.BlockDefinition!.Guid)));
     Func<bool>? groupReady;
     bool ReadyForGroup()=>groupReady?.Invoke()==true;
     Control BuildOwn()=>Create(own.Select(b=>(b.Model.EntityId,b.VisualsDetailModel!.BlockDefinition!.Guid)).ToArray());

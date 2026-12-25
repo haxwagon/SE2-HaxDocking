@@ -96,7 +96,17 @@ foreach ($block in $blocks) {
     $key = $block.Name
     if ($key -match '^(Rotor|Transfer)') { continue }
     Assert-Output "$key/Geometry/$key.vrm"
-    if ($key -match '^((Compact|Walkthrough)Arm|SmallConveyor)(Head)?$') {
+    if ($key -eq 'SmallDock') {
+        foreach ($part in 'Block','Binding','Model','Server','Client','ServerComposition','ClientComposition','Placement','Breakable'){
+            Assert-Output "SmallDock/SmallDock_$part.def"
+        }
+        foreach ($part in 'Housing','SmallDockFractured','Stage1','Stage2','Stage3','Stage4','Stage5','Stage6','Stage7','Stage8','Stage9','SmallLamp','CompactLamp','WalkLamp','SmallLampBase','CompactLampBase','WalkLampBase'){
+            Assert-Output "SmallDock/Geometry/$part.vrm"
+        }
+        $motionCount+=9
+        continue
+    }
+    if ($key -match '^(Compact|Walkthrough)Arm(Head)?$') {
         foreach ($part in 'Block','Binding','Model','Server','Client','ServerComposition','ClientComposition','Kind','Breakable'){
             Assert-Output "$key/${key}_$part.def"
         }
@@ -104,7 +114,7 @@ foreach ($block in $blocks) {
         if (!$key.EndsWith('Head')) {
             Assert-Output "$key/${key}_Piston.def"
             Assert-Output "$key/${key}_Collider.def"
-            $count = if ($key -eq 'SmallConveyor') { 6 } else { 4 }
+            $count = 4
             foreach ($n in 1..$count) {
                 Assert-Output "$key/Geometry/${key}S$n.vrm"
                 Assert-Output "$key/${key}S${n}_Part.def"
@@ -124,7 +134,7 @@ foreach ($block in $blocks) {
     }
 }
 Assert-Output "CompactFixed/CompactFixed_Group.def"
-Assert-Output "SmallConveyor/SmallConveyor_Group.def"
+Assert-Output "SmallDock/SmallDock_Icon.png"
 foreach ($base in 'RotorSmall','RotorMedium','RotorLarge','RotorFly') {
     Assert-Output "$base/$($base)_Hinge.def"
     foreach ($key in $base,($base+'Head')) {

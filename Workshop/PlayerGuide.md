@@ -29,7 +29,7 @@ Close the last two metres between a ship and a berth with the companion plugin. 
 
 1. Build and power both ends. Choose the same family on each end or use a standard connector on the compact side. Leave room for the moving sleeves.
 2. Aim at the rim and press **K**. In **Grid → Control Panel**, choose a telescoping dock to adjust velocity, limits and target position. For group travel select only telescoping docks.
-3. Stop the drive before operating the hatch. Press **F** at the rim to operate it or at a side port to access inventory. Unlock before retracting.
+3. Stop the drive before operating the hatch. Press **F** at the rim to operate it or at a side port to access inventory.
 
 ## Use the moving end as a lift
 
@@ -50,3 +50,14 @@ The plugin stores hatch and travel state in the world. Keep it enabled when reop
 ## Update or remove
 
 Keep a separate backup before changing mods. Unlock, open and fully retract the docks before removing the plugin. Remove the custom blocks on a copy of your save while the content is still enabled. Save, exit and reopen that copy with the mod disabled. Check the grid before unsubscribing. To disable the local plugin, quit the game and start normally through Steam without the plugin launch option.
+
+
+## Small telescoping connector
+
+Choose the compact telescoping dock in **HaxMechanical Docks** and press **R**. Mount the 0.5 m block by its back or four side ports. Extend the yellow face up to 3 m and stop. Lock it to a matching 0.5 m connector for cargo transfer. Choose **Terrain** or **Auto-lock** for landing on rock. A connector takes priority and only a connector carries cargo. Aim at the small face at any extension and use **F** for inventory or **K** for the Control Panel.
+
+### Reading the lights and pulling a ship
+
+The rim and housing use SE2's standard connector lights. Idle is dark, ready to align is cyan, alignment flashes amber, ready to lock is white, and connected is green. A disabled connector shows red. Loss of power gives a dim red pulse. Terrain uses the same white and green lights for ready and anchored.
+
+Use **Retract** while locked to pull toward a station or rock. Both ships move if both are free. Use **Extend** to push away. Locked travel is limited to 1 m/s and stops under excessive resistance. If you disconnect, travel releases any remaining magnetic attraction.

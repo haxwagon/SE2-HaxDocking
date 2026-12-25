@@ -102,7 +102,8 @@ internal sealed partial class BlockSection
         var items=selection=blocks.Select(b=>new Selection(b.Id,b.Guid,screen.DataContext!)).ToArray();
         var body=new StackPanel{Spacing=7};
         var live=Label("Reading docks…",15);
-        body.Children.Add(Label(items.Length==1?"Hatch":$"Hatches · {items.Length} docks",19));
+        bool hasHatch=items.All(i=>DockVisual.Identify(i.Guid)!=DockVisual.Small);
+        if(hasHatch)body.Children.Add(Label(items.Length==1?"Hatch":$"Hatches · {items.Length} docks",19));
         var doors=new StackPanel();
         body.Children.Add(doors);
         body.Children.Add(live);
@@ -127,10 +128,10 @@ internal sealed partial class BlockSection
         groupReady=()=>ready&&items.All(i=>i.Link?.Status.Settings!=null);
         sendShared=code=>Send(code switch{1=>DockAction.Open,2=>DockAction.Stop,3=>DockAction.Close,7=>DockAction.Reverse,_=>DockAction.Stop});
         sharedState=()=>Common(items,x=>x.Link?.Status.HatchMode??-1);
-        var hatch=new Choice(doors,"Hatch",["Open","Hold","Close"],i=>sendShared?.Invoke(i+1));
+        var hatch=hasHatch?new Choice(doors,"Hatch",["Open","Hold","Close"],i=>sendShared?.Invoke(i+1)):null;
         Choice? landingMode=null,locks=null,travel=null;
         var landing=Label("",15);
-        if(items.All(i=>DockVisual.Identify(i.Guid) is >=0 and <4)){
+        if(items.All(i=>DockVisual.IsConnector(DockVisual.Identify(i.Guid)))){
             body.Children.Add(Label("Landing lock · connectors first",18));
             locks=new Choice(body,"Lock",["Lock","Unlock"],i=>Send(i==0?DockAction.Lock:DockAction.Unlock));
             landingMode=new Choice(body,"Landing",["Connector only","Terrain","Auto-lock"],
@@ -138,7 +139,7 @@ internal sealed partial class BlockSection
             body.Children.Add(landing);
         }
         var piston=new StackPanel{Spacing=6};
-        if(items.All(item=>DockVisual.Identify(item.Guid) is 1 or 3))
+        if(items.All(item=>DockVisual.HasTravel(DockVisual.Identify(item.Guid))))
         {
             body.Children.Add(piston);
             piston.Children.Add(Label("Piston",19));
@@ -160,14 +161,15 @@ internal sealed partial class BlockSection
             }
             const int limit=(int)(TelescopingArm.MaxSpeed*100);
             velocity=Slider("Velocity",-limit,limit,v=>Send(v>0?DockAction.Extend:v<0?DockAction.Retract:DockAction.Stop,"speed"));
-            lower=Slider("Minimum length",0,200,_=>Send(DockAction.Configure,"min"));
-            upper=Slider("Maximum length",0,200,_=>Send(DockAction.Configure,"max"));
-            target=Slider("Target position",0,200,_=>Send(DockAction.Configure,"target"));
+            int range=(int)(100*items.Min(i=>DockVisual.TravelLimit(DockVisual.Identify(i.Guid))));
+            lower=Slider("Minimum length",0,range,_=>Send(DockAction.Configure,"min"));
+            upper=Slider("Maximum length",0,range,_=>Send(DockAction.Configure,"max"));
+            target=Slider("Target position",0,range,_=>Send(DockAction.Configure,"target"));
             piston.Children.Add(Command("Move to target",()=>Send(DockAction.Apply)));
         }
 
         body.Children.Add(Command("Reset",()=>Send(DockAction.Reset)));
-        body.Children.Add(Label("Extension held during alignment and lock. Hatches do not seal atmosphere.",14));
+        body.Children.Add(Label("Retract while locked to pull the grids together. Stop travel before cycling a hatch.",14));
         double? lastVelocity=null;
         DockRequest? displayed=null;
         update=()=>{
@@ -182,13 +184,13 @@ internal sealed partial class BlockSection
                 ready=false;lastVelocity=null;piston.IsEnabled=doors.IsEnabled=false;
                 return;
             }
-            piston.IsEnabled=available.Any(s=>!s.Locked);
+            piston.IsEnabled=available.Length>0;
             string mode=available.Any(s=>s.Mode!=available[0].Mode)?"Mixed":available[0].Mode switch {
                 LandingMode.Manual=>"Terrain enabled",LandingMode.Automatic=>"Auto-lock",_=>"Connector only"};
             landing.Text=items.Length==1 ? mode+(available[0].LandingText==""?"":" · "+available[0].LandingText):
                 $"{mode} · {available.Count(s=>s.Anchored)} on terrain";
             doors.IsEnabled=true;
-            hatch.Show(sharedState?.Invoke()??-1);
+            hatch?.Show(sharedState?.Invoke()??-1);
             locks?.Show(Common(available,s=>s.Locked||s.Anchored?0:1));
             landingMode?.Show(Common(available,s=>(int)s.Mode));
             travel?.Show(Common(available,s=>s.TravelMode));

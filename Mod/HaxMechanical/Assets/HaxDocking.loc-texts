@@ -3,7 +3,7 @@
   "HaxDocking_CompactFixedName": "Hax Compact Dock (Fixed)",
   "HaxDocking_CompactFixedDescription": "Locks to compact docks and standard 1.5 m connectors. Ctrl+Shift+scroll cycles variants.",
   "HaxDocking_CompactTelescopingName": "Hax Compact Dock (Telescoping)",
-  "HaxDocking_CompactTelescopingDescription": "Locks to compact docks and standard 1.5 m connectors. Ctrl+Shift+scroll cycles variants.",
+  "HaxDocking_CompactTelescopingDescription": "R switches between the 0.5 m small connector and the 1.5 m compact dock. Match the stock connector size. The small connector extends 3 m and the compact dock extends 2 m. Both support terrain locking. Only the compact dock has a hatch.",
   "HaxDocking_WalkthroughFixedName": "Hax Walk-Through Dock (Fixed)",
   "HaxDocking_WalkthroughFixedDescription": "Locks to other walk-through docks. Four side ports transfer cargo. Ctrl+Shift+scroll cycles variants.",
   "HaxDocking_WalkthroughTelescopingName": "Hax Walk-Through Dock (Telescoping)",
@@ -34,9 +34,5 @@
   "HaxCollars_RotorFlyDescription": "Build along the fixed axle. The concentric ring drives attached pods. Fit a matching extendable passage flush to the ring. Align and lock at zero degrees before opening the two gates.",
   "HaxCollars_RotorFlyHeadName": "Fly-through Spin Collar Ring",
   "HaxCollars_RotorFlyHeadDescription": "Rotating outer ring. Mount pods on the four radial small ports.",
-  "HaxMechanical_Conveyors": "HaxMechanical · Extendable Conveyors",
-  "HaxMechanical_SmallConveyorName": "Extendable Small Conveyor",
-  "HaxMechanical_SmallConveyorDescription": "Five small ports in a sealed 0.5 m cube. Use the piston controls to extend the buildable conveyor head up to 2 m.",
-  "HaxMechanical_SmallConveyorHeadName": "Extendable Small Conveyor Head",
-  "HaxMechanical_SmallConveyorHeadDescription": "Build onto the forward conveyor face. The piston carries cargo and power while attached."
+  "HaxMechanical_SmallDockName": "Hax Small Connector (Telescoping)"
 }

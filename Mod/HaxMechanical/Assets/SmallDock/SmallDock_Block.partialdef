@@ -1,0 +1,27 @@
+{
+  "$Bundles": {
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "Game2": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.ContentPipeline.Definitions.PartialDefinitionDiff",
+  "$Value": {
+    "BaseDefinition": "dedff6d5-d499-423d-b32b-820d06bd2c58",
+    "PartialDefinitionKind": "Copy",
+    "Manipulator": {
+      "Guid": "ded1ac78-c9e2-596a-8001-9cfac9264f14",
+      "UIData": {
+        "Name": "HaxMechanical_SmallDockName",
+        "Icon": "{G}a737063c-c9fd-5ff4-9420-89b96d0bc495"
+      },
+      "Recipe": "bd053051-8dac-460e-b207-069dedc2156b",
+      "BlockKind": "ee962aad-3a07-8e96-80c0-b4699b41bc59",
+      "PlacerDefinition": "2298b48a-b1ec-5a47-b04f-100ced27ad55",
+      "MountPointGeneratorSettings": {
+        "Directions": "Up, Down, Left, Right, Backward"
+      }
+    },
+    "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinition",
+    "PriorityOverride": false
+  }
+}

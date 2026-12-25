@@ -42,14 +42,14 @@ internal sealed partial class Instruments
         travel=null;
         if(Environment.TickCount64-cmd.Time>600||!Valid(cmd.Block)||cmd.Block.BuildProgress<1)return;
         int index=DockVisual.Identify(cmd.Block);
-        if(index is 1 or 3){
+        if(DockVisual.HasTravel(index)){
             var dock=docks.Find(d=>d.Block==cmd.Block);
             if(dock==null)docks.Add(dock=new DockVisual(cmd.Block,index));
             dock.ReturnHome=false;
             var rig=dock.Drive;
             if(rig.Moving&&rig.Velocity*cmd.Sign>0)rig.Stop();
-            else if(!rig.Go(cmd.Sign>0?rig.Maximum:rig.Minimum,dock.Locked))
-                Notice("Unlock the dock and finish hatch travel first");
+            else if(!rig.Go(cmd.Sign>0?rig.Maximum:rig.Minimum,false))
+                Notice("Finish hatch travel first");
             return;
         }
         if(DockUse.Passage(cmd.Block)&&Session.SessionComponents.Components.OfType<IInProcessReplicationPairingProvider>()
@@ -80,7 +80,7 @@ internal sealed partial class Instruments
         RestoreClient();
         ApplyToolbar();
         ApplyTravel();
-        TravelPanel.Draw();
+        TravelPanel.Draw(docks);
         foreach(var dock in docks)
         {
             if(dock.Retiring){
@@ -93,6 +93,9 @@ internal sealed partial class Instruments
             var drive=dock.Drive;
             try{
                 dock.Landing.Client(Session,dock);
+                var delta=dock.PendingClientTravel;
+                dock.PendingClientTravel=0;
+                if(delta!=0 && DockJoint.Find(dock.ClientEntity,out var local))local!.Move(delta);
                 if((dock.SecureId==null || dock.SecureMiss) && dock.ServerEntity==null){
                     var pairs=Session.SessionComponents.Components.OfType<IInProcessReplicationPairingProvider>().FirstOrDefault();
                     if(pairs!=null)dock.ServerEntity=pairs.GetPairedObject(dock.ClientEntity);
@@ -103,7 +106,7 @@ internal sealed partial class Instruments
                     if(!drive.Moving && !drive.Cycling && (drive.Pose==default || dock.ClientMountAttempts<0))continue;
                     if(Environment.TickCount64<dock.RetryMount)continue;
                     dock.ClientMountAttempts=Math.Max(0,dock.ClientMountAttempts);
-                    dock.ClientShape=DockCollider.Mount(Session,dock.Block,dock.Index,Rig(DockVisual.RigIndex(dock.Index)));
+                    dock.ClientShape=DockCollider.Mount(Session,dock.Block,dock.Index,dock.HasHatch?Rig(DockVisual.RigIndex(dock.Index)):null);
                     dock.ClientMountAttempts=0;
                 }
                 dock.ClientShape?.CheckSleeve(drive.Moving,"Client");
@@ -151,10 +154,11 @@ internal sealed partial class Instruments
                 if(dock.ServerEntity is {} candidate && candidate.Scene==server.Scene &&
                     server.Scene.IsEntityAlive(candidate.DEntity)){
                     if(restoring.Contains(candidate))continue;
-                    if(dock.Index<4 && dock.Landing.Active && candidate.TryGet<CubeBlockComponent>() is {} foot &&
+                    if(DockVisual.IsConnector(dock.Index) && dock.Landing.Active && candidate.TryGet<CubeBlockComponent>() is {} foot &&
                         DockVisual.Identify(foot)==dock.Index){
                         dock.Landing.Step(server,foot,dock,!dock.Retiring && Valid(server,foot) && Authorized(server,foot));
-                        if(dock.Landing.Held && (drive.Moving || drive.Cycling)){
+                        if(dock.Landing.Held && !dock.Landing.Attached)continue;
+                        if(dock.Landing.Held && drive.Cycling){
                             Fault(dock,"Release terrain lock first");continue;
                         }
                     }
@@ -185,7 +189,7 @@ internal sealed partial class Instruments
                 if(!drive.Moving && !drive.Cycling)continue;
                 if(!Authorized(server,block)){Fault(dock,"Use a dock on a grid you own");continue;}
                 var supply=block;
-                if(dock.Index>=4){
+                if(dock.Index is 4 or 5){
                     var piston=block.Entity.Components.OfType<MechanicalBlockComponent>()
                         .FirstOrDefault()?.ConnectedEntity?.TryGet<PistonComponent>();
                     if(piston?.ConnectedEntity!=block.Entity || piston.Entity.TryGet<CubeBlockComponent>() is not {} motor ||
@@ -198,21 +202,39 @@ internal sealed partial class Instruments
                     Fault(dock,"Complete and power the dock");continue;
                 }
                 if(dock.ServerShape is not {Alive:true}){
-                    dock.ServerShape=DockCollider.Mount(server,block,dock.Index,Rig(DockVisual.RigIndex(dock.Index)));
+                    dock.ServerShape=DockCollider.Mount(server,block,dock.Index,dock.HasHatch?Rig(DockVisual.RigIndex(dock.Index)):null);
                     dock.Captured=dock.ServerShape.Captured;
                     // Let the client register its copy before committing travel.
                     continue;
                 }
-                if(dock.Captured && drive.Moving){
-                    Fault(dock,"Extension held during alignment or lock");continue;
+                DockJoint.Slide? joint=null;
+                double tick=clock.DeltaTime.TotalSeconds;
+                if(drive.Moving){
+                    dock.Captured=dock.ServerShape.Captured;
+                    if(dock.Captured || dock.Landing.Attached){
+                        if(!DockJoint.Find(entity,out joint) || joint==null){
+                            Fault(dock,"No sliding joint - reconnect the dock");continue;
+                        }
+                        if(!joint.Ready(out var reason)){Fault(dock,reason);continue;}
+                    }
+                    else dock.ServerShape.ReleaseAttraction();
                 }
-                if(!drive.TryAdvance(clock.DeltaTime.TotalSeconds,dock.Captured,p=>dock.ServerShape.Move(p,true)))
+                bool Apply(DockPose pose){
+                    if(!dock.ServerShape.Move(pose,true,joint!=null))return false;
+                    if(joint!=null){
+                        double distance=pose.Extension-drive.Position;
+                        joint.Move(distance);
+                        dock.PendingClientTravel+=distance;
+                    }
+                    return true;
+                }
+                if(!drive.TryAdvance(tick,false,Apply,joint!=null))
                     Fault(dock,dock.ServerShape.Blocker);
                 else {
                     dock.Fault="";
                     if(dock.ReturnHome && !drive.Cycling && drive.Closed==0){
                         dock.ReturnHome=false;
-                        drive.Go(0,dock.Captured);
+                        drive.Go(0,false);
                     }
                 }
             }catch(Exception ex){Fault(dock,"Drive stopped · check dock log",ex);}

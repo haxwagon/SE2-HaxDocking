@@ -58,9 +58,9 @@ internal sealed partial class Instruments
             {
                 case 2: selected.Setpoint+=step*.05; break;
                 case 3: rig.SetSpeed(Math.Clamp(rig.Speed+step*.01,.01,TelescopingArm.MaxSpeed)); break;
-                case 4 or 5 when selected.Locked || rig.Cycling: Notice("Unlock and finish hatch travel first");break;
+                case 4 or 5 when rig.Cycling: Notice("Finish hatch travel first");break;
                 case 4: selected.ReturnHome=false;rig.SetLimits(Math.Clamp(rig.Minimum+step*.05,0,rig.Maximum),rig.Maximum); break;
-                case 5: selected.ReturnHome=false;rig.SetLimits(rig.Minimum,Math.Clamp(rig.Maximum+step*.05,rig.Minimum,TelescopingArm.MaxStroke)); break;
+                case 5: selected.ReturnHome=false;rig.SetLimits(rig.Minimum,Math.Clamp(rig.Maximum+step*.05,rig.Minimum,rig.Stroke)); break;
             }
             selected.Setpoint=Math.Clamp(selected.Setpoint,rig.Minimum,rig.Maximum);
         }
@@ -70,9 +70,9 @@ internal sealed partial class Instruments
         else if (row<=2)
         {
             double target=row==0?rig.Maximum:row==1?rig.Minimum:selected.Setpoint;
-            if (!rig.Go(target,selected.Locked)) Notice("Unlock the connector and stop hatch travel first");
+            if (!rig.Go(target,false)) Notice("Stop hatch travel first");
         }
-        void Hatch() { if(selected.Landing.Held){Notice("Release terrain lock first");return;}
+        void Hatch() { if(!selected.HasHatch)return; if(selected.Landing.Held){Notice("Release terrain lock first");return;}
             selected.ReturnHome=false;if (!rig.ToggleHatch()) Notice("Stop the extension first"); }
     }
 
@@ -98,7 +98,7 @@ internal sealed partial class Instruments
                         dock.Show(Rig);
                     if (selected==dock || dock.Landing.Active || dock.ServerShape!=null || rig.Moving || rig.Cycling || rig.Position>0 || rig.Closed>0 ||
                         DockTerminal.Active?.Block==dock.Block || BlockSection.InspectingBlock(dock.Block) || rig.Speed!=TelescopingArm.MaxSpeed ||
-                        rig.Telescoping && (rig.Minimum!=0 || rig.Maximum!=TelescopingArm.MaxStroke || dock.Setpoint!=2)) continue;
+                        rig.Telescoping && (rig.Minimum!=0 || rig.Maximum!=rig.Stroke || dock.Setpoint!=rig.Stroke)) continue;
                 }
             }
             catch(Exception e) {

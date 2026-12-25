@@ -27,8 +27,23 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
     [
         new("6f0a79fa-11a7-8805-bcd5-de52b2bde8fc"), new("fa947de2-5c0e-8742-92d4-564a1edef51c"),
         new("61efb2e5-cbe9-8188-868e-8eb2d4ceb40b"), new("a9139e5d-73bf-86ad-97d1-bbc81831c7b3"),
-        new("cccb9d9e-528b-56be-a918-48926a773a4b"), new("b73979cc-a1a1-5c3f-9daf-cd2ba77556b6")
+        new("cccb9d9e-528b-56be-a918-48926a773a4b"), new("b73979cc-a1a1-5c3f-9daf-cd2ba77556b6"),
+        new("ded1ac78-c9e2-596a-8001-9cfac9264f14")
     ];
+    internal const int Small=SmallDock.Variant;
+    internal static bool HasTravel(int i)=>i is 1 or 3 or Small;
+    internal static double TravelLimit(int i)=>DockMotion.TravelLimit(HasTravel(i),i==Small);
+    internal static bool IsConnector(int i)=>i is >=0 and <4 or Small;
+    internal bool HasHatch=>index!=Small;
+    internal static float FaceZ(int i)=>i==Small?SmallDock.FaceZ:i<2?-.375f:-.625f;
+    static readonly Guid smallHousing=new("25a961b7-7d8f-55db-a2ae-4e03f7170d39");
+    static readonly Guid[] smallStages=new[]{
+        "15fc1131-a8f8-56e5-a2f0-d5f39b883b23","4f576277-8bd7-5281-b7a4-4657c931b983",
+        "e334e1af-c34d-5ea4-96d0-e44c7e52bf69","c986cf1b-2d6a-5ed9-b9f1-24e716d7417f",
+        "da903c67-c942-5522-a8d7-0e096db0472c","b7a34946-1fa3-51aa-a4a6-8fd3ca1a1ca3",
+        "29da7749-9d20-5dad-9e6a-d32fd3050d28","749b3f4c-c281-5b74-a296-0e4c59983c50",
+        "4e99abcd-1bd6-5b4e-97f9-2cd19dae4237"
+    }.Select(Guid.Parse).ToArray();
     internal static IEnumerable<Guid> BlockIds => Ids.Concat(DockUse.Bases);
     internal static int RigIndex(int i)=>i<4?i&~1:i;
     internal static int Identify(Guid id) => Array.IndexOf(Ids,id);
@@ -43,23 +58,24 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
     internal int ClientMountAttempts;
     internal long RetryMount;
     internal bool Captured;
+    internal double PendingClientTravel;
     internal bool ReturnHome;
     internal bool Retiring;
     internal long RetryRender;
     internal string Fault="";
-    internal readonly DockMotion Drive = new(index is 1 or 3);
-    internal string Family => index>=4?"Passage head":index < 2 ? "Compact" : "Walk-through";
+    internal readonly DockMotion Drive = new(HasTravel(index),index==Small);
+    internal string Family => index==Small?"Small connector":index>=4?"Passage head":index < 2 ? "Compact" : "Walk-through";
     internal readonly TerrainLatch Landing=new();
     internal bool Locked => Landing.Held || Captured || Block.Entity.Components.OfType<ConnectorComponent>().Any(c=>c.IsConnected);
-    internal double Setpoint = index is 1 or 3 ? 2 : 0;
+    internal double Setpoint = TravelLimit(index);
     internal bool Reset()
     {
         if(Locked || Drive.Cycling)return false;
         Drive.Stop();
         if(Drive.Telescoping){
-            Drive.SetLimits(0,TelescopingArm.MaxStroke);
+            Drive.SetLimits(0,Drive.Stroke);
             Drive.SetSpeed(TelescopingArm.MaxSpeed);
-            Setpoint=TelescopingArm.MaxStroke;
+            Setpoint=Drive.Stroke;
         }
         // Never teleport a collider. Reset opens a shut iris first.
         ReturnHome=Drive.Closed>0 && Drive.Position>0;
@@ -97,7 +113,7 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
     ResourceHandle<ModelAsset> original;
     DockAssembly assembly;
     static readonly StringId IrisSection=StringId.Get("HaxIris");
-    readonly double face = index < 2 ? -.375 : -.625;
+    readonly double face = FaceZ(index);
 
     BlockModelRenderer? Current()
     {
@@ -123,7 +139,7 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
         if(root.IsValid && (!gridRoot.Id.Equals(root.Id) || !ReferenceEquals(current,owner) ||
             !model.Id.Equals(ownerId)))Dispose();
         bool retracted=state.NativeHousing;
-        bool passage=index>=4;
+        bool passage=index is 4 or 5;
         bool animate=state.SeparateBlades || passage;
         bool closed=state.Closed==1 && !passage;
         RelativeTransform ShutterPose()=>pose*new RelativeTransform(
@@ -132,20 +148,28 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
         {
             // The static shell never owns the hatch. A closed shutter travels
             // as a single rigid mesh. Only a cycling iris needs separate leaves.
-            var shell=retracted?default:Resolve(DockAssets.Shells[index].Bare);
+            var shell=retracted?default:Resolve(index==Small?smallHousing:DockAssets.Shells[index].Bare);
             var blades=animate ? load(RigIndex(index)).Parts.Where(IsBlade).ToArray() : [];
-            var parts=passage ? HeadIris.Models[index-4].Select((asset,i)=>new DockAssets.Part(asset,0,i)).ToArray()
+            var parts=index==Small?Array.Empty<DockAssets.Part>():passage ? HeadIris.Models[index-4].Select((asset,i)=>new DockAssets.Part(asset,0,i)).ToArray()
                               : DockAssets.Models[index];
             if(animate && blades.Length!=parts.Count(p=>p.Blade>=0))
                 throw new InvalidDataException("Dock shutter tracks do not match baked models");
             ReleaseParts();
             root=gridRoot;
             var contracts=RenderEngineComponent.Instance.RenderContracts;
+            if(index==Small && !retracted){
+                for(int i=0;i<smallStages.Length;i++){
+                    float stroke=SmallDock.Ratio(i+1);
+                    var stage=contracts.CreateModelEntity("Hax connector stage",Resolve(smallStages[i]),
+                        pose*Local(null,stroke),root,MovingFlags);
+                    groups.Add((stage,null,stroke));
+                }
+            }
             foreach(var part in parts)
             {
                 if(!(part.Blade>=0 ? animate : !retracted))continue;
                 var track=part.Blade<0 ? null : blades[part.Blade];
-                float stroke=part.TravelMm*.001f;
+                float stroke=part.TravelMm*.001f/(float)TelescopingArm.MaxStroke;
                 var entity=contracts.CreateModelEntity("Hax dock part",Resolve(part.Asset),
                     pose*Local(track,stroke),root,MovingFlags);
                 groups.Add((entity,track,stroke));
@@ -182,7 +206,11 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
         }
         lastPose=pose;
         lastDrive=Drive.Pose;
-        if(Drive.Closed>0 && DockUse.Highlight(Block) is {} glow){
+        if(index==Small && groups.Count>0 && DockUse.FaceHighlight(Block) is {} frontGlow){
+            if(highlights.Count==0)highlights.Add(RenderEngineComponent.Instance.RenderContracts.GetMeshEffectSystem()
+                .CreateHighlight(groups[^1].Entity,frontGlow,StringId.Get(DockUse.Front)));
+        }
+        else if(Drive.Closed>0 && DockUse.Highlight(Block) is {} glow){
             if(highlights.Count==0){
                 var effects=RenderEngineComponent.Instance.RenderContracts.GetMeshEffectSystem();
                 if(animate){
@@ -203,7 +231,7 @@ internal sealed class DockVisual(CubeBlockComponent block, int index) : IDisposa
         }
         RelativeTransform Local(InspectionModel.Part? iris,float stroke)
         {
-            Vector3 offset=new(.125f,.125f,(float)(face-stroke*Drive.Position/TelescopingArm.MaxStroke));
+            Vector3 offset=new(.125f,.125f,(float)(face-stroke*Drive.Position));
             var rotation=Quaternion.Identity;
             if(passage)offset=new(.125f,.585f,.125f);
             else if(iris!=null)offset.Z-=(float)state.IrisOffset(index);

@@ -1,78 +1,70 @@
-const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const root = process.argv[2] || path.join(__dirname,'../Mod/HaxMechanical/Assets');
-const read = f => JSON.parse(fs.readFileSync(path.join(root,f),'utf8').replace(/^\uFEFF/,''));
-const def = (k,n) => read(k+'/'+k+'_'+n+'.partialdef').$Value.Manipulator;
-const base='SmallConveyor', head=base+'Head';
-const piston=def(base,'Piston'), parts=def(base,'Collider').SubParts.Changed;
-const children=def(base,'Client')._entity.ObjectBuilders.Changed[0].Value.Children.Changed;
-assert.equal(piston.TopPrefab,def(head,'Server').Guid);
-assert.equal(piston.DistanceMax,2);
-assert.equal(parts.length,6);
-assert.equal(children.length,parts.length);
-assert.equal(def(base,'Block').MountPointGeneratorSettings.Directions,'Forward, Backward, Left, Right, Down');
-assert.equal(def(head,'Block').MountPointGeneratorSettings.Directions,'Up');
-const mounts = [
-    [-.125,.375,.125,-1,0,0],[.375,.375,.125,1,0,0],
-    [.125,.375,-.125,0,0,-1],[.125,.375,.375,0,0,1],
-    [.125,.125,.125,0,-1,0],[.125,.375,.125,0,1,0]
-];
-function hulls(k,name){
-    const doc=read(k+'/Geometry/'+name+'_collision.gltf');
-    return doc.nodes.map(node=>{
-        const a=doc.accessors[doc.meshes[node.mesh].primitives[0].attributes.POSITION];
-        return [0,1,2].map(i=>[a.min[i]+node.translation[i]-.125,a.max[i]+node.translation[i]-.125]);
-    });
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=process.argv[2] || path.join(__dirname,'../Mod/HaxMechanical/Assets');
+const value=f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8').replace(/^\uFEFF/,'')).$Value;
+const def=n=>value('SmallDock/SmallDock_'+n+'.partialdef').Manipulator;
+const dock=def('Block'),housing=def('Model'),group=value('CompactTelescoping/CompactTelescoping_Kind.def');
+const placement=value('SmallDock/SmallDock_Placement.def');
+assert.equal(dock.BlockKind,group.Guid);
+assert.equal(dock.PlacerDefinition,placement.Guid);
+assert.equal(placement.SizeGroup,'254cdfd1-5bbb-470c-b240-1810df783408');
+assert.equal(value('SharedPlacement.partialdef').Manipulator.SizeGroup,'ec8fad91-ffdc-4d54-b403-a6a07fd5cce9');
+assert.equal(dock.MountPointGeneratorSettings.Directions,'Up, Down, Left, Right, Backward');
+assert.equal(def('Binding').ServerComposite,def('ServerComposition').Guid);
+assert.equal(def('Binding').ClientPrefab,def('Client').Guid);
+for(const side of ['Server','Client']){
+    const composite=def(side+'Composition');
+    assert.equal(def(side)._entity.Definition,composite.Guid);
+    const slots=composite.Components;
+    const anchors=slots.Changed.filter(c=>c.Value.Type==='VRage:Keen.VRage.Physics.Components.SharedMotionPhysicsConstraintComponent');
+    assert.equal(anchors.length,1);
+    assert.equal(anchors[0].Index,slots.Keys.length-1);
+    const builders=def(side)._entity.ObjectBuilders;
+    assert.deepEqual(builders.Keys,slots.Keys);
+    assert.deepEqual(builders.Changed,[{Kind:'Insert',Index:anchors[0].Index,Value:null}]);
+    const refs=composite.Components.Changed.map(e=>e.Value.Definition);
+    for(const id of [dock.Guid,housing.Guid,'cea9e94c-d3f5-473e-9371-8f6f0614113b',def('Breakable').Guid])
+        assert(refs.includes(id),side+' missing Connector50 dependency '+id);
+    if(side==='Server')assert(refs.includes('ea51881b-d3df-428b-9321-19ca4b06887a'));
 }
-for(const k of [base,head]){
-    const block=def(k,'Block');
-    assert.ok(!block.Permeability);
-    assert.ok(block.UIData.Name.startsWith('HaxMechanical_'));
-    const labels=read('HaxDocking.loc-texts');
-    assert.match(labels[block.UIData.Name],/Extendable Small Conveyor/);
-    const model=def(k,'Model'), d=model.Dummies.Changed.map(e=>e.Value);
-    assert.equal(d.length,k===base?6:2);
-    assert.equal(d.shift().Transform.Transform.Position.Y,k===head?.125:.375);
-    for(const port of d){
-        const {Position:p,Orientation:q}=port.Transform.Transform;
-        assert.equal(port.Type,'29d45e5b-2ddf-4ba5-9031-885260550947');
-        assert.deepEqual(port.Scale,{X:.5,Y:.5,Z:.05});
-        const normal=[-2*q.W*q.Y,2*q.W*q.X,2*(q.X**2+q.Y**2)-1].map(n=>Math.round(n)||0);
-        assert.deepEqual([p.X,p.Y,p.Z,...normal],mounts.shift());
-    }
-    assert.equal(hulls(k,k).length,hulls(k,k+'Fractured').length);
-    assert.equal(model.FractureModel,'{G}'+read(k+'/Geometry/'+k+'Fractured.model.meta').$Value.AssetID);
+const dummies=housing.Dummies.Changed.map(e=>e.Value);
+const front=dummies.find(d=>d.Name==='SmallConveyor_Front_01');
+assert.equal(front.Type,'29d45e5b-2ddf-4ba5-9031-885260550947');
+assert.deepEqual(front.Scale,{X:.35,Y:.35,Z:.25});
+const ports=dummies.filter(d=>d!==front).filter(d=>d.Type==='29d45e5b-2ddf-4ba5-9031-885260550947');
+assert.equal(ports.length,5);
+for (const d of [front,...ports])assert.equal(d.HighlightSection.Id,d.Name);
+for (const [key,list] of [['SmallDock',[...ports,front]],['Housing',ports],['Stage9',[front]]]){
+    const fbx=fs.readFileSync(path.join(root,'SmallDock/Geometry/'+key+'.fbx'),'latin1');
+    const sections=Array.from(fbx.matchAll(/sectionS[\s\S]{0,42}?(SmallConveyor_[A-Za-z]+_01)/g),m=>m[1]);
+    assert.deepEqual(sections.sort(),list.map(d=>d.Name).sort(),key);
 }
-assert.equal(mounts.length,0);
-const walls=hulls(base,base), nose=hulls(head,head);
-assert.deepEqual(walls[0],[[-.25,.25],[0,.032],[-.25,.25]]);
-assert.equal(Math.max(...walls.map(w=>w[1][1])),.5);
-const tubes=parts.map(({Value:v},i)=>{
-    const stem=base+'S'+(i+1),get=s=>read(base+'/'+stem+'_'+s+'.def').$Value;
-    const child=children[i].Value,visual=get('Visual'),shape=get('Collision'),part=get('Part');
-    assert.equal(child.$ObjectId,i);
-    assert.equal(child.Definition,part.Guid);
-    assert.equal(v.Model,shape.Guid);
-    assert.equal(visual.Model,shape.Model);
-    assert.equal(visual.Model,'{G}'+read(base+'/Geometry/'+stem+'.model.meta').$Value.AssetID);
-    assert.ok(JSON.stringify(part).includes(visual.Guid));
-    assert.deepEqual(child.ObjectBuilders[1].Value.TransformWithEulerHint,v.BaseTransform);
-    const [box]=hulls(base,stem);
-    return {box,start:v.BaseTransform.Transform.Position.Y};
-});
-function shift(box,dy){return [box[0],box[1].map(y=>y+dy),box[2]];}
-function overlaps(a,b){return a.every(([lo,hi],i)=>hi>b[i][0]+1e-6 && lo<b[i][1]-1e-6);}
-for(let mm=0;mm<=2000;mm++){
-    const pos=mm/1000;
-    const top=nose.map(h=>shift(h,.25+pos));
-    let end=.5;
-    for(const [i,tube] of tubes.entries()){
-        const b=shift(tube.box,tube.start+Math.min(pos,(i+1)*2/tubes.length));
-        assert.ok(b[1][0]<end,'sleeve gap');
-        assert.ok(!walls.some(w=>overlaps(w,b)),'fixed wall interference');
-        end=b[1][1];
-    }
-    assert.ok(end>Math.min(...top.map(b=>b[1][0])),'disconnected moving head');
-    assert.ok(!top.some(b=>walls.some(w=>overlaps(w,b))),'head hits fixed housing');
-    assert.ok(Math.abs(Math.max(...top.map(b=>b[1][1]))-(.5+pos))<1e-6);
+const needed=new Set(['0,0,1','1,0,0','-1,0,0','0,1,0','0,-1,0']);
+for(const port of ports){
+    const {Position:p,Orientation:q}=port.Transform.Transform;
+    const normal=[-2*q.W*q.Y,2*q.W*q.X,2*(q.X**2+q.Y**2)-1].map(n=>Math.round(n)||0);
+    assert(needed.delete(normal.join()),port.Name);
+    assert.deepEqual([p.X,p.Y,p.Z],normal.map(n=>.125+.25*n));
+    assert.deepEqual(port.Scale,{X:.5,Y:.5,Z:.05});
 }
-console.log('PASS 0.5 m receiver, six small ports, fixed bulkhead, matched moving collision and 2,001 stroke positions');
+const pivot=dummies.find(d=>d.Name==='Pivot').Transform.Transform.Position;
+assert.deepEqual(pivot,{X:.125,Y:.125,Z:-.1469402});
+const detector=dummies.find(d=>d.Name==='ConnectorVolumeDetector');
+for(const extension of [0,1,2,3])
+    assert(Math.abs(pivot.Z-extension-detector.Transform.Transform.Position.Z)<detector.Scale.Z/2);
+const readSource=f=>fs.readFileSync(path.join(__dirname,'../Plugin/Game',f+'.cs'),'utf8');
+const visual=readSource('DockVisual');
+assert(visual.includes(dock.Guid));
+assert(readSource('DockPersistence').includes(def('ServerComposition').Guid));
+for(const part of ['Housing',...Array.from({length:9},(_,i)=>'Stage'+(i+1))])
+    assert(visual.includes(value('SmallDock/Geometry/'+part+'.model.meta').AssetID),part);
+for(const kind of ['Small','Compact','Walk'])for(const suffix of ['Lamp','LampBase']){
+    const name='SmallDock/Geometry/'+kind+suffix+'.model';
+    assert(readSource('TravelPanel').includes(value(name+'.meta').AssetID));
+    assert.deepEqual(value(name).MaterialAssignments,[{MaterialName:'EmissiveOff',MaterialReference:'d2648963-ef2b-442d-af7b-ee3d79dad677'}]);
+    for(const lod of value(name).GeometryAssets)assert.deepEqual(lod.UsedMaterials,['EmissiveOff']);
+}
+const cube=JSON.parse(fs.readFileSync(path.join(root,'SmallDock/Geometry/SmallDock_collision.gltf'),'utf8'));
+assert.deepEqual(cube.accessors[0].min,[-.25,-.25,-.25]);
+assert.deepEqual(cube.accessors[0].max,[.25,.25,.25]);
+for(const retired of ['SmallConveyor','SmallConveyorHead'])assert(!fs.existsSync(path.join(root,retired)));
+console.log('PASS telescoping size pair, native Connector50 and inventory, 5 fixed ports, 9 moving models, alignment volume');
