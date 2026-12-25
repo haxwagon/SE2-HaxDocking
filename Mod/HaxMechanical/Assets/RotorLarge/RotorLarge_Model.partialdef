@@ -25,7 +25,9 @@
           "b08e039d-f3fc-542b-8e2e-fb20647893ff",
           "df35568d-61f0-5a7c-8618-33ad9bd95906",
           "c68f784a-925f-58aa-b574-6d75b20ad166",
+          "ba1af966-a4c9-583b-846e-beec2c68b662",
           "451b7104-9f1f-53dc-8597-96fc45f02dfe",
+          "6c386ce0-ef82-5f44-958c-edb644c0b086",
           "2fe24953-924b-5f36-933f-44a5ba61f2d1",
           "3a543a03-d34b-57ca-9982-f3d331aca8cd",
           "be94ba04-2de5-52b8-835d-0c73f0a36b18"
@@ -379,9 +381,9 @@
               "Transform": {
                 "Transform": {
                   "Position": {
-                    "X": 0.125,
+                    "X": -0.015000000000000013,
                     "Y": 1.02,
-                    "Z": -1.225
+                    "Z": -1.134
                   },
                   "Orientation": {
                     "X": 0,
@@ -397,9 +399,9 @@
                 }
               },
               "Scale": {
-                "X": 0.24,
-                "Y": 0.22,
-                "Z": 0.085
+                "X": 0.234,
+                "Y": 0.196,
+                "Z": 0.042
               },
               "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
               "SupportingFracture": null
@@ -409,13 +411,47 @@
             "Kind": "Insert",
             "Index": 11,
             "Value": {
+              "Name": "ResumeSpinA",
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0.265,
+                    "Y": 1.02,
+                    "Z": -1.134
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": 0,
+                    "W": 0
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 180,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.234,
+                "Y": 0.196,
+                "Z": 0.042
+              },
+              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+              "SupportingFracture": null
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 12,
+            "Value": {
               "Name": "ParkLockB",
               "Transform": {
                 "Transform": {
                   "Position": {
-                    "X": 0.125,
+                    "X": -0.015000000000000013,
                     "Y": 1.02,
-                    "Z": 1.475
+                    "Z": 1.384
                   },
                   "Orientation": {
                     "X": 0,
@@ -431,9 +467,9 @@
                 }
               },
               "Scale": {
-                "X": 0.24,
-                "Y": 0.22,
-                "Z": 0.085
+                "X": 0.234,
+                "Y": 0.196,
+                "Z": 0.042
               },
               "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
               "SupportingFracture": null
@@ -441,7 +477,41 @@
           },
           {
             "Kind": "Insert",
-            "Index": 12,
+            "Index": 13,
+            "Value": {
+              "Name": "ResumeSpinB",
+              "Transform": {
+                "Transform": {
+                  "Position": {
+                    "X": 0.265,
+                    "Y": 1.02,
+                    "Z": 1.384
+                  },
+                  "Orientation": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 0,
+                    "W": 1
+                  }
+                },
+                "EulerHint": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": 0
+                }
+              },
+              "Scale": {
+                "X": 0.234,
+                "Y": 0.196,
+                "Z": 0.042
+              },
+              "Type": "b15d441f-88d0-4722-a377-7adfd75579e7",
+              "SupportingFracture": null
+            }
+          },
+          {
+            "Kind": "Insert",
+            "Index": 14,
             "Value": {
               "Name": "TerminalTop",
               "Transform": {
@@ -475,7 +545,7 @@
           },
           {
             "Kind": "Insert",
-            "Index": 13,
+            "Index": 15,
             "Value": {
               "Name": "TransferFront",
               "Transform": {
@@ -509,7 +579,7 @@
           },
           {
             "Kind": "Insert",
-            "Index": 14,
+            "Index": 16,
             "Value": {
               "Name": "TransferRear",
               "Transform": {

@@ -155,10 +155,16 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
             p.Block.Entity.TryGet<HingeComponent>()?.ConnectedEntity==block.Entity);
     }
     internal string Toggle(int sign){
-        if(sign==2){
+        if(Math.Abs(sign)==3){
+            if(Busy)return "Close both gates and wait for the sleeves.";
+            if(!Locked(out _))return "Park and lock the collar first.";
+            return block is PowerableBlockComponent motor && Drive.FromInside(motor,true)
+                ?"Resuming spin…":"Motor unavailable.";
+        }
+        if(Math.Abs(sign)==2){
             if(Busy)return "Close both gates before parking.";
             if(Locked(out _))return "Parked and locked.";
-            return block is PowerableBlockComponent b&&Drive.ParkFromInside(b)?"Parking at 0°…":"Motor unavailable.";
+            return block is PowerableBlockComponent b&&Drive.FromInside(b,false)?"Parking at 0°…":"Motor unavailable.";
         }
         var route=RouteFor(sign);
         if(!route.Active)return Open(sign);
@@ -356,8 +362,8 @@ internal sealed class Port(CubeBlockComponent block,PortSpec spec)
         int index=0;
         foreach(var p in spec.Parts){
             if(p.Model==Guid.Empty)continue;
-            if(p.Gate&&(p.Side==side||p.Side==lit)){
-                parts[index].UpdateModel(new ResourceHandle<ModelAsset>(p.Side==side?spec.LitGate:p.Model));
+            if((p.Gate||PortSpec.IsKey(p))&&(p.Side==side||p.Side==lit)){
+                parts[index].UpdateModel(new ResourceHandle<ModelAsset>(p.Side==side?spec.Lit(p):p.Model));
                 ColoringCustomData? data=paint is {} hsv?new ColoringCustomData{PrimaryColoringHSV=hsv}:null;
                 parts[index].SetEntityCustomData(data);
             }

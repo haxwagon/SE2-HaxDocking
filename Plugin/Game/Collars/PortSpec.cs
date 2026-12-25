@@ -13,6 +13,10 @@ internal sealed class PortSpec
     internal static PortSpec? Find(Guid id)=>id==WalkBase?walk:id==WalkHead?walkHead:id==FlyBase?fly:id==FlyHead?flyHead:null;
     static readonly PortSpec walk=new(false,false),walkHead=new(true,false),fly=new(false,true),flyHead=new(true,true);
     internal readonly Guid Passage,LitGate;
+    static readonly Guid ParkKey=new("399874dd-cb44-5765-8a1b-236a2bcf35e4"), SpinKey=new("03083e21-e983-5655-be9b-ae0d650804a8");
+    static readonly Guid ParkLit=new("eb381354-838b-5dc2-a2cb-f56bde2ec0dc"), SpinLit=new("a33214bc-2050-58d9-b221-94337fb27247");
+    internal Guid Lit(Piece p)=>p.Model==ParkKey?ParkLit:p.Model==SpinKey?SpinLit:LitGate;
+    internal static bool IsKey(Piece p)=>p.Model==ParkKey||p.Model==SpinKey;
     internal readonly bool Moving;
     internal readonly float Height,Width;
     internal bool Walk=>Width>.5f;
@@ -54,11 +58,25 @@ internal sealed class PortSpec
                 Parts.Add(new(s,default,new(moving?2*x:2*post,.5f,far-near),new(0,-y-.25f,s*(near+far)/2),default,false));
             }
         }
+        if(!moving)foreach(int sign in new[]{-1,1}){
+            Parts.Add(new(sign*2,ParkKey,new(.234f,.196f,.036f),new(-.14f,y+.145f,sign*1.259f),default,false));
+            Parts.Add(new(sign*3,SpinKey,new(.234f,.196f,.036f),new(.14f,y+.145f,sign*1.259f),default,false));
+        }
         float floor=compact?-1.133f:-1.288f;
         if(moving){
             foreach(int sign in new[]{-1,1})
                 Parts.Add(new(sign,default,new(.066f,2*end-.07f,1.098f),new(floor,0,sign*2.446f),default,false));
         }else Parts.Add(new(0,default,new(.066f,2*end-.07f,compact?3.54f:3.24f),new(floor,0,0),default,false));
+    }
+    // Pick from the bore, at the actual key face ahead of the jamb.
+    internal double KeyHit(Vector3D a,Vector3D b,int key){
+        double dz=b.Z-a.Z;
+        int sign=Math.Sign(key);
+        if(Moving || dz*sign<=0 || Math.Abs(key) is not (2 or 3))return double.PositiveInfinity;
+        double t=(.125+sign*1.238-a.Z)/dz;
+        if(t<=0||t>1)return double.PositiveInfinity;
+        double x=a.X+(b.X-a.X)*t-.125, y=a.Y+(b.Y-a.Y)*t-.125;
+        return Math.Abs(x-(Math.Abs(key)==2?-.14:.14))<=.117 && Math.Abs(y-Width-.145)<=.098?t:double.PositiveInfinity;
     }
     internal double Hit(Vector3D a,Vector3D b,int side,float phase){
         double dz=b.Z-a.Z;
@@ -75,7 +93,7 @@ internal sealed class PortSpec
         }
         return best;
     }
-    internal Vector3 Offset(int index,TransferPose pose)=>Offset(index,pose.At(Parts[index].Side));
+    internal Vector3 Offset(int index,TransferPose pose)=>Offset(index,IsKey(Parts[index])?0:pose.At(Parts[index].Side));
     internal Vector3 Offset(int index,float phase){
         var p=Parts[index];
         float t=phase*p.Side<=0?0:p.Gate?Transfer.Gates(phase):Transfer.Bridge(phase);

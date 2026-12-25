@@ -298,10 +298,10 @@ def transfer_shell(head,stage,inner,outer,a):
                     frame_port(j*(h+250),0,R)
                     frame_port(0,j*(w+250),R)
         elif lod==0 and stage==0:
-            plate(dark,0,w+145,270,230,1332,1372,12)
-            plate(gold,0,w+145,202,170,1324,1336,12)
-            plate(trim,0,w+145,130,92,1318,1326,7)
-            plate(glow,0,w+145,83,25,1314,1320)
+            # Recessed two-key motor station. The plugin draws each active key
+            # on its own face so only the targeted control lights up.
+            plate(dark,0,w+145,566,235,1281,1372,12)
+            plate(trim,0,w+145,546,212,1276,1285,12)
         if lod<2:
             # Rectangular edges give crew a level deck between the curved races.
             for sign in (-1,1):
@@ -441,12 +441,22 @@ def draw(head,stage):
                     for j in (-1,1):
                         plate(grey,j*(h+250),0,500,2*a,a-225,a-19,5)
                         plate(grey,0,j*(w+250),2*h+4,500,a-225,a-20,4)
+                        if lod==0:
+                            # Flush mounting lands around the recessed 0.5 m sockets.
+                            for k in (-1,1):
+                                plate(white,j*(h+250),k*(a+250)/2,498,a-252,a-23,a,3)
+                                plate(white,k*(h+250)/2,j*(w+250),h-252,498,a-23,a,3)
                         if lod<2:
                             frame_port(j*(h+250),0,a)
                             frame_port(0,j*(w+250),a)
                             plate(gold,j*(h+21),0,28,2*w-20,a-21,a-8)
                 elif lod==2:plate(gold,0,0,410,410,a-64,a-1)
-                else:port(0,a)
+                else:
+                    if lod==0 and size=='RotorMedium':
+                        for j in (-1,1):
+                            plate(white,j*490,0,478,480,a-39,a,14)
+                            plate(white,0,j*490,480,478,a-39,a,14)
+                    port(0,a)
         side='T'
         if lod<2:
             small=R==750
@@ -635,6 +645,7 @@ args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 for size in [s for s in args if not s.startswith('-')] or sizes:
     R,H,trunk,bore,hole,half,terminal=sizes[size]
     for head in (False,True):
+        if head and '--core-only' in args:continue
         key=size+('Head' if head else '')
         folder=sdk.assets/key/'Geometry'
         for stage,suffix in enumerate(('','_Foundation','_Assembly')):

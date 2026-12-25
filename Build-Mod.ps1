@@ -111,6 +111,10 @@ foreach ($block in $blocks) {
             Assert-Output "$key/${key}_$part.def"
         }
         Assert-Output "$key/Geometry/${key}Fractured.vrm"
+        if ($key.EndsWith('Head')) {
+            $last = if ($key -eq 'WalkthroughArmHead') { 7 } else { 3 }
+            foreach ($n in 0..$last) { Assert-Output "$key/Geometry/Iris$n.vrm" }
+        }
         if (!$key.EndsWith('Head')) {
             Assert-Output "$key/${key}_Piston.def"
             Assert-Output "$key/${key}_Collider.def"
@@ -135,6 +139,7 @@ foreach ($block in $blocks) {
 }
 Assert-Output "CompactFixed/CompactFixed_Group.def"
 Assert-Output "SmallDock/SmallDock_Icon.png"
+foreach ($part in 'Park','ParkLit','Spin','SpinLit'){Assert-Output "Transfer/$part.vrm"}
 foreach ($base in 'RotorSmall','RotorMedium','RotorLarge','RotorFly') {
     Assert-Output "$base/$($base)_Hinge.def"
     foreach ($key in $base,($base+'Head')) {

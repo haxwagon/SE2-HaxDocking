@@ -77,23 +77,23 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 6,
+      "count": 8,
       "type": "VEC3",
       "min": [
-        -0.5,
-        -0.04,
-        -1.0
+        -0.75,
+        0.0020000000000000018,
+        -1.25
       ],
       "max": [
-        0.5,
+        0.75,
         0.04,
-        -0.5
+        -0.875
       ]
     },
     {
       "bufferView": 1,
       "componentType": 5123,
-      "count": 24,
+      "count": 36,
       "type": "SCALAR"
     }
   ],
@@ -101,19 +101,19 @@
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 72,
+      "byteLength": 96,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 72,
-      "byteLength": 48,
+      "byteOffset": 96,
+      "byteLength": 72,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 120,
+      "byteLength": 168,
       "uri": "Iris1_collision.bin"
     }
   ]

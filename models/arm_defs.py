@@ -30,24 +30,25 @@ def dummies(key,r,head,original):
     assert pivot['Name']=='Pivot' and pivot['Transform']['EulerHint']['X']==-90
     pivot['Transform']['Transform']['Position']=xyz(.125,.125 if head else 1.625,.125)
     items=[pivot]
+    w=1 if r==1 else 1.25
     y=.375 if head else .875
-    for name,x,z,angle in [('Left',-1,0,90),('Right',1,0,-90),('Front',0,-r,0),('Back',0,r,180)]:
+    for name,x,z,angle in [('Left',-w,0,90),('Right',w,0,-90),('Front',0,-r,0),('Back',0,r,180)]:
         q={90:.70710678,-90:-.70710678,0:0,180:1}[angle]
         items.append({'Name':'Conveyor'+name,'Transform':{'Transform':{'Position':xyz(.125+x,y,.125+z),
             'Orientation':dict(xyz(0,q,0),W=0 if angle==180 else 1 if not angle else .70710678)},
             'EulerHint':xyz(0,angle,0)},'Scale':xyz(.5,.5,.05),'SupportingFracture':None,
             'Type':'29d45e5b-2ddf-4ba5-9031-885260550947'})
-    for i,(x,z) in enumerate([(-.75,0),(.75,0),(0,.25-r),(0,r-.25)]):
+    for i,(x,z) in enumerate([(.25-w,0),(w-.25,0),(0,.25-r),(0,r-.25)]):
         items.append(dict(Name='ConveyorEnd'+str(i),Type='29d45e5b-2ddf-4ba5-9031-885260550947',SupportingFracture=None,
             Transform=dict(Transform=dict(Position=xyz(.125+x,.625 if head else .125,.125+z),
                 Orientation=dict(xyz(.70710678 if head else -.70710678,0,0),W=.70710678)),
                 EulerHint=xyz(90 if head else -90,0,0)),Scale=xyz(.5,.5,.05)))
-    items.extend(buttons(.5,y,.125))
+    items.extend(buttons(w-.5,y,.125))
     if head:
         # Two slim rim targets stay reachable with the centre fully open.
         for side,name in [(-1,'HaxHatchBack'),(1,'HaxHatchFront')]:
             items.append(dict(Name=name,Type='b15d441f-88d0-4722-a377-7adfd75579e7',SupportingFracture=None,
-                Transform=dict(Transform=dict(Position=xyz(.125+.548,.375+side*.238,.125+.31),
+                Transform=dict(Transform=dict(Position=xyz(.125+w-.452,.375+side*.238,.125+.31),
                     Orientation=dict(xyz(side*.70710678,0,0),W=.70710678)),EulerHint=xyz(side*90,0,0)),
                 Scale=xyz(.143,.215,.066)))
     return {'$DeltaEncoded':True,'Keys':[uid(key+'/'+i['Name']) for i in items],
@@ -79,7 +80,7 @@ def generate(game):
     texts=read(assets/'HaxDocking.loc-texts')
     texts['HaxDocking_Arms']='HaxMechanical Â· Extendable Passages'
     group='CompactArm/CompactArm_Group.def'
-    for base,r,title in [('CompactArm',1,'Fly-through Extendable Passage'),('WalkthroughArm',1.5,'Walk-through Extendable Passage')]:
+    for base,r,title in [('CompactArm',1,'Fly-through Extendable Passage'),('WalkthroughArm',1.75,'Walk-through Extendable Passage')]:
         remap={}
         docs={}
         for head in [False,True]:

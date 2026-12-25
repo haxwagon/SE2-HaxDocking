@@ -63,7 +63,7 @@ public static class DockClearance
     {
         if(Math.Abs(by-ay)<1e-9)return false;
         double t=(new DockPose().IrisPlane(4)-ay)/(by-ay);
-        return t>0 && t<1 && Math.Abs(ax+(bx-ax)*t)<=.5 && Math.Abs(az+(bz-az)*t)<=(walk?1:.5);
+        return t>0 && t<1 && Math.Abs(ax+(bx-ax)*t)<=(walk?.75:.5) && Math.Abs(az+(bz-az)*t)<=(walk?1.25:.5);
     }
 
     // Local XY is centred on the bore and the segment ends at the interaction hit.

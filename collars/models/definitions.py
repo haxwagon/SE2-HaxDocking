@@ -53,8 +53,9 @@ def dummies(key,width,height,t,head):
                 port(face,x,v if head else sign*height/2,3*sign if head else v,str(n))
         if not head:
             for sign in (-1,1):
-                add('ParkLock'+('A' if sign<0 else 'B'),'Front' if sign>0 else 'Back',0,rim-.105,sign*1.35,
-                    'b15d441f-88d0-4722-a377-7adfd75579e7',(.24,.22,.085))
+                for name,x in [('ParkLock',-.14),('ResumeSpin',.14)]:
+                    add(name+('A' if sign<0 else 'B'),'Front' if sign>0 else 'Back',x,rim-.105,sign*1.259,
+                        'b15d441f-88d0-4722-a377-7adfd75579e7',(.234,.196,.042))
     if not head:
         if width!=6:
             port('Top',0,height/2,0)
@@ -113,6 +114,7 @@ def generate(sdk):
                                 'PartChanges':{'_data':[]}}}
                        for i,(suffix,ratio) in enumerate([('_Foundation',0),('_Assembly',.5333),('',1)])]}
             elif part=='Block':
+                if key==base:m['MountPointGeneratorSettings']={'Directions':'Up, Down'}
                 if w==6 and key!=base:m['MountPointGeneratorSettings']={'Directions':'Forward, Backward, Left, Right'}
                 if key==base:m['ConsumedResource']={'Type':'bcded093-f5c0-4997-af3a-a6fbd853ad66','Amount':.5}
                 m['UIData']={'Name':'HaxCollars_'+key+'Name','Icon':'{G}'+uid(key+'/'+key+'_Icon.png')}

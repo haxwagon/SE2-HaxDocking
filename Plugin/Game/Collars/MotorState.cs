@@ -19,7 +19,7 @@ internal sealed record MotorState(bool Locked,double Goal,double? Index)
         if(text.Length is <2 or >32||!double.TryParse(text[1..],NumberStyles.Float,CultureInfo.InvariantCulture,out double value)||
             !double.IsFinite(value))return null;
         return text[0] switch{
-            'L' when value==0=>new(true,0,null),
+            'L' when Math.Abs(value)<=60=>new(true,value,null),
             'P' when value>=0&&value<360=>new(false,0,value),
             'S' when Math.Abs(value)<=60=>new(false,value,null),
             _=>null

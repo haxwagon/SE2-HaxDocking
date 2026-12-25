@@ -54,6 +54,31 @@ if (compat?.GetMethod("RunOffline") is not MethodInfo run)
 try
 {
     Console.Write((string)run.Invoke(null, null)!);
+    // Exercise actual game vectors against both stations on both fixed cores.
+    var type=asm.GetType("HaxCollars.Game.PortSpec",true)!;
+    const BindingFlags hidden=BindingFlags.NonPublic|BindingFlags.Static;
+    var hit=type.GetMethod("KeyHit",BindingFlags.NonPublic|BindingFlags.Instance)!;
+    var vector=hit.GetParameters()[0].ParameterType;
+    object Point(double x,double y,double z)=>Activator.CreateInstance(vector,x+.125,y+.125,z+.125)!;
+    foreach(bool walk in new[]{true,false}){
+        var spec=type.GetField(walk?"walk":"fly",hidden)!.GetValue(null);
+        foreach(int sign in new[]{-1,1})foreach(int key in new[]{2,3}){
+            double x=key==2?-.14:.14,y=(walk?.75:.5)+.145;
+            double Trace(double lateral,double start,double end)=>(double)hit.Invoke(spec,
+                new object[]{Point(lateral,y,start*sign),Point(lateral,y,end*sign),sign*key})!;
+            if(!(Trace(x,0,2) is >0 and <1)||double.IsFinite(Trace(-x,0,2))||
+                double.IsFinite(Trace(x,2,0))||double.IsFinite(Trace(x,0,1)))
+                throw new InvalidOperationException("Incorrect motor key picking");
+        }
+    }
+    var motor=asm.GetType("HaxCollars.MotorState",true)!;
+    foreach(string value in new[]{"L0","L-3.25","L2","L61","LNaN"}){
+        var state=motor.GetMethod("Read",hidden)!.Invoke(null,new object[]{"|HaxCollars1="+value});
+        if((state!=null)!=(value is "L0" or "L-3.25" or "L2"))throw new InvalidOperationException("Invalid parked speed");
+        if(state!=null && (string?)motor.GetMethod("Encode",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(state,null)!="|HaxCollars1="+value)
+            throw new InvalidOperationException("Lost parked speed");
+    }
+    Console.WriteLine("OK|Crew collar key rays and parked speed round trips");
     return 0;
 }
 catch (TargetInvocationException ex)

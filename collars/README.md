@@ -15,10 +15,14 @@ Spin a habitat, centrifuge or tool carriage around a fixed conveyor trunk in Spa
 
 Both crew versions have rectangular outlets flush to the shaft edges. The fly-through frame is 2 × 2 m with 1 × 1 m clear. The walk-through frame is 2.5 × 3.5 m with 1.5 × 2.5 m clear. Both leave a 0.5 m mounting rim around the opening. The local −X side is the floor. Each stationary end and each radial doorway has one small port at the midpoint of each edge. The ring also carries two side ports.
 
-1. Load both HaxCollars and HaxDocking. Mount the matching **Extendable Passage** on a ring outlet, centred on the seal. The barrel sits flush against the ring. The moving head points outward. Front is local −Z and rear is +Z.
-2. Press **F** on an interior park button or select **Align and lock** on the collar and wait for 0°. The deck faces the wrong way at 180°. Mount the walk-through barrel with the tall edge along the collar's local X direction.
+1. Enable HaxMechanical and its matching Workshop blocks. Mount the matching **Extendable Passage** on a ring outlet, centred on the seal. The barrel sits flush against the ring. The moving head points outward. Front is local −Z and rear is +Z.
+2. Press **F** on the two-bar **Park and lock** key beside either inside gate or select **Align and lock** on the collar and wait for 0°. The deck faces the wrong way at 180°. Mount the walk-through barrel with the tall edge along the collar's local X direction.
 3. Aim at the closed door and press **F** from either side. The matching piston stops and locks automatically. The sleeve seats before the two gates open. On the walk-through collar you can open both outlets independently. Use **Open front** and **Open rear** to open all four gates while locked. They remain open until closed or a safety condition changes. The fly-through permits one outlet at a time and closes a bare outlet after 15 seconds. Check the space beyond the gate first.
 4. Clear the route. Press **F** on a jamb to close that side or choose **Close all gates**. The two gates shut before the sleeve retracts. Keep the piston locked while crossing. Spin and unlock requests are refused until the joint is clear.
+
+5. Once both gates and sleeves are closed, press **F** on the triangle **Resume spin** key. This uses the last signed motor speed, or 2 rpm on a new collar. A saved locked ring stays locked when loaded.
+
+Build onto either flat end of the fixed core to continue the passage. Align the four small conveyors on the rim. Use the rotating ring outlets for moving sections. A 2.5 × 3.5 m walk-through frame needs 0.25 m extra space on each edge compared with the previous version.
 
 The controller checks attachment, size, orientation and both locks. It requests closure on power loss or loss of the selected passage. Obstructions pause motion. Test crew clearance in a disposable world. An interruption or reload starts with the gates closed. Save with the crossing clear.
 

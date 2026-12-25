@@ -184,7 +184,7 @@ internal sealed class DockCollider
         var copy=source.DeepClone();
         copy.Transform=new RelativeTransformWithEulerHint(Head?new Vector3(.125f,.585f,.125f):new Vector3(.125f,.125f,(float)pose.IrisPlane(variant)),
             source.Transform.Transform.Orientation);
-        copy.Scale=Head?new Vector3(1,variant==5?2:1,.25f):new Vector3(wide?2.3f:.96f,wide?2.3f:.96f,.25f);
+        copy.Scale=Head?new Vector3(variant==5?1.5f:1,variant==5?2.5f:1,.25f):new Vector3(wide?2.3f:.96f,wide?2.3f:.96f,.25f);
         return cached=copy;
     }
     static void Current(Entity block,ref IPhysicsCollider? __result)

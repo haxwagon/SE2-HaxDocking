@@ -19,7 +19,10 @@
         "Type": "bcded093-f5c0-4997-af3a-a6fbd853ad66",
         "Amount": 0.5
       },
-      "BlockKind": "084adefa-ae7c-580b-8f32-1dbf5930fe80"
+      "BlockKind": "084adefa-ae7c-580b-8f32-1dbf5930fe80",
+      "MountPointGeneratorSettings": {
+        "Directions": "Up, Down"
+      }
     },
     "DefinitionType": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinition",
     "PriorityOverride": false

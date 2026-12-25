@@ -187,18 +187,19 @@ def icon(key,geom,width):
 points=[(x,y,z) for y in (-.097,.097) for x,z in [(-.031,.154),(.004,.154),(.004,-.404),(-.031,-.404)]]
 sdk.build(assets/'CompactArm/Geometry','TravelButtons',[shell(None,None,0,False,i,True) for i in (0,1)],[([0,0,0],points)])
 if "--panel" in sys.argv:sys.exit(0)
-for base,outer in [('CompactArm',1.),('WalkthroughArm',1.5)]:
+for base,outer in [('CompactArm',1.),('WalkthroughArm',1.75)]:
+    if '--walk-only' in sys.argv and outer==1:continue
     for i in range(6):
         sleeve=0<i<5
         key=base+'Head' if i==5 else base
         name=key+('S'+str(i) if sleeve else '')
         folder=assets/key/'Geometry';folder.mkdir(exist_ok=True);sdk.metadata(folder)
         length=1.42 if sleeve else .5 if i==5 else 1.5
-        # Z is crew height. X is the two metre width across the shaft.
+        # Z is crew height. X spans the outlet width across the shaft.
         # Four smaller tubes retract into the fixed frame on the same body.
         inset=.1*i+.002 if sleeve else 0
         thickness=.090 if i==4 else .098 if sleeve else .5
-        r=(outer-inset,1-inset)
+        r=(outer-inset,(1 if outer==1 else 1.25)-inset)
         inner=tuple(v-thickness for v in r)
         levels=[0,1,2,3]
         if (outer==1 and 3<=i<5) or (sleeve and outer>1 and i<=2):levels=[0,1,3]

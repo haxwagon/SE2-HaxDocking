@@ -105,12 +105,16 @@ internal sealed class Drive
     bool driving;
     internal MotorState? Resume;
     Request? button;
-    internal static bool ParkFromInside(PowerableBlockComponent block){
+    // Keep the signed set point when parking. A newly placed collar uses
+    // the same initial target as the control panel.
+    double spinTarget=2;
+    internal static bool FromInside(PowerableBlockComponent block,bool spin){
         if(Hooks.Current is not {} link||block.Entity.Scene!=link.Server.Scene||
            link.Running.Count>=32&&!link.Running.ContainsKey(block))return false;
         var drive=Tracked.GetOrCreateValue(block);
         link.Running[block]=drive;
-        drive.button=new(MotorAction.Park,0,Environment.TickCount64);
+        drive.button=spin?new(MotorAction.Spin,drive.spinTarget,Environment.TickCount64):
+            new(MotorAction.Park,0,Environment.TickCount64);
         return true;
     }
     int wait;
@@ -183,17 +187,19 @@ internal sealed class Drive
                        !hinge.Data.TryGet<HingeComponent.HingeData>(out _)){
                         if(++drive.wait<60)continue;
                     }else if(resume.Locked){
+                        if(resume.Goal!=0)drive.spinTarget=resume.Goal;
                         hinge.SetVelocity(0);
                         if(!hinge.Locked)hinge.SetLocked(true);
                     }else if(!hinge.Locked&&!hinge.EnableLocalLimits&&block.Enabled&&block.Grid.GridIsTurnedOn){
                         // Sample twice before issuing the first acceleration command.
                         if(drive.lastSample==0){drive.Step(block,hinge,frame,null);continue;}
+                        if(resume.Goal!=0)drive.spinTarget=resume.Goal;
                         drive.goal=resume.Goal;drive.parking=resume.Index;drive.driving=true;
                     }
                     drive.Resume=null;
                 }
                 var status=drive.Step(block,hinge,frame,request);
-                DriveSave.Publish(e,hinge.Locked?new(true,0,null):
+                DriveSave.Publish(e,hinge.Locked?new(true,drive.spinTarget,null):
                     drive.driving?new(false,drive.goal,drive.parking):null);
                 if(show!=null){
                     PortHooks.active.TryGetValue(block.Entity,out var port);
@@ -280,6 +286,7 @@ internal sealed class Drive
                 if(h.Locked&&a.Operation==MotorAction.Stop){h.SetVelocity(0);return new("Locked",angle,Ready:true);}
                 if(h.Locked){h.SetVelocity(0);h.SetLocked(false);}
                 goal=a.Operation==MotorAction.Spin?Math.Clamp(a.Value,-60,60):0;
+                if(goal!=0)spinTarget=goal;
                 parking=a.Operation==MotorAction.Park?(a.Value%360+360)%360:null;
                 driving=true;command=null;
             }

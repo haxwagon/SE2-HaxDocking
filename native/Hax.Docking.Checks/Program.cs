@@ -750,7 +750,8 @@ Test("passage head saves its own iris and intercepts only the rectangular openin
         Require(!DockSave.TryRead(text,i^1,out _));
         Require(DockClearance.CrossesHead(0,0,1,0,0,0,i==5));
         Require(DockClearance.CrossesHead(.2,.9,0,.2,.9,1,i==5)==(i==5));
-        Require(!DockClearance.CrossesHead(.51,0,1,.51,0,0,i==5));
+        Require(DockClearance.CrossesHead(.74,1.24,1,.74,1.24,0,i==5)==(i==5));
+        Require(!DockClearance.CrossesHead(.76,0,1,.76,0,0,i==5));
         Require(!DockClearance.CrossesHead(0,0,0,0,0,.51,i==5));
     }
 });

@@ -25,7 +25,7 @@ internal static class GateUse
     }
     internal static void Refresh()=>focus?.RefreshHint();
     internal static Press? Pending;
-    internal static int Sign(string? name)=>name switch{"TransferFront"=>-1,"TransferRear"=>1,"ParkLockA" or "ParkLockB"=>2,_=>0};
+    internal static int Sign(string? name)=>name switch{"TransferFront"=>-1,"TransferRear"=>1,"ParkLockA"=>-2,"ParkLockB"=>2,"ResumeSpinA"=>-3,"ResumeSpinB"=>3,_=>0};
     public static void Declare()=>use=Feature.Define("Collar door interaction",f=>{
         PortCollider.DefinePicking(f);
         f.Postfix(typeof(InteractorEntityComponent),"TryCreateUseAction",typeof(GateUse),nameof(Replace));
@@ -42,7 +42,7 @@ internal static class GateUse
     {
         internal int Side=>Sign(ModelDummy.Name);
         Press? last;
-        string Prompt=>Side==2?(port.Ready?"Parked and locked":"F · Park and lock at 0°"):
+        string Prompt=>Math.Abs(Side)==3?"F · Resume spin":Math.Abs(Side)==2?(port.Ready?"Parked and locked":"F · Park and lock at 0°"):
             port.Fraction.At(Side)!=0?"F · Close gates":!port.Walk&&port.Fraction!=TransferPose.Shut?"Close opposite gates first":
             port.Ready?"F · Open gates":"Check power and 0° lock";
         public override IDisposable OnHover(){
@@ -54,7 +54,7 @@ internal static class GateUse
         }
         protected override void PopulateHint(InteractionHintScreenViewModel hint){
             base.PopulateHint(hint);
-            hint.Title=Side==2?"Spin collar":Side<0?"Front transfer":"Rear transfer";
+            hint.Title=Math.Abs(Side)>1?"Spin collar":Side<0?"Front transfer":"Rear transfer";
             hint.Text=Prompt;
         }
         internal void RefreshHint(){

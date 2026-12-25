@@ -4,20 +4,24 @@ internal static class HeadIris
 {
     internal static readonly Guid[][] Models = [
         [new("cea31393-a2f5-537a-86c3-0337ced97f62"), new("70aa6c81-d84b-5b11-9ab1-8882f3e009e0"), new("9cd15629-9966-5c13-8751-d0220585b841"), new("ea2c87b5-6c3b-58ed-a0ba-611ded80840a")],
-        [new("8527cc61-387a-5acc-b6e6-e2aff5132fc7"), new("2c7317c5-12d8-56c1-9d31-0baf697fe842"), new("a59748b1-c638-5d59-a80a-4c3513db03e8"), new("3a9ada2e-4c22-52b5-8051-3aef0eb6d7e9")],
+        [new("8527cc61-387a-5acc-b6e6-e2aff5132fc7"), new("2c7317c5-12d8-56c1-9d31-0baf697fe842"), new("a59748b1-c638-5d59-a80a-4c3513db03e8"), new("3a9ada2e-4c22-52b5-8051-3aef0eb6d7e9"), new("9b4d8bbe-d766-5b0c-bde2-1d3611e53245"), new("047c3a85-3360-5de5-81ef-a189e39788c0"), new("30c820fe-5ffc-5411-9199-99a12486868f"), new("44d66be7-d427-5d51-b5b9-8b877abd0c55")],
     ];
     internal static readonly InspectionModel[] Tracks = [
         new InspectionModel([
             Wedge(0f, -0.5f, [new(0f, -0.04f, -0f), new(-0.5f, -0.04f, -0.5f), new(0.5f, -0.04f, -0.5f), new(0f, 0.04f, -0f), new(-0.5f, 0.04f, -0.5f), new(0.5f, 0.04f, -0.5f)]),
             Wedge(0f, 0.5f, [new(0f, -0.04f, 0f), new(0.5f, -0.04f, 0.5f), new(-0.5f, -0.04f, 0.5f), new(0f, 0.04f, 0f), new(0.5f, 0.04f, 0.5f), new(-0.5f, 0.04f, 0.5f)]),
-            Wedge(-0.5f, 0f, [new(0f, -0.04f, -0f), new(-0.5f, -0.04f, 0.5f), new(-0.5f, -0.04f, -0.5f), new(0f, 0.04f, -0f), new(-0.5f, 0.04f, 0.5f), new(-0.5f, 0.04f, -0.5f)]),
-            Wedge(0.5f, 0f, [new(0f, -0.04f, 0f), new(0.5f, -0.04f, -0.5f), new(0.5f, -0.04f, 0.5f), new(0f, 0.04f, 0f), new(0.5f, 0.04f, -0.5f), new(0.5f, 0.04f, 0.5f)])
+            Wedge(-0.5f, 0f, [new(0f, -0.04f, 0f), new(-0.5f, -0.04f, 0.5f), new(-0.5f, -0.04f, -0.5f), new(0f, 0.04f, 0f), new(-0.5f, 0.04f, 0.5f), new(-0.5f, 0.04f, -0.5f)]),
+            Wedge(0.5f, 0f, [new(0f, -0.04f, -0f), new(0.5f, -0.04f, -0.5f), new(0.5f, -0.04f, 0.5f), new(0f, 0.04f, -0f), new(0.5f, 0.04f, -0.5f), new(0.5f, 0.04f, 0.5f)])
         ]),
         new InspectionModel([
-            Wedge(0f, -0.5f, [new(0f, -0.04f, -0.5f), new(-0.5f, -0.04f, -1f), new(0.5f, -0.04f, -1f), new(0f, 0.04f, -0.5f), new(-0.5f, 0.04f, -1f), new(0.5f, 0.04f, -1f)]),
-            Wedge(0f, 0.5f, [new(0f, -0.04f, 0.5f), new(0.5f, -0.04f, 1f), new(-0.5f, -0.04f, 1f), new(0f, 0.04f, 0.5f), new(0.5f, 0.04f, 1f), new(-0.5f, 0.04f, 1f)]),
-            Wedge(-0.5f, 0f, [new(0f, -0.04f, -0.5f), new(0f, -0.04f, 0.5f), new(-0.5f, -0.04f, 1f), new(-0.5f, -0.04f, -1f), new(0f, 0.04f, -0.5f), new(0f, 0.04f, 0.5f), new(-0.5f, 0.04f, 1f), new(-0.5f, 0.04f, -1f)]),
-            Wedge(0.5f, 0f, [new(0f, -0.04f, 0.5f), new(0f, -0.04f, -0.5f), new(0.5f, -0.04f, -1f), new(0.5f, -0.04f, 1f), new(0f, 0.04f, 0.5f), new(0f, 0.04f, -0.5f), new(0.5f, 0.04f, -1f), new(0.5f, 0.04f, 1f)])
+            Wedge(0f, -0.375f, [new(0.375f, 0.002f, -0.875f), new(-0.375f, 0.002f, -0.875f), new(-0.75f, 0.002f, -1.25f), new(0.75f, 0.002f, -1.25f), new(0.375f, 0.04f, -0.875f), new(-0.375f, 0.04f, -0.875f), new(-0.75f, 0.04f, -1.25f), new(0.75f, 0.04f, -1.25f)]),
+            Wedge(0f, 0.375f, [new(-0.375f, 0.002f, 0.875f), new(0.375f, 0.002f, 0.875f), new(0.75f, 0.002f, 1.25f), new(-0.75f, 0.002f, 1.25f), new(-0.375f, 0.04f, 0.875f), new(0.375f, 0.04f, 0.875f), new(0.75f, 0.04f, 1.25f), new(-0.75f, 0.04f, 1.25f)]),
+            Wedge(-0.375f, 0f, [new(-0.375f, 0.002f, -0.875f), new(-0.375f, 0.002f, 0.875f), new(-0.75f, 0.002f, 1.25f), new(-0.75f, 0.002f, -1.25f), new(-0.375f, 0.04f, -0.875f), new(-0.375f, 0.04f, 0.875f), new(-0.75f, 0.04f, 1.25f), new(-0.75f, 0.04f, -1.25f)]),
+            Wedge(0.375f, 0f, [new(0.375f, 0.002f, 0.875f), new(0.375f, 0.002f, -0.875f), new(0.75f, 0.002f, -1.25f), new(0.75f, 0.002f, 1.25f), new(0.375f, 0.04f, 0.875f), new(0.375f, 0.04f, -0.875f), new(0.75f, 0.04f, -1.25f), new(0.75f, 0.04f, 1.25f)]),
+            Wedge(0f, -0.75f, [new(0f, -0.04f, -0.5f), new(-0.375f, -0.04f, -0.875f), new(0.375f, -0.04f, -0.875f), new(0f, -0.002f, -0.5f), new(-0.375f, -0.002f, -0.875f), new(0.375f, -0.002f, -0.875f)]),
+            Wedge(0f, 0.75f, [new(0f, -0.04f, 0.5f), new(0.375f, -0.04f, 0.875f), new(-0.375f, -0.04f, 0.875f), new(0f, -0.002f, 0.5f), new(0.375f, -0.002f, 0.875f), new(-0.375f, -0.002f, 0.875f)]),
+            Wedge(-0.75f, 0f, [new(0f, -0.04f, -0.5f), new(0f, -0.04f, 0.5f), new(-0.375f, -0.04f, 0.875f), new(-0.375f, -0.04f, -0.875f), new(0f, -0.002f, -0.5f), new(0f, -0.002f, 0.5f), new(-0.375f, -0.002f, 0.875f), new(-0.375f, -0.002f, -0.875f)]),
+            Wedge(0.75f, 0f, [new(0f, -0.04f, 0.5f), new(0f, -0.04f, -0.5f), new(0.375f, -0.04f, -0.875f), new(0.375f, -0.04f, 0.875f), new(0f, -0.002f, 0.5f), new(0f, -0.002f, -0.5f), new(0.375f, -0.002f, -0.875f), new(0.375f, -0.002f, 0.875f)])
         ])
     ];
     static InspectionModel.Part Wedge(float x,float z,System.Numerics.Vector3[] points)
