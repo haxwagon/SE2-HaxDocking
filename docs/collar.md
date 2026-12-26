@@ -39,7 +39,7 @@ For a 1.74 m long, 0.90 m wide body, only 30 mm of radial space remains when cen
 
 A level deck sits 0.91 m below the center of the bore. Its width across the circular opening is 1.406 m. For a person centered in the passage, each shoulder at X = ±0.45 m has 1.968 m of vertical clearance. This leaves 0.228 m above a rectangular 0.90 × 1.74 m envelope. With 0.10 m of extra space required on each side and overhead, the envelope passes at center and 0.10 m off-center. The check accounts for both the floor edges and narrowing overhead arc.
 
-The mockup allows 2 m of outward travel. The stroke check reserves the full moving ring and deck envelope in either direction. The fixed hatch is centered 0.60 m behind the mating plane and is 0.10 m thick. The retracted chamber spans 1.10 m between opposing inner hatch faces, growing to 5.10 m with both sleeves fully extended. Check actual occupancy before any hatch moves.
+The telescoping dock allows 2 m of outward travel. The stroke check reserves the full moving ring and deck envelope in either direction. Both walk-through variants keep the shutter blades 13.9 to 75 mm behind the mating face. Two closed, mated irises leave just 27.8 mm between them at any extension. Check actual occupancy before any hatch moves.
 
 Require matched walk-through identities and fresh sweeps for both bodies. Evaluate full-face alignment and check both ends of a 1.10 m threshold strip in each frame. The fixture rejects lateral mismatch, vertical steps or forward gaps above 20 mm and rejects overlap. Verify real floor continuity, occupant clearance, latch engagement, airtightness and pressure separately. No live walking or gas retention has been demonstrated.
 

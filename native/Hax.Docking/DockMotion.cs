@@ -4,9 +4,12 @@ public enum DockAssembly { Original, Closed, Extended, ExtendedClosed, TravelOpe
 
 public readonly record struct DockPose(double Extension,double Closed)
 {
-    // Distances from the authored shutter to the moving crown, in block space.
-    // Leave the outermost blade just behind the connector mating plane.
-    public double IrisOffset(int variant)=>variant switch {0=>.370,1=>.370+Extension,3=>.575+Extension,_=>0};
+    // Each pair shares its recess. Only the telescoping crown adds travel.
+    public double IrisOffset(int variant)=>variant switch {
+        0 or 1=>.370+(variant==1?Extension:0),
+        2 or 3=>.575+(variant==3?Extension:0),
+        _=>0
+    };
     public double IrisPlane(int variant)=>variant switch {
         4 or 5=>.585,
         _=>(variant<2?.0405:-.00555)-IrisOffset(variant)

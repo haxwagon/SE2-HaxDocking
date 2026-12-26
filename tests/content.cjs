@@ -193,6 +193,11 @@ function triangles(name,irisOnly){
  for(let i=0;i<count;i++){
    offset+=frames*28
    const iris=Math.abs(bytes.readFloatLE(offset-8))>.01
+   if(iris && name==="WalkthroughFixed"){
+     // The fixed dock shares the telescoping head's 575 mm shutter shift.
+     for(let frame=1;frame<=frames;frame++)
+       assert(Math.abs(bytes.readFloatLE(offset-frame*28+8))<1e-6,"walk-through blade moved axially")
+   }
    const travel=Math.round(bytes.readFloatLE(offset-20)*1000)
    const n=bytes.readInt32LE(offset)
    offset+=4
@@ -202,6 +207,12 @@ function triangles(name,irisOnly){
        yellow++
        assert.equal(travel,name.endsWith("Telescoping")?2000:0,"Yellow must follow the mating head")
        assert(!iris)
+     }
+     if(iris && name==="WalkthroughFixed"){
+       for(const k of [8,20,32]){
+         const recess=-bytes.readFloatLE(offset+k)-.575
+         assert(recess>=.013899 && recess<=.075001,"walk-through blade outside face recess")
+       }
      }
      if(travel>0){
        const bounds=stages.get(travel)??[Infinity,-Infinity]

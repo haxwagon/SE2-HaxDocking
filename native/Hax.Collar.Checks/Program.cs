@@ -207,9 +207,11 @@ Test("large collar rejects threshold offset, roll, step and excessive gap", () =
 });
 Test("large collar extension reserves both deck and ring clearance", () =>
 {
-    Near(Walk.ChamberLength(0, 0), 1.10);
-    Near(Walk.ChamberLength(1, 1), 3.10);
-    Near(Walk.ChamberLength(2, 2), 5.10);
+    Near(Walk.HatchZ + Walk.HatchThickness/2, -.0139);
+    Near(Walk.HatchZ - Walk.HatchThickness/2, -.075);
+    Near(Walk.ChamberLength(0, 0), .0278);
+    Near(Walk.ChamberLength(0, 1), .0278);
+    Near(Walk.ChamberLength(2, 2), .0278);
     var sweep = Walk.StrokeSweep(0, 2);
     Require(!SweepClear(StrokeSweep(0,2), [new(new(.66,.66,1.92),new(.03,.03,.03))]));
     Require(sweep.Size.X == 2.5 && sweep.Size.Y == 2.5 && sweep == Walk.StrokeSweep(2, 0));

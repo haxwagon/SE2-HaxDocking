@@ -720,11 +720,21 @@ Test("old saves, truncated data, invalid ranges and incompatible variants are ig
     Require(!(start with{Cycling=true,Closing=true,Target=1}).Valid(true));
     Require(!start.Valid(false));
 });
-Test("fixed compact and telescoping irises share the connector face recess",()=>{
+Test("fixed and telescoping irises share the face recess in both dock sizes",()=>{
+    static void Near(double a,double b)=>Require(Math.Abs(a-b)<1e-9);
     var fixedPose=new DockPose(0,1);
     Require(fixedPose.IrisPlane(0)==fixedPose.IrisPlane(1));
     Require(fixedPose.IrisPlane(0)+.375 is >.045 and <.046);
-    Require(fixedPose.IrisOffset(2)==0);
+    Require(fixedPose.IrisPlane(2)==fixedPose.IrisPlane(3));
+    Near(fixedPose.IrisPlane(2)+.625,-WalkthroughLayout.HatchZ);
+    foreach(double closed in new[]{0,.25,.5,.75,1}){
+        var pose=new DockPose(0,closed);
+        var plane=pose.IrisPlane(2);
+        Near(plane,-.58055);
+        Require(DockClearance.CrossesShutter(0,0,-.8,0,0,-.45,plane,true));
+        Require(DockClearance.CrossesShutter(0,0,-.45,0,0,-.8,plane,true));
+        Require(!DockClearance.CrossesShutter(0,0,-.2,0,0,.2,plane,true));
+    }
     foreach(int variant in new[]{1,3})
     for(int i=0;i<=200;i++){
         var pose=new DockPose(i*.01,1);
@@ -733,7 +743,8 @@ Test("fixed compact and telescoping irises share the connector face recess",()=>
         Require(plane-face is >.04 and <.05);
         Require(DockClearance.CrossesShutter(0,0,face-.1,0,0,face+.2,plane,variant==3));
         Require(!DockClearance.CrossesShutter(0,0,face+.1,0,0,1,plane,variant==3));
-        Require(pose.IrisOffset(variant-1)==(variant==1?.370:0));
+        Require(pose.IrisPlane(variant-1)==fixedPose.IrisPlane(variant));
+        Near(plane+pose.Extension,pose.IrisPlane(variant-1));
     }
     Require(DockClearance.SupportsRider(0,0,.04,false));
     Require(!DockClearance.SupportsRider(0,0,-.25,true));

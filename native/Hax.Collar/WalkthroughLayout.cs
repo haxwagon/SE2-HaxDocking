@@ -8,7 +8,8 @@ public static class WalkthroughLayout
 {
     public const double Width = 2.50, Height = 2.50, Depth = 1.25;
     public const double RingDiameter = 2.40, BoreDiameter = 2.30, FloorY = -0.91;
-    public const double HatchZ = -0.60, HatchThickness = 0.10;
+    // Both walk-through shutters occupy the band 13.9 to 75 mm behind the face.
+    public const double HatchZ = -0.04445, HatchThickness = 0.06110;
     public const double MaxStroke = CollarLayout.MaxStroke, ThresholdTolerance = 0.02;
     private const double Radius = BoreDiameter/2;
     private const double ThresholdHalfWidth = 0.55;
@@ -50,13 +51,18 @@ public static class WalkthroughLayout
     // Include the complete front assembly throughout the stroke, in both directions.
     public static Box StrokeSweep(double from, double to)
     {
-        double start = Math.Min(Pivot(from).Z, Pivot(to).Z) - HatchThickness;
+        double start = Math.Min(Pivot(from).Z, Pivot(to).Z) - .10; // Keep the full front assembly clearance.
         double end = Math.Max(from, to);
         return new(new(0, 0, (start + end)/2), new(Width, Height, end - start));
     }
 
-    public static double ChamberLength(double extensionA, double extensionB) =>
-        Pivot(extensionA).Z + Pivot(extensionB).Z - 2*(HatchZ + HatchThickness/2);
+    // Mated faces meet wherever the two sleeves stop. Both irises follow those faces.
+    public static double ChamberLength(double extensionA, double extensionB)
+    {
+        _ = Pivot(extensionA);
+        _ = Pivot(extensionB);
+        return -2*(HatchZ + HatchThickness/2);
+    }
 
     public static Alignment Measure(MateKind mate, PortPose local, PortPose other, bool? localClear, bool? otherClear)
     {
